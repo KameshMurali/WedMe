@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import { logoutAction } from "@/actions/auth";
+import { JsonLd } from "@/components/json-ld";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -229,9 +230,9 @@ export default async function HomePage() {
 
   return (
     <>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }} />
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareSchema) }} />
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+    <JsonLd data={websiteSchema} />
+    <JsonLd data={softwareSchema} />
+    <JsonLd data={faqSchema} />
     <ScrollProgressBar />
     {/* page-wash paints a fixed, warm field behind everything, tinted by the
         ceremony currently on the stage and drained to neutral at the commit

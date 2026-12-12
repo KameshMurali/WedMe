@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { JsonLd } from "@/components/json-ld";
 import { GallerySection, VideoSection } from "@/components/public/sections";
 import { SiteShell } from "@/components/public/site-shell";
 import { getPublishedSiteSnapshot } from "@/server/services/site-snapshot";
@@ -34,7 +35,7 @@ export default async function GalleryPage({ params }: { params: Promise<{ slug: 
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
+      <JsonLd data={breadcrumbSchema} />
       <SiteShell snapshot={snapshot} activeHref={`/${slug}/gallery`}>
         <GallerySection assets={snapshot.mediaAssets} />
         <VideoSection videos={snapshot.embeddedVideos} />
