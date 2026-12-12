@@ -17,12 +17,23 @@ const sessionMaxAge = 60 * 60 * 24 * 14;
 // unlock cookie — which any guest at a password-protected wedding is handed
 // legitimately — verified as a session when pasted into the session cookie.
 //
-// New tokens carry it; verification does not yet REQUIRE it, because requiring
-// it would invalidate every session and every guest unlock already in the wild.
-// The hole is closed by validating the payload instead (isSessionPayload below),
-// which an unlock token can never satisfy. Once tokens minted before this change
-// have aged out — 14 days for sessions, 30 for unlocks — verifySessionToken can
-// start passing `{ audience: SESSION_AUDIENCE }` for defence in depth.
+// Verification now REQUIRES it. When the audience was introduced it was minted
+// but not required, because requiring it would have invalidated every session
+// and every guest unlock already in the wild; the hole was closed by validating
+// the payload instead (isSessionPayload below), which an unlock token can never
+// satisfy.
+//
+// We did not wait the 14 and 30 days for those tokens to age out. AUTH_SECRET
+// was rotated in the same deploy that turned this check on, and rotation
+// invalidates every previously issued token on the signature alone — so the
+// audience requirement costs nothing on top of a forced logout that was already
+// happening. Paying that cost once is why these two changes shipped together.
+//
+// This is defence in depth, not the fix for the original hole: isSessionPayload
+// still stands and is what makes an unlock token unusable here. The audience
+// matters for what comes NEXT — it is structural rather than shape-based, so a
+// third token type that happens to carry userId/email/role could not be
+// replayed as a session the way the unlock token was.
 const SESSION_AUDIENCE = "tnb:session";
 
 export type SessionPayload = {
@@ -69,7 +80,10 @@ export async function verifySessionToken(token: string) {
   // Algorithms pinned. With a symmetric key jose already refuses `none` and
   // will not use this key for RSA, so this is hygiene rather than a live fix —
   // but it keeps the guarantee local instead of depending on that behaviour.
-  const { payload } = await jwtVerify(token, sessionKey, { algorithms: ["HS256"] });
+  const { payload } = await jwtVerify(token, sessionKey, {
+    algorithms: ["HS256"],
+    audience: SESSION_AUDIENCE,
+  });
 
   if (!isSessionPayload(payload)) {
     throw new Error("Token verified but is not a session token.");
