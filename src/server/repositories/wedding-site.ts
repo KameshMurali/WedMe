@@ -61,7 +61,7 @@ export const publicWeddingSiteInclude = {
   },
 } satisfies Prisma.WeddingSiteInclude;
 
-// Full include for dashboard/admin contexts that need RSVP, upload, and analytics data.
+// Full include for dashboard/admin contexts that need RSVP and upload data.
 export const weddingSiteInclude = {
   ...publicWeddingSiteInclude,
   inviteGroups: {
@@ -99,11 +99,14 @@ export const weddingSiteInclude = {
       createdAt: "desc",
     },
   },
-  analyticsEvents: {
-    orderBy: {
-      occurredAt: "desc",
-    },
-  },
+  // analyticsEvents is deliberately NOT included. Nothing reads
+  // `record.analyticsEvents` anywhere — the dashboard's numbers come from
+  // `prisma.analyticsEvent.count()` in getDashboardSummary below — so loading
+  // the relation sorted every row of the site's analytics table into memory on
+  // every publish and every dashboard load, then dropped it. With the public
+  // write endpoint now rate-limited the table is bounded, but an unbounded
+  // read of a guest-writable table on the couple's own publish path is the
+  // wrong shape regardless. Add a `take` here if a consumer ever needs rows.
 } satisfies Prisma.WeddingSiteInclude;
 
 const editableWeddingSiteSelect = {
