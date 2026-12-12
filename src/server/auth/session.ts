@@ -1,6 +1,6 @@
 import type { UserRole } from "@prisma/client";
 import { cache } from "react";
-import { SignJWT, jwtVerify } from "jose";
+import { type JWTPayload, SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -11,6 +11,20 @@ import { demoCurrentUser, isDemoUserId } from "@/server/services/demo-site";
 const sessionKey = new TextEncoder().encode(env.AUTH_SECRET);
 const sessionMaxAge = 60 * 60 * 24 * 14;
 
+// Dashboard sessions and guest site-unlock cookies are signed with the SAME key
+// (both derive from AUTH_SECRET: see src/server/services/site-access.ts). Until
+// this audience existed, neither verifier checked what a token was FOR, so an
+// unlock cookie — which any guest at a password-protected wedding is handed
+// legitimately — verified as a session when pasted into the session cookie.
+//
+// New tokens carry it; verification does not yet REQUIRE it, because requiring
+// it would invalidate every session and every guest unlock already in the wild.
+// The hole is closed by validating the payload instead (isSessionPayload below),
+// which an unlock token can never satisfy. Once tokens minted before this change
+// have aged out — 14 days for sessions, 30 for unlocks — verifySessionToken can
+// start passing `{ audience: SESSION_AUDIENCE }` for defence in depth.
+const SESSION_AUDIENCE = "tnb:session";
+
 export type SessionPayload = {
   userId: string;
   email: string;
@@ -18,16 +32,50 @@ export type SessionPayload = {
 };
 
 export async function createSessionToken(payload: SessionPayload) {
-  return new SignJWT(payload)
+  return new SignJWT({ ...payload })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
+    .setAudience(SESSION_AUDIENCE)
     .setExpirationTime(`${sessionMaxAge}s`)
     .sign(sessionKey);
 }
 
+// `jwtVerify<SessionPayload>` is a TypeScript assertion, not a runtime check:
+// it validates the SIGNATURE and nothing about the claims. Any token signed with
+// this key used to be accepted as a session whatever it contained.
+//
+// Measured consequence, before this guard: a guest's unlock cookie (payload
+// `{ siteId }`) verified, `session.userId` came back `undefined`, and
+// `prisma.user.findUnique({ where: { id: undefined } })` threw a
+// PrismaClientValidationError — which the catch below turned into an
+// authenticated user with `id: undefined`. Every `...ForUser(undefined)` lookup
+// then dropped its tenant predicate, because Prisma strips `undefined` filter
+// fields: `where: { couple: { primaryUserId: undefined } }` compiled to
+// `SELECT ... FROM "WeddingSite" WHERE 1=1 LIMIT 1` and returned an ARBITRARY
+// tenant's site, exposing another wedding's full guest list over
+// /api/dashboard/rsvps/export.
+function isSessionPayload(payload: JWTPayload): payload is JWTPayload & SessionPayload {
+  return (
+    typeof payload.userId === "string" &&
+    payload.userId.length > 0 &&
+    typeof payload.email === "string" &&
+    payload.email.length > 0 &&
+    typeof payload.role === "string" &&
+    payload.role.length > 0
+  );
+}
+
 export async function verifySessionToken(token: string) {
-  const verified = await jwtVerify<SessionPayload>(token, sessionKey);
-  return verified.payload;
+  // Algorithms pinned. With a symmetric key jose already refuses `none` and
+  // will not use this key for RSA, so this is hygiene rather than a live fix —
+  // but it keeps the guarantee local instead of depending on that behaviour.
+  const { payload } = await jwtVerify(token, sessionKey, { algorithms: ["HS256"] });
+
+  if (!isSessionPayload(payload)) {
+    throw new Error("Token verified but is not a session token.");
+  }
+
+  return payload;
 }
 
 const sessionCookieOptions = {
@@ -101,6 +149,20 @@ const loadCurrentUser = cache(async () => {
 
     return user;
   } catch (error) {
+    // Deliberate availability tradeoff: a Postgres blip should not sign everyone
+    // out. It is only sound because getSession has already validated that the
+    // payload carries a real userId, email and role — this used to be reachable
+    // with `userId: undefined` and it MINTED an authenticated identity from a
+    // token that was never a session.
+    //
+    // A validation error is a bug in a query, not an outage, so never fall back
+    // on one: that is precisely the error that was being swallowed.
+    const name = error instanceof Error ? error.constructor.name : "";
+    if (name === "PrismaClientValidationError") {
+      console.error("getCurrentUser: invalid query, refusing to synthesize a user", error);
+      return null;
+    }
+
     console.error("getCurrentUser failed", error);
     return {
       id: session.userId,

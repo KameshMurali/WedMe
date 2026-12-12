@@ -20,6 +20,13 @@ import { demoSiteId, isDemoSiteSlug } from "@/server/services/demo-site";
 
 const unlockKey = new TextEncoder().encode(env.AUTH_SECRET);
 
+// Same key as the dashboard session (src/server/auth/session.ts), so a token
+// must say what it is FOR. Without this, an unlock cookie handed to any guest
+// at a password-protected wedding verified as a dashboard session when pasted
+// into the session cookie. Minted here now; session verification validates its
+// payload shape to close the hole without invalidating tokens already issued.
+const UNLOCK_AUDIENCE = "tnb:unlock";
+
 // A guest who types the password should not have to retype it every time they
 // open the site to check a detail, but this is a shared household link, so it
 // should not outlive the wedding planning either.
@@ -37,6 +44,7 @@ export async function createUnlockToken(siteId: string) {
   return new SignJWT({ siteId })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
+    .setAudience(UNLOCK_AUDIENCE)
     .setExpirationTime(`${UNLOCK_MAX_AGE_SECONDS}s`)
     .sign(unlockKey);
 }
@@ -65,10 +73,13 @@ async function hasValidUnlockCookie(siteId: string) {
   if (!token) return false;
 
   try {
-    const { payload } = await jwtVerify<{ siteId: string }>(token, unlockKey);
+    const { payload } = await jwtVerify(token, unlockKey, { algorithms: ["HS256"] });
     // Belt and braces: the cookie name already scopes this, but a signed claim
-    // that disagrees with the site being requested is never acceptable.
-    return payload.siteId === siteId;
+    // that disagrees with the site being requested is never acceptable. The
+    // type check matters because the signing key is shared with the dashboard
+    // session — a session token placed here has no siteId at all, and
+    // `undefined === siteId` must be a rejection rather than a type error.
+    return typeof payload.siteId === "string" && payload.siteId === siteId;
   } catch {
     return false;
   }

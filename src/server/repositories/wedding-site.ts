@@ -591,6 +591,24 @@ async function bootstrapWorkspaceForUser(userId: string) {
 }
 
 async function ensureWeddingSiteIdForUserImpl(userId: string) {
+  // This is the single choke point for eleven dashboard resolvers, so it is
+  // where a falsy userId has to die. The signature says `string`, but the value
+  // originates in a JWT and TypeScript cannot enforce it across that boundary.
+  //
+  // Prisma STRIPS `undefined` filter fields rather than rejecting them, so
+  // `where: { couple: { primaryUserId: undefined } }` does not match nothing —
+  // it drops the join entirely. Measured against Postgres 16:
+  //
+  //   SELECT "WeddingSite"."id" FROM "WeddingSite" WHERE 1=1 LIMIT $1 OFFSET $2
+  //
+  // which returned a DIFFERENT tenant's site. Falling through to
+  // bootstrapWorkspaceForUser would be no better: it would mint a workspace for
+  // a user that does not exist. Refuse before either query runs.
+  if (typeof userId !== "string" || userId.length === 0) {
+    console.error("ensureWeddingSiteIdForUser called without a userId; refusing to resolve a tenant");
+    return null;
+  }
+
   if (isDemoUserId(userId)) {
     return demoDashboardSite.id;
   }
