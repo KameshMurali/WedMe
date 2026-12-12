@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { RsvpForm } from "@/components/forms/rsvp-form";
+import { JsonLd } from "@/components/json-ld";
 import { SiteShell } from "@/components/public/site-shell";
 import { Card } from "@/components/ui/card";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -43,7 +44,7 @@ export default async function RsvpPage({ params }: { params: Promise<{ slug: str
 
   return (
     <>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
+    <JsonLd data={breadcrumbSchema} />
     <SiteShell snapshot={snapshot} activeHref={`/${slug}/rsvp`}>
       <section className="section-shell mt-16">
         <SectionHeading

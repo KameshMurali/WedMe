@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Sparkles } from "lucide-react";
 
+import { JsonLd } from "@/components/json-ld";
 import { CurrencySwitcher } from "@/components/marketing/currency-switcher";
 import { MarketingFooter } from "@/components/marketing/marketing-footer";
 import { PricingCard } from "@/components/marketing/pricing-card";
@@ -82,8 +83,8 @@ export default async function PricingPage() {
 
   return (
     <>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }} />
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(pricingFaqSchema) }} />
+    <JsonLd data={productSchema} />
+    <JsonLd data={pricingFaqSchema} />
     <main className="section-shell relative pb-24 pt-16 sm:pt-20">
       <div className="absolute inset-x-0 top-0 -z-10 h-72 bg-gradient-to-b from-[color:var(--accent)]/14 to-transparent" />
 

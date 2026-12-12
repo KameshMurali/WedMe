@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { JsonLd } from "@/components/json-ld";
 import { DressCodeSection, ExperienceSection, TidbitsSection } from "@/components/public/sections";
 import { SiteShell } from "@/components/public/site-shell";
 import { getPublishedSiteSnapshot } from "@/server/services/site-snapshot";
@@ -34,7 +35,7 @@ export default async function ExperiencePage({ params }: { params: Promise<{ slu
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
+      <JsonLd data={breadcrumbSchema} />
       <SiteShell snapshot={snapshot} activeHref={`/${slug}/experience`}>
         <ExperienceSection items={snapshot.travelGuideItems} faqItems={snapshot.faqItems} />
         <TidbitsSection items={snapshot.tidbits} />

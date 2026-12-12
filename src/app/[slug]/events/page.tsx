@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { JsonLd } from "@/components/json-ld";
 import { EventsSection } from "@/components/public/sections";
 import { SiteShell } from "@/components/public/site-shell";
 import { getPublishedSiteSnapshot } from "@/server/services/site-snapshot";
@@ -57,9 +58,9 @@ export default async function EventsPage({ params }: { params: Promise<{ slug: s
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
+      <JsonLd data={breadcrumbSchema} />
       {eventSchemas.map((schema, i) => (
-        <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+        <JsonLd key={i} data={schema} />
       ))}
       <SiteShell snapshot={snapshot} activeHref={`/${slug}/events`}>
         <EventsSection events={snapshot.events} slug={slug} />
