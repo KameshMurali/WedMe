@@ -386,7 +386,47 @@ function formatIssueMessage(issue: z.ZodIssue) {
   return issue.message;
 }
 
+// `redirect()` and `notFound()` are control flow, not failure: Next signals
+// both by THROWING an Error it tags with a `digest` string. Such a throw has to
+// reach Next's own handler untouched.
+//
+// Eleven actions in this file call `requireUser()` *inside* their `try`, and
+// `requireUser()` redirects to /login by throwing. Without this guard the catch
+// swallowed it and the branch below returned `error.message` — the literal
+// string "NEXT_REDIRECT" — as `ActionState.error`, which the UI renders
+// verbatim (`toast.error(result.error)` in template-customizer.tsx). The couple
+// saw the text "NEXT_REDIRECT" and was never sent to the login page.
+//
+// Normally unreachable: a cookie that cannot verify also cannot render the
+// dashboard, so there is no way to reach a Save button. The exception is a tab
+// already open when AUTH_SECRET is rotated — rendered under the old secret,
+// now holding a dead cookie. Rotation turns this from unreachable into the
+// default experience for everyone mid-edit, which is why it is fixed here
+// rather than noted.
+//
+// Matching on the digest prefix rather than importing Next's `isRedirectError`
+// keeps this off `next/dist/...` private internals; the digest is Next's own
+// wire format and is what its handler matches on too.
+const NEXT_CONTROL_FLOW_DIGESTS = ["NEXT_REDIRECT", "NEXT_HTTP_ERROR_FALLBACK"];
+
+function isNextControlFlowError(error: unknown) {
+  if (typeof error !== "object" || error === null || !("digest" in error)) {
+    return false;
+  }
+
+  const digest = (error as { digest?: unknown }).digest;
+
+  return (
+    typeof digest === "string" &&
+    NEXT_CONTROL_FLOW_DIGESTS.includes(digest.split(";")[0])
+  );
+}
+
 function formatDashboardActionError(error: unknown, fallback: string) {
+  if (isNextControlFlowError(error)) {
+    throw error;
+  }
+
   if (error instanceof z.ZodError) {
     const messages = error.issues.map((issue) => {
       const itemPrefix = typeof issue.path[0] === "number" ? `Item ${issue.path[0] + 1}: ` : "";

@@ -23,8 +23,13 @@ const unlockKey = new TextEncoder().encode(env.AUTH_SECRET);
 // Same key as the dashboard session (src/server/auth/session.ts), so a token
 // must say what it is FOR. Without this, an unlock cookie handed to any guest
 // at a password-protected wedding verified as a dashboard session when pasted
-// into the session cookie. Minted here now; session verification validates its
-// payload shape to close the hole without invalidating tokens already issued.
+// into the session cookie.
+//
+// Minted and now also REQUIRED on verification below. It was minted-but-not-
+// required at first so that unlock cookies already issued kept working; it is
+// required now because AUTH_SECRET was rotated in the same deploy, which
+// invalidates every previously issued token anyway. See the longer note beside
+// SESSION_AUDIENCE in src/server/auth/session.ts.
 const UNLOCK_AUDIENCE = "tnb:unlock";
 
 // A guest who types the password should not have to retype it every time they
@@ -73,7 +78,10 @@ async function hasValidUnlockCookie(siteId: string) {
   if (!token) return false;
 
   try {
-    const { payload } = await jwtVerify(token, unlockKey, { algorithms: ["HS256"] });
+    const { payload } = await jwtVerify(token, unlockKey, {
+      algorithms: ["HS256"],
+      audience: UNLOCK_AUDIENCE,
+    });
     // Belt and braces: the cookie name already scopes this, but a signed claim
     // that disagrees with the site being requested is never acceptable. The
     // type check matters because the signing key is shared with the dashboard
