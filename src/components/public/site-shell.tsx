@@ -123,6 +123,9 @@ export function SiteShell({
           // template — it has to follow the colour.
           "--primary-ink": readableInkOn(snapshot.theme.primaryColor),
           "--accent": snapshot.theme.accentColor,
+          // A second name for the same colour, so the photo hero can lift the
+          // ornament ink from it without a self-referencing --accent.
+          "--accent-base": snapshot.theme.accentColor,
           "--radius": snapshot.theme.borderRadius,
           // The customizer has always let couples pick a heading font, but the
           // public site hardcoded font-display and ignored it. Resolving the

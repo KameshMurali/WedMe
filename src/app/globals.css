@@ -1159,8 +1159,11 @@ input[type="time"]::-webkit-inner-spin-button {
    as gilding on the picture. Scoped to the ornament and the monogram, never the
    band, so the buttons keep their own measured ink. */
 .hero-photo-ornament {
-  --primary: color-mix(in srgb, var(--accent) 38%, #fff6e8);
-  --accent: color-mix(in srgb, var(--accent) 55%, #ffffff);
+  /* Read from --accent-base, never from --accent itself: a custom property
+     that references itself is a cycle, which makes it invalid and drops the
+     ornament to black - exactly what the first preview showed. */
+  --primary: color-mix(in srgb, var(--accent-base, #d9b26f) 35%, #fff6e8);
+  --accent: color-mix(in srgb, var(--accent-base, #d9b26f) 50%, #ffffff);
   --text: #ffffff;
 }
 

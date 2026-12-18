@@ -710,15 +710,19 @@ export function HeroSection({ snapshot }: { snapshot: SiteSnapshot }) {
         {heroBackdrop ? null : <div className="absolute inset-0 premium-grid opacity-15" />}
         {/* Cultural ornament for the premium templates, drifting slowly as the
             hero scrolls. Sits behind everything and is purely decorative. */}
-        <ParallaxLayer
-          className="pointer-events-none absolute inset-0 text-[color:var(--accent)] opacity-[0.07]"
-          distance={40}
-        >
-          <TemplateMotif
-            templateKey={snapshot.theme.templateKey}
-            className="h-[140%] w-full object-cover"
-          />
-        </ParallaxLayer>
+        {/* Over a photograph the tiled motif reads as a pattern on the glass,
+            not on the page, so it only drifts behind the flat-tint heroes. */}
+        {photoHero ? null : (
+          <ParallaxLayer
+            className="pointer-events-none absolute inset-0 text-[color:var(--accent)] opacity-[0.07]"
+            distance={40}
+          >
+            <TemplateMotif
+              templateKey={snapshot.theme.templateKey}
+              className="h-[140%] w-full object-cover"
+            />
+          </ParallaxLayer>
+        )}
         {/* THE ORNAMENT KEEPS THE WIDTH IT WAS DRAWN FOR, even though the band
             no longer does. These arches place their figures with edge offsets -
             TempleHeroArch's peacocks sit at left-8 / right-8 - so letting them
