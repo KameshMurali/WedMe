@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Route } from "next";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, CalendarDays, MapPin, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { LinkPendingSpinner } from "@/components/ui/link-pending-spinner";
@@ -26,7 +26,7 @@ function getNavLinkClasses(
         ? isDark
           ? "bg-white text-[color:var(--background)] shadow-sm ring-1 ring-black/10"
           : "bg-white text-[color:var(--text)] shadow-sm ring-1 ring-black/10"
-        : "text-[color:var(--muted)] hover:text-[color:var(--text)]",
+        : "text-[color:var(--text)] opacity-80 hover:opacity-100",
     );
   }
 
@@ -35,7 +35,7 @@ function getNavLinkClasses(
       "rounded-full px-4 py-2.5 text-sm transition",
       active
         ? "bg-[color:var(--text)] text-[color:var(--background)]"
-        : "text-[color:var(--muted)] hover:bg-black/5 hover:text-[color:var(--text)]",
+        : "text-[color:var(--text)] opacity-80 hover:bg-black/5 hover:opacity-100",
     );
   }
 
@@ -49,7 +49,7 @@ function getNavLinkClasses(
       ? isDark
         ? "bg-white text-[color:var(--background)] shadow-sm ring-1 ring-black/5"
         : "bg-white text-[color:var(--text)] shadow-sm ring-1 ring-black/5"
-      : "text-[color:var(--muted)] hover:bg-[color:var(--surface)] hover:text-[color:var(--text)]",
+      : "text-[color:var(--text)] opacity-80 hover:bg-[color:var(--surface)] hover:opacity-100",
   );
 }
 
@@ -126,105 +126,64 @@ export function SiteHeader({
   }, []);
 
   return (
-    <header className="sticky top-0 z-30 px-4 pt-4 sm:px-6 lg:px-8">
+    // SLIM AND SEE-THROUGH. This header used to stand ~215px tall at the top
+    // of every page - a second hero carrying the date, the place and an icon
+    // tile above the nav - and as a sticky bar it covered a fifth of the
+    // screen for the whole visit. The date and place now live in the hero,
+    // where they are the invitation's own words, so the bar keeps only what a
+    // guest navigates by: the couple's names, the sections and the reply.
+    //
+    // It is a frosted strip rather than a solid panel. Everything inside uses
+    // --text, never --muted, because whatever scrolls underneath shows through
+    // and the softer ink would not hold up over a photograph.
+    <header className="sticky top-0 z-30 px-3 pt-3 sm:px-6">
       <div className="mx-auto max-w-7xl">
         <div
           data-collapsed={collapsed ? "true" : "false"}
           className={cn(
-            "site-header-surface group relative overflow-hidden rounded-[calc(var(--radius)+0.9rem)] border text-[color:var(--text)] backdrop-blur-xl",
+            "site-header-surface group relative overflow-hidden rounded-full border text-[color:var(--text)] transition-[background-color,box-shadow] duration-300",
+            showBackToPlatformHome ? "rounded-[1.75rem]" : null,
           )}
         >
-          <div
-            className="absolute inset-0"
-            style={{
-              backgroundImage:
-                "linear-gradient(to right, color-mix(in srgb, var(--surface) 20%, transparent), transparent, color-mix(in srgb, var(--accent) 10%, transparent))",
-            }}
-          />
           {/* Demo-site chrome only: showBackToPlatformHome is
               `slug === "kammonbeginnings"` (site-shell.tsx), so none of this
-              ever renders on a real couple's wedding site.
-
-              "Back to Home" alone made the demo a round trip. The homepage
-              sends visitors here from the hero, the rite-router and the dark
-              card, and every one of those was a one-way trip into a site with
-              no route to signing up — so the strongest proof the product has
-              was also its biggest leak. The second pill closes it, and it
-              works for a visitor who arrived on a shared link too. */}
+              ever renders on a real couple's wedding site. It folds away once
+              the guest scrolls, so the demo gets the same slim bar. */}
           {showBackToPlatformHome ? (
-            <div className="relative flex items-center gap-2 border-b border-black/5 px-4 py-1.5 group-data-[collapsed=true]:hidden sm:px-6">
+            <div className="relative flex items-center gap-2 border-b border-[color:var(--border)] px-4 py-1.5 group-data-[collapsed=true]:hidden sm:px-5">
               <Link
                 href="/"
-                className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full panel-soft border border-[color:var(--accent)]/20 px-3 py-1 text-xs font-medium text-[color:var(--text)] transition hover:opacity-80"
+                className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium text-[color:var(--text)] transition hover:opacity-80"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 Back to Home
               </Link>
               <Link
                 href="/register"
-                className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-transparent bg-[color:var(--primary)] px-3 py-1 text-xs font-semibold text-[color:var(--primary-ink,#fff)] transition hover:opacity-90"
+                className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-transparent bg-[color:var(--primary)] px-3 py-0.5 text-xs font-semibold text-[color:var(--primary-ink,#fff)] transition hover:opacity-90"
               >
                 Make your own free
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
           ) : null}
-          <div className="relative flex flex-col gap-3 px-4 py-3 transition-[padding,gap] duration-300 group-data-[collapsed=true]:gap-2 group-data-[collapsed=true]:py-1.5 sm:px-6 lg:group-data-[collapsed=true]:gap-3 lg:group-data-[collapsed=true]:py-2.5">
-            {/* Full brand + action row — hidden on mobile once collapsed, always shown on desktop */}
-            <div className="flex flex-col gap-3 group-data-[collapsed=true]:hidden lg:flex-row lg:items-center lg:justify-between lg:group-data-[collapsed=true]:flex">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[1.1rem] bg-[color:var(--accent)]/16 text-[color:var(--primary)]">
-                  <Sparkles className="h-4 w-4" />
-                </div>
-                <div className="space-y-1">
-                  {/* The brand-name badge sat here, directly above the couple's
-                      names below, so a guest read "KAMMONBEGINNINGS" and then
-                      "Kamesh & Monisha". The names are the better version. */}
-                  <div className="flex flex-wrap items-center gap-3">
-                    <span className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.22em] text-[color:var(--muted)]">
-                      <CalendarDays className="h-3.5 w-3.5" />
-                      {formatDate(weddingDate)}
-                    </span>
-                  </div>
-                  <div>
-                    <p className="font-display text-2xl leading-none text-[color:var(--text)] sm:text-3xl">
-                      {coupleNames}
-                    </p>
-                    <p className="mt-1 inline-flex items-center gap-2 text-sm text-[color:var(--muted)]">
-                      <MapPin className="h-4 w-4" />
-                      {locationSummary ?? "A beautifully planned celebration awaits."}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* The visibility pill used to render here. It told a guest
-                  "Password Protected" on a site they were reading without a
-                  password, which was both useless to them and an advertisement
-                  that the couple believed they were private. Visibility is an
-                  owner setting; it belongs in the dashboard, not on the guest
-                  page. */}
-              <div className="flex shrink-0 items-center gap-3">
-                <Button asChild size="sm">
-                  <Link href={`/${slug}/rsvp` as Route}>Reply to Invite</Link>
-                </Button>
-              </div>
-            </div>
-
-            {/* Compact name — only when collapsed on mobile; never on desktop */}
-            <p className="hidden truncate font-display text-xl leading-none text-[color:var(--text)] group-data-[collapsed=true]:block lg:!hidden">
+          <div className="relative flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2 sm:px-5 lg:flex-nowrap">
+            <Link
+              href={`/${slug}` as Route}
+              className="min-w-0 flex-1 truncate font-display text-xl leading-tight text-[color:var(--text)] lg:w-auto lg:flex-none"
+              title={`${coupleNames}, ${formatDate(weddingDate)}${locationSummary ? `, ${locationSummary}` : ""}`}
+            >
               {coupleNames}
-            </p>
+            </Link>
 
-            {/* Nav row: full width so all sections show. Centered on desktop,
-                swipe-scrolls on mobile with the scrollbar hidden. Visible in
-                both the full and collapsed states. */}
+            {/* Nav: its own full-width row on a phone (swipe-scrolled, scrollbar
+                hidden), inline and centred on a laptop. */}
             <nav
               aria-label="Wedding site sections"
-              className="no-scrollbar overflow-x-auto px-1 [mask-image:linear-gradient(90deg,transparent,black_8%,black_92%,transparent)] [-webkit-mask-image:linear-gradient(90deg,transparent,black_8%,black_92%,transparent)]"
+              className="no-scrollbar order-last w-full overflow-x-auto [mask-image:linear-gradient(90deg,transparent,black_6%,black_94%,transparent)] [-webkit-mask-image:linear-gradient(90deg,transparent,black_6%,black_94%,transparent)] lg:order-none lg:w-auto lg:flex-1 lg:[mask-image:none] lg:[-webkit-mask-image:none]"
             >
               <div className="flex min-w-max justify-center">
-                <div className={cn("flex items-center gap-1 rounded-full p-1", getNavRailClasses(isDark))}>
+                <div className={cn("flex items-center gap-0.5 rounded-full p-0.5", getNavRailClasses(isDark))}>
                   {visibleNavItems.map((item) => {
                     const href = `/${slug}${item.href}` as Route;
                     const active = activeHref === href || (item.href === "" && activeHref === `/${slug}`);
@@ -236,7 +195,12 @@ export function SiteHeader({
                           pillRefs.current[href] = el;
                         }}
                         href={href}
-                        className={cn("inline-flex items-center gap-2", getNavLinkClasses(active, template.navigationVariant, isDark))}
+                        aria-current={active ? "page" : undefined}
+                        className={cn(
+                          "inline-flex items-center gap-2",
+                          getNavLinkClasses(active, template.navigationVariant, isDark),
+                          "px-3.5 py-1.5 text-[13px]",
+                        )}
                       >
                         {item.label}
                         <LinkPendingSpinner />
@@ -246,6 +210,14 @@ export function SiteHeader({
                 </div>
               </div>
             </nav>
+
+            {/* The visibility pill used to render here. It told a guest
+                "Password Protected" on a site they were reading without a
+                password; visibility is an owner setting and lives in the
+                dashboard. */}
+            <Button asChild size="sm" className="shrink-0">
+              <Link href={`/${slug}/rsvp` as Route}>Reply to Invite</Link>
+            </Button>
           </div>
         </div>
       </div>

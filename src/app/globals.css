@@ -41,6 +41,8 @@
      must not push the first call to action below the fold. */
   --hero-min: clamp(30rem, 62svh, 48rem);
   --hero-min-tall: clamp(34rem, 78svh, 64rem); /* 1024px: 70%+ of a 1440-tall screen */
+  /* The photograph-led hero fills the screen under the slim header. */
+  --hero-full: max(36rem, calc(100svh - 5.25rem));
   --font-manrope: "Manrope";
   --font-cormorant: "Cormorant Garamond";
   --font-cinzel: "Cinzel";
@@ -394,11 +396,22 @@ a {
    remaining sliver plus backdrop-blur keeps the glassy feel. The plain
    background-color above it is the fallback for engines without color-mix:
    solid, and legible. */
+/* Frosted, not solid: what scrolls underneath shows through softly. 80% is
+   the floor that keeps --text at AA over a dark photograph on the light
+   palettes; the blur does the rest. Once the guest scrolls it firms up a
+   little and gains its shadow, so it reads as floating over the page. */
 .site-header-surface {
   background-color: var(--surface);
-  background-color: color-mix(in srgb, var(--surface) 94%, transparent);
-  border-color: var(--border);
-  box-shadow: 0 24px 80px var(--elevation);
+  background-color: color-mix(in srgb, var(--surface) 80%, transparent);
+  border-color: color-mix(in srgb, var(--border) 70%, transparent);
+  box-shadow: 0 6px 24px color-mix(in srgb, var(--elevation) 40%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+}
+
+.site-header-surface[data-collapsed="true"] {
+  background-color: color-mix(in srgb, var(--surface) 88%, transparent);
+  box-shadow: 0 12px 40px var(--elevation);
 }
 
 /* THE HERO BACKDROP, and why the scrim is the design rather than a filter.
@@ -897,6 +910,8 @@ h2 {
   .scroll-reveal,
   .hero-media-drift,
   .hero-ornament-drift,
+  .hero-rise,
+  .hero-photo-image,
   .card-unsheathe {
     animation: none !important;
   }
@@ -1100,6 +1115,98 @@ input[type="time"]::-webkit-inner-spin-button {
   }
   to {
     transform: translateY(0);
+  }
+}
+
+/* THE PHOTOGRAPH-LED HERO.
+   ---------------------------------------------------------------------------
+   The twelve designs that bring their own photograph used to wash it back to
+   --surface so dark type could sit on it, which left a pale band with the
+   picture barely there. They now do what the destination designs do: show the
+   photograph full screen and hold WHITE type with a dark scrim.
+
+   The scrim is tinted from the template's own --primary, so a crimson design
+   settles into a warm near-black and a chapel design into a cool one, rather
+   than every hero sharing the same grey. It is strongest at the top (where the
+   ornament and header sit) and at the bottom (where the buttons and countdown
+   sit), with a soft pool behind the names in the middle. */
+.hero-photo-scrim {
+  --scrim: color-mix(in srgb, var(--primary) 14%, #0b0908);
+  background:
+    radial-gradient(
+      ellipse 62% 48% at 50% 52%,
+      color-mix(in srgb, var(--scrim) 46%, transparent) 0%,
+      transparent 78%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--scrim) 66%, transparent) 0%,
+      color-mix(in srgb, var(--scrim) 34%, transparent) 26%,
+      color-mix(in srgb, var(--scrim) 30%, transparent) 55%,
+      color-mix(in srgb, var(--scrim) 82%, transparent) 100%
+    );
+}
+
+/* Names over a photograph need a whisper of shadow, never an outline. */
+.hero-photo-names {
+  text-shadow: 0 2px 24px rgb(0 0 0 / 0.35);
+}
+
+/* THE DRAWN ORNAMENT, re-inked for a dark ground. The gopurams, arches and
+   monogram are drawn in --primary / --accent, which are deep colours chosen to
+   read on paper and vanish on a dark photograph. Inside the photograph-led hero
+   only, those two tokens are lifted towards a warm white so the ornament reads
+   as gilding on the picture. Scoped to the ornament and the monogram, never the
+   band, so the buttons keep their own measured ink. */
+.hero-photo-ornament {
+  --primary: color-mix(in srgb, var(--accent) 38%, #fff6e8);
+  --accent: color-mix(in srgb, var(--accent) 55%, #ffffff);
+  --text: #ffffff;
+}
+
+.hero-photo-led .hero-photo-ornament svg {
+  filter: drop-shadow(0 2px 12px rgb(0 0 0 / 0.45));
+}
+
+/* The photograph settles in once, on load: a slow scale from 1.06 to rest.
+   The keyframe ends at the resting state and the whole thing is behind
+   no-preference, so with reduced motion or no animation support the picture
+   is simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-photo-led .hero-photo-image {
+    animation: hero-photo-settle 2.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+/* The hero copy rises in once, on load, line by line. Time-based rather than
+   scroll-driven because the hero is already on screen at load: a view()
+   timeline would leave the countdown at the bottom of a full-screen band
+   half-faded until the guest scrolled. Ends at the resting state, gated on
+   no-preference, and nulled again in the reduced-motion list. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-rise {
+    animation: hero-rise 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--rise, 0) * 140ms + 150ms);
+  }
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hero-photo-settle {
+  from {
+    transform: scale(1.06);
+  }
+  to {
+    transform: scale(1);
   }
 }
 

@@ -1,4 +1,5 @@
 import type { Route } from "next";
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, CalendarDays, Clock3, Gift, Heart, MapPin, PlayCircle, Sparkles } from "lucide-react";
@@ -26,8 +27,8 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { GallerySpotlight } from "@/components/public/gallery-spotlight";
+import { WeddingCountdown } from "@/components/public/wedding-countdown";
 import { findTemplateByKey } from "@/lib/template-registry";
-import { isDarkColor } from "@/lib/color";
 import { getYoutubeEmbedUrl } from "@/lib/youtube";
 import { cn, formatDate, formatEnumLabel, formatTimeRange, groupBy } from "@/lib/utils";
 import type { SiteSnapshot } from "@/types";
@@ -427,7 +428,15 @@ function HeroSectionSplit({ snapshot, hasBackdrop }: { snapshot: SiteSnapshot; h
 // bright sky behind white type is unreadable. So the type never sits on the
 // bare image — a two-stop scrim runs bottom-to-top under the copy, strong
 // enough to hold white text over a pale image and unobtrusive over a dark one.
-function HeroSectionDestination({ snapshot, hasBackdrop }: { snapshot: SiteSnapshot; hasBackdrop: boolean }) {
+function HeroSectionDestination({
+  snapshot,
+  hasBackdrop,
+  renderedAt,
+}: {
+  snapshot: SiteSnapshot;
+  hasBackdrop: boolean;
+  renderedAt: number;
+}) {
   return (
     <div className="relative min-h-[640px] overflow-hidden sm:min-h-[760px]">
       <HeroMediaFrame
@@ -461,6 +470,8 @@ function HeroSectionDestination({ snapshot, hasBackdrop }: { snapshot: SiteSnaps
               {snapshot.site.locationSummary}
             </p>
           ) : null}
+
+          <WeddingCountdown weddingDate={snapshot.site.weddingDate} renderedAt={renderedAt} className="hero-rise mt-8 [--rise:1]" />
 
           <div className="mt-9 flex flex-wrap gap-3">
             <Button asChild>
@@ -542,17 +553,77 @@ function HeroSectionCelebration({ snapshot, hasBackdrop }: { snapshot: SiteSnaps
   );
 }
 
+// Photograph-led hero for the twelve designs that bring their own picture
+// (registry `heroBackdrop`).
+//
+// These heroes used to wash the photograph back to --surface behind a column of
+// copy, two media frames and a row of small information cards. The picture was
+// there and paid for, and a guest saw a pale band with a beige box in it. Now the
+// photograph fills the screen, a dark scrim holds the type, and the couple's
+// names are the largest thing on the page - the same shape the four destination
+// designs already had, kept centred so the drawn ornament still frames it.
+//
+// What the cards said is not lost: the date and place sit under the names, and
+// the schedule, venue and dress code are the sections directly below.
+function HeroSectionPhoto({ snapshot, renderedAt }: { snapshot: SiteSnapshot; renderedAt: number }) {
+  const names = snapshot.site.headline?.trim() || snapshot.site.coupleNames;
+  const subtitle = snapshot.site.subtitle ?? snapshot.site.tagline;
+
+  return (
+    <div className="relative flex flex-col items-center px-6 pb-16 pt-8 text-center sm:px-10 sm:pb-20 lg:pb-24">
+      <p className="hero-rise text-[11px] uppercase tracking-[0.38em] text-white/80">Welcome to our wedding</p>
+
+      <h1
+        // Bigger than --step-display on purpose: on a full-screen photograph the
+        // names ARE the design. The clamp keeps a floor on a 320px phone and
+        // overflow-wrap breaks a long pair rather than pushing the page sideways.
+        style={{ fontSize: "clamp(2.75rem, 8.5vw, 7.5rem)", overflowWrap: "break-word", "--rise": 1 } as CSSProperties}
+        className="hero-photo-names hero-rise mt-5 max-w-5xl font-display leading-[0.95] text-white"
+      >
+        {names}
+      </h1>
+
+      <span className="hero-rise mt-7 block h-px w-20 bg-white/50" style={{ "--rise": 2 } as CSSProperties} />
+
+      <p className="hero-rise mt-6 text-sm uppercase tracking-[0.26em] text-white/90" style={{ "--rise": 2 } as CSSProperties}>
+        {formatDate(snapshot.site.weddingDate)}
+        {snapshot.site.locationSummary ? <span className="text-white/60"> · </span> : null}
+        {snapshot.site.locationSummary ? <span>{snapshot.site.locationSummary}</span> : null}
+      </p>
+
+      {subtitle ? (
+        <p
+          className="hero-rise mt-4 max-w-2xl font-display text-xl italic leading-relaxed text-white/85 sm:text-2xl"
+          style={{ "--rise": 3 } as CSSProperties}
+        >
+          {subtitle}
+        </p>
+      ) : null}
+
+      <WeddingCountdown
+        weddingDate={snapshot.site.weddingDate}
+        renderedAt={renderedAt}
+        className="hero-rise mt-9 flex flex-col items-center [--rise:4]"
+      />
+
+      <div className="hero-rise mt-10 flex flex-wrap justify-center gap-3" style={{ "--rise": 5 } as CSSProperties}>
+        <Button asChild>
+          <Link href={`/${snapshot.site.slug}/rsvp` as Route}>RSVP</Link>
+        </Button>
+        <Button asChild variant="outline" className="border-white/40 bg-white/10 text-white hover:bg-white/20">
+          <Link href={`/${snapshot.site.slug}/events` as Route}>Events</Link>
+        </Button>
+        <Button asChild variant="outline" className="border-white/40 bg-white/10 text-white hover:bg-white/20">
+          <Link href={`/${snapshot.site.slug}/story` as Route}>Our Story</Link>
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 export function HeroSection({ snapshot }: { snapshot: SiteSnapshot }) {
   const template = findTemplateByKey(snapshot.theme.templateKey);
   const heroBackdrop = template?.heroBackdrop ?? null;
-  // A SCRIM EXISTS TO PROTECT DARK TEXT ON A PHOTOGRAPH. On a dark palette the
-  // hero type is already light, so a dark photograph is the ideal ground and
-  // the scrim is working against the design rather than for it: cinematic-modern
-  // measured 0.0 photo visibility - the picture was there, loaded and painting,
-  // and completely indistinguishable from its own #201625 surface. Derived from
-  // the palette rather than hand-flagged, so a couple who customises their
-  // colours gets the right treatment without anyone editing the registry.
-  const lightHeroInk = !isDarkColor(snapshot.theme.textColor ?? template?.themeDefaults.textColor ?? null);
 
   // THE BLEED DECISION IS PER VARIANT, and that is the whole point.
   //
@@ -583,8 +654,16 @@ export function HeroSection({ snapshot }: { snapshot: SiteSnapshot }) {
       : "shell-wide";
   // Photographic variants get the taller band; the copy-led ones stay shorter
   // so the first call to action is not pushed under the fold. svh, not vh.
-  const heroMinVar =
-    photographLed || variant === "split" ? "var(--hero-min-tall)" : "var(--hero-min)";
+  // Every design that brings its own photograph now leads with it, full screen.
+  const photoHero = Boolean(heroBackdrop);
+  const heroMinVar = photoHero
+    ? "var(--hero-full)"
+    : photographLed || variant === "split"
+      ? "var(--hero-min-tall)"
+      : "var(--hero-min)";
+  // The moment the page was rendered, so the countdown's first paint is real
+  // numbers rather than empty tiles. The client takes over on hydration.
+  const renderedAt = Date.now();
 
   return (
     <section className="relative w-full">
@@ -600,11 +679,7 @@ export function HeroSection({ snapshot }: { snapshot: SiteSnapshot }) {
       <div
         style={{ minHeight: heroMinVar }}
         className={`relative flex w-full flex-col justify-center overflow-hidden bg-[color:var(--surface)]${
-          heroBackdrop
-            ? ` hero-on-photo${lightHeroInk ? " hero-scrim-minimal" : ""}${
-                template?.heroScrimSide ? " hero-scrim-side" : ""
-              }`
-            : ""
+          photoHero ? " hero-on-photo hero-photo-led" : ""
         }`}
       >
         {/* THE DESIGN'S OWN PHOTOGRAPH, under the ornament rather than beside
@@ -620,10 +695,11 @@ export function HeroSection({ snapshot }: { snapshot: SiteSnapshot }) {
               src={heroBackdrop}
               alt=""
               fill
-              sizes="(max-width: 1024px) 100vw, 1200px"
-              className="object-cover"
+              sizes="100vw"
+              priority
+              className="hero-photo-image object-cover"
             />
-            <div className="hero-backdrop-scrim absolute inset-0" />
+            <div className="hero-photo-scrim absolute inset-0" />
           </div>
         ) : null}
         {heroBackdrop ? null : (
@@ -659,6 +735,7 @@ export function HeroSection({ snapshot }: { snapshot: SiteSnapshot }) {
             // outside it at every size - at 1920 the peacocks sit at ~224 and
             // ~1696 with the text running 320-1600.
             photographLed ? null : "max-w-[96rem]",
+            photoHero ? "hero-photo-ornament" : null,
           )}
         >
           {usesTempleOrnament(snapshot.theme.templateKey) ? (
@@ -687,7 +764,7 @@ export function HeroSection({ snapshot }: { snapshot: SiteSnapshot }) {
               // was pt-24 sm:pt-32 - a 250px gap between a small crest and the
               // headline it crowns, which put the first visible text 183-590px
               // down every ornamented hero.
-              className="flex justify-center px-6 pt-6 sm:pt-8"
+              className={cn("flex justify-center px-6 pt-6 sm:pt-8", photoHero ? "hero-photo-ornament" : null)}
             >
               <CoupleMonogram
                 coupleNames={snapshot.site.coupleNames}
@@ -697,23 +774,24 @@ export function HeroSection({ snapshot }: { snapshot: SiteSnapshot }) {
               />
             </div>
           ) : null}
-          {template.heroVariant === "editorial" ? (
+          {photoHero ? <HeroSectionPhoto snapshot={snapshot} renderedAt={renderedAt} /> : null}
+          {!photoHero && template.heroVariant === "editorial" ? (
             <HeroSectionEditorial snapshot={snapshot} hasBackdrop={Boolean(heroBackdrop)} />
           ) : null}
-          {template.heroVariant === "split" ? (
+          {!photoHero && template.heroVariant === "split" ? (
             <HeroSectionSplit snapshot={snapshot} hasBackdrop={Boolean(heroBackdrop)} />
           ) : null}
-          {template.heroVariant === "cinematic" ? (
+          {!photoHero && template.heroVariant === "cinematic" ? (
             <HeroSectionCinematic snapshot={snapshot} hasBackdrop={Boolean(heroBackdrop)} />
           ) : null}
-          {template.heroVariant === "celebration" ? (
+          {!photoHero && template.heroVariant === "celebration" ? (
             <HeroSectionCelebration snapshot={snapshot} hasBackdrop={Boolean(heroBackdrop)} />
           ) : null}
-          {template.heroVariant === "classic" ? (
+          {!photoHero && template.heroVariant === "classic" ? (
             <HeroSectionClassic snapshot={snapshot} hasBackdrop={Boolean(heroBackdrop)} />
           ) : null}
-          {template.heroVariant === "destination" ? (
-            <HeroSectionDestination snapshot={snapshot} hasBackdrop={Boolean(heroBackdrop)} />
+          {!photoHero && template.heroVariant === "destination" ? (
+            <HeroSectionDestination snapshot={snapshot} hasBackdrop={Boolean(heroBackdrop)} renderedAt={renderedAt} />
           ) : null}
         </div>
       </div>
