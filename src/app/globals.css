@@ -50,7 +50,11 @@
   --font-rozha: "Rozha One";
   --font-tamil: "Noto Serif Tamil";
   --font-arabic: "Noto Naskh Arabic";
-  --font-sc: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
+  /* Cormorant first: it has no CJK glyphs, so Latin text (the couple's names)
+     sets in a real serif while any Chinese falls through, glyph by glyph, to the
+     reader's CJK serif. With the CJK fonts first, Latin landed on whichever of
+     them was installed, or on the browser's default Times when none was. */
+  --font-sc: "Cormorant Garamond", "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
 
   /* Defaults for the two faces Tailwind's font-display / font-body stacks read
      through var(). WITHOUT THESE, an undefined var() with no fallback makes the
