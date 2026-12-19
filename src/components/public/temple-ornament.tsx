@@ -312,9 +312,9 @@ export function TempleFrame() {
  * temple on top of a photographed temple read worse than the flat version it
  * replaced.
  *
- * So over a photograph the towers retire and the identity is carried by the
- * pieces the photograph does NOT supply: the peacocks, and the toran garland
- * rendered by the caller. Jewellery on a picture, rather than the picture.
+ * So over a photograph the towers and the peacocks retire, and the identity is
+ * carried by the toran garland rendered by the caller. Jewellery on a picture,
+ * rather than the picture.
  */
 export function TempleHeroArch({ onPhoto = false }: { onPhoto?: boolean }) {
   return (
@@ -328,20 +328,20 @@ export function TempleHeroArch({ onPhoto = false }: { onPhoto?: boolean }) {
           />
         </>
       )}
-      {/* Peacocks perched at the tower bases, facing inward. Shown on phones
-          too once they are the only ornament left in the band — `hidden` was
-          affordable while two towers carried the composition behind them. */}
-      <Peacock
-        className={`absolute left-8 top-[19rem] h-44 text-[color:var(--accent)] lg:left-24 ${
-          onPhoto ? "block opacity-95" : "hidden opacity-80 sm:block"
-        }`}
-      />
-      <Peacock
-        flip
-        className={`absolute right-8 top-[19rem] h-44 text-[color:var(--accent)] lg:right-24 ${
-          onPhoto ? "block opacity-95" : "hidden opacity-80 sm:block"
-        }`}
-      />
+      {/* Peacocks perched at the tower bases, facing inward, on the drawn
+          hero only. Over a photograph they were tried and dropped: pale line
+          drawings on a dark, busy picture read as faint clip art, and on a
+          phone they landed on the tagline. The toran carries the identity
+          there on its own. */}
+      {onPhoto ? null : (
+        <>
+          <Peacock className="absolute left-8 top-[19rem] hidden h-44 text-[color:var(--accent)] opacity-80 sm:block lg:left-24" />
+          <Peacock
+            flip
+            className="absolute right-8 top-[19rem] hidden h-44 text-[color:var(--accent)] opacity-80 sm:block lg:right-24"
+          />
+        </>
+      )}
     </div>
   );
 }
