@@ -2,7 +2,7 @@
 
 One 16:9 WebP per design, 960x540, shown by the homepage grid
 (`src/app/page.tsx`), the `/templates` index and the design picker in the
-dashboard. ~620KB for all sixteen, loaded lazily.
+dashboard. ~550KB for all sixteen, loaded lazily.
 
 They are pictures of the design as it stands, so they go stale whenever a
 design changes. Each one shows the opening of the home page at laptop width with
@@ -18,8 +18,8 @@ harness on), open four designs at a time:
 /dev/wall?view=home-plain&w=1440&h=850&scale=0.555&keys=temple-gold,marigold-festive,emerald-pearl,kolam-blush
 ```
 
-Wait for the photographs, take each frame below its "sample wedding" strip at
-1.25x, and save it at 960x540, WebP quality 82. Then open the files and look at
+Wait for the photographs, take each frame below its "sample wedding" strip
+enlarged to at least 960 pixels wide, and save it at 960x540, WebP quality 82. Then open the files and look at
 them. A stylesheet that failed to load still answers 200, and an earlier run
 shipped sixteen unstyled pictures that way.
 
