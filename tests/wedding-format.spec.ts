@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { buildCalendar, googleCalendarUrl } from "../src/lib/calendar";
 import { contrastBetween } from "../src/lib/color";
-import { matchEvents } from "../src/lib/event-matching";
+import { liveEventIds, matchEvents } from "../src/lib/event-matching";
 import { templateRegistry } from "../src/lib/template-registry";
 import { rsvpSchema } from "../src/lib/validations/rsvp";
 import {
@@ -136,6 +136,23 @@ test.describe("saving events keeps guests' replies", () => {
 
   test("an event saved twice without reloading is found by its title", () => {
     expect(matchEvents(saved, [item(" sangeet ", "2027-02-13T19:00")])).toEqual(["b"]);
+  });
+
+  test("a page published before an edit still records which celebrations a guest chose", () => {
+    const published = {
+      events: [
+        { id: "old-1", title: "Mehendi", startDateTime: "2027-02-12T15:30:00.000Z" },
+        { id: "b", title: "Sangeet night", startDateTime: "2027-02-13T17:30:00.000Z" },
+        { id: "old-3", title: "Haldi", startDateTime: "2027-02-13T07:30:00.000Z" },
+      ],
+    };
+    const ids = liveEventIds(saved, published);
+    expect(ids.get("old-1")).toBe("a");
+    expect(ids.get("b")).toBe("b");
+    // Taken off the plan since: there is nothing to reply to.
+    expect(ids.get("old-3")).toBeUndefined();
+    expect(ids.get("made-up")).toBeUndefined();
+    expect([...liveEventIds(saved, null).keys()]).toEqual(["a", "b"]);
   });
 });
 

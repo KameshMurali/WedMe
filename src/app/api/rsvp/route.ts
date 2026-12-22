@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 
+import { liveEventIds } from "@/lib/event-matching";
 import {
   buildRsvpDedupeKey,
   normalizeEmail,
@@ -79,19 +80,22 @@ export async function POST(request: Request) {
 
     // Only persist event selections for events that still belong to this site.
     // Stale or fabricated event IDs would otherwise trip a foreign-key error
-    // and lose the entire RSVP.
-    const validEventIds = new Set(
-      (
-        await prisma.event.findMany({
-          where: { weddingSiteId: site.id },
-          select: { id: true },
-        })
-      ).map((event) => event.id),
+    // and lose the entire RSVP. A stale id is first traced to the event it
+    // stands for, so a page published before an edit keeps its guests' choices.
+    const eventIds = liveEventIds(
+      await prisma.event.findMany({
+        where: { weddingSiteId: site.id },
+        select: { id: true, title: true, startDateTime: true },
+      }),
+      site.publishSettings.publishedSnapshot,
     );
 
-    const selectedEvents = parsed.data.selectedEvents.filter((event) =>
-      validEventIds.has(event.eventId),
-    );
+    const answers = new Map<string, (typeof parsed.data.selectedEvents)[number]["status"]>();
+    for (const event of parsed.data.selectedEvents) {
+      const id = eventIds.get(event.eventId);
+      if (id) answers.set(id, event.status);
+    }
+    const selectedEvents = [...answers].map(([eventId, status]) => ({ eventId, status }));
 
     // One RSVP per guest per wedding, identified by name + email + contact.
     // Checked in the app so the guest gets a friendly explanation; the unique

@@ -39,3 +39,31 @@ export function matchEvents(saved: Saved[], incoming: Incoming[]): Array<string 
   incoming.forEach((item, index) => claim(index, (event) => same(event.title, item.title)));
   return result;
 }
+
+/**
+ * For an id a guest's page was published with, the event it is today.
+ *
+ * Guests see the copy of the events frozen when the couple last published.
+ * Before events kept their ids, saving the list gave every one a new id, so a
+ * page published earlier still sends ids that no longer exist, and the guest's
+ * choice of celebrations was dropped without a word. An event that really is
+ * gone maps to nothing.
+ */
+export function liveEventIds(live: Saved[], published: unknown): Map<string, string> {
+  const ids = new Map(live.map((event) => [event.id, event.id]));
+  const events = (published as { events?: unknown } | null | undefined)?.events;
+  if (!Array.isArray(events)) return ids;
+  const known = events.filter(
+    (event): event is { id: string; title: string; startDateTime: string } =>
+      typeof event?.id === "string" && typeof event?.title === "string" && typeof event?.startDateTime === "string",
+  );
+  const matched = matchEvents(
+    live,
+    known.map((event) => ({ eventId: event.id, title: event.title, startDateTime: event.startDateTime })),
+  );
+  known.forEach((event, index) => {
+    const id = matched[index];
+    if (id && !ids.has(event.id)) ids.set(event.id, id);
+  });
+  return ids;
+}

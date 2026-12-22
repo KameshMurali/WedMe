@@ -83,10 +83,10 @@ export function RsvpForm({
       guestEmail: "",
       guestPhone: "",
       attendeeCount: 1,
-      // One celebration needs no choosing. With several, nothing is ticked for
+      // One celebration open to everybody needs no choosing. With several, nothing is ticked for
       // the guest: a head count the caterer is paid by should be what people
       // said, not what they failed to untick.
-      selectedEventIds: events.length === 1 ? [events[0].id] : [],
+      selectedEventIds: events.length === 1 && !events[0].note ? [events[0].id] : [],
       noteToCouple: "",
       mealPreference: "",
       accessibilityNeeds: "",
@@ -116,6 +116,8 @@ export function RsvpForm({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         ...values,
+        // Typed before they changed their answer, and no longer on the form.
+        ...(declined ? { mealPreference: "", accessibilityNeeds: "", accommodationNeeds: "", travelNotes: "", guestSide: "", inviteCode: "" } : null),
         slug,
         attendeeCount: declined ? 0 : values.attendeeCount,
         selectedEvents: answered.map((eventId) => ({ eventId, status: values.status })),
@@ -208,9 +210,9 @@ export function RsvpForm({
 
       {coming ? (
         <>
-          {events.length > 1 ? (
+          {events.length > 1 || events[0]?.note ? (
             <fieldset aria-describedby={errors.selectedEventIds ? "rsvp-events-error" : undefined}>
-              <legend>Which celebrations?</legend>
+              <legend>{events.length > 1 ? "Which celebrations?" : "Which celebration?"}</legend>
               <div className="ws-choices">
                 {events.map((event) => (
                   <label key={event.id} className="ws-choice">
@@ -266,7 +268,7 @@ export function RsvpForm({
                 +
               </button>
             </div>
-            {count >= MAX_GUESTS ? <p className="ws-hint">For more than ten, please send a second reply.</p> : null}
+            {count >= MAX_GUESTS ? <p className="ws-hint">More than ten of you? Tell {couple} the full number in your note.</p> : null}
           </div>
         </>
       ) : null}
@@ -282,7 +284,7 @@ export function RsvpForm({
 
       {coming ? (
         <Field id="rsvp-meal" label="Food needs or allergies" optional error={errors.mealPreference?.message}>
-          <input type="text" placeholder="Vegetarian, no nuts" {...register("mealPreference")} />
+          <input type="text" placeholder="Vegetarian, no nuts" maxLength={120} {...register("mealPreference")} />
         </Field>
       ) : null}
 
@@ -295,14 +297,14 @@ export function RsvpForm({
           <summary>Travel, access or an invite code</summary>
           <div>
             <Field id="rsvp-access" label="Anything that would make it easier to join us" optional error={errors.accessibilityNeeds?.message}>
-              <input type="text" placeholder="Step-free access, a seat near the front" {...register("accessibilityNeeds")} />
+              <input type="text" placeholder="Step-free access, a seat near the front" maxLength={300} {...register("accessibilityNeeds")} />
             </Field>
             <div className="ws-pair">
               <Field id="rsvp-travel" label="Travel plans" optional error={errors.travelNotes?.message}>
-                <input type="text" placeholder="Landing on Thursday evening" {...register("travelNotes")} />
+                <input type="text" placeholder="Landing on Thursday evening" maxLength={300} {...register("travelNotes")} />
               </Field>
               <Field id="rsvp-stay" label="Help with a place to stay" optional error={errors.accommodationNeeds?.message}>
-                <input type="text" placeholder="Two rooms, three nights" {...register("accommodationNeeds")} />
+                <input type="text" placeholder="Two rooms, three nights" maxLength={200} {...register("accommodationNeeds")} />
               </Field>
               {partnerTwoName ? (
                 <Field id="rsvp-side" label="Whose guest are you?" optional>
@@ -315,7 +317,7 @@ export function RsvpForm({
                 </Field>
               ) : null}
               <Field id="rsvp-code" label="Invite code" optional error={errors.inviteCode?.message}>
-                <input type="text" autoComplete="off" autoCapitalize="characters" {...register("inviteCode")} />
+                <input type="text" autoComplete="off" autoCapitalize="characters" maxLength={40} {...register("inviteCode")} />
               </Field>
             </div>
           </div>

@@ -503,6 +503,7 @@ export async function replaceEventsAction(
       };
     }
 
+    const savedIds: string[] = [];
     await replaceCollection(site.id, site.slug, items, async (transaction, events) => {
       // Updated in place, never deleted and re-created: guests' per-event
       // replies cascade from the event's id. See lib/event-matching.ts.
@@ -535,12 +536,14 @@ export async function replaceEventsAction(
           sortOrder: index,
         };
         const id = ids[index];
-        if (id) await transaction.event.update({ where: { id }, data });
-        else await transaction.event.create({ data: { ...data, weddingSiteId: site.id } });
+        const row = id
+          ? await transaction.event.update({ where: { id }, data, select: { id: true } })
+          : await transaction.event.create({ data: { ...data, weddingSiteId: site.id }, select: { id: true } });
+        savedIds.push(row.id);
       }
     }, revalidateEventsPaths);
 
-    return { success: "Events saved to draft." };
+    return { success: "Events saved to draft.", ids: savedIds };
   } catch (error) {
     return { error: formatDashboardActionError(error, "Unable to save events.") };
   }

@@ -45,7 +45,7 @@ type FieldConfig = {
   aiAssist?: { kind: AiDraftKind; contextFromField?: string };
 };
 
-type ActionResult = { error?: string; success?: string };
+type ActionResult = { error?: string; success?: string; ids?: string[] };
 
 export function ArrayEditor({
   title,
@@ -97,6 +97,11 @@ export function ArrayEditor({
       if (result.error) {
         toast.error(result.error);
         return;
+      }
+      // The form stays open after a save. Each row learns the id it was saved
+      // under, so renaming a new event next is an edit and not a new event.
+      if (result.ids?.length === getValues("items").length) {
+        result.ids.forEach((id, index) => setValue(`items.${index}.eventId` as never, id as never));
       }
       toast.success(result.success ?? "Saved");
       router.refresh();
