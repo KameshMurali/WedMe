@@ -648,9 +648,16 @@
   --photo-h: clamp(198px, calc(100svh - 456px), 440px);
 }
 
-/* Threshold: the photo inside a doorway or window. */
+/* Threshold: the photo inside a doorway or window. The line drawn round it sits
+   outside the photo, so on a tall phone the width has the last word: without the
+   second limit the line runs into both edges of the screen. */
 .ws-hero[data-layout="threshold"] {
+  --photo-h: min(clamp(198px, calc(100svh - 456px), 440px), calc((100vw - 76px) * 1.25));
   text-align: center;
+}
+
+.ws-hero[data-layout="threshold"][data-shape="moon"] {
+  --photo-h: min(clamp(198px, calc(100svh - 456px), 440px), calc(100vw - 76px));
 }
 
 .ws-hero[data-layout="threshold"] .ws-hero-photo {

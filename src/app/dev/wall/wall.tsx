@@ -49,6 +49,9 @@ export function DeviceWall() {
               onLoad={(event) => {
                 const frame = event.currentTarget.contentWindow;
                 frame?.scrollTo({ top: y, behavior: "instant" });
+                // Again once the page has settled: the first can be undone while
+                // it is still starting up.
+                window.setTimeout(() => frame?.scrollTo({ top: y, behavior: "instant" }), 2500);
               }}
             />
           </div>
