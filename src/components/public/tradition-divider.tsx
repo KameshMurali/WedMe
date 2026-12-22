@@ -2,8 +2,6 @@
 
 import { motion, useReducedMotion } from "motion/react";
 
-import { KolamDivider } from "@/components/public/kolam";
-import { ornamentKindFor } from "@/components/public/motifs";
 import { cn } from "@/lib/utils";
 
 // Per-tradition section dividers.
@@ -111,32 +109,5 @@ export function DrawnFigure({ kind, className }: { kind: keyof typeof FORMS | st
         }}
       />
     </svg>
-  );
-}
-
-/**
- * The divider for a template's tradition. Indic templates keep the kolam;
- * everything else draws its own figure. Templates with no ornament get nothing,
- * exactly as before.
- */
-export function TraditionDivider({
-  templateKey,
-  className,
-}: {
-  templateKey: string;
-  className?: string;
-}) {
-  const kind = ornamentKindFor(templateKey);
-
-  // No ornament kind means an Indic template (kolam / temple / haveli), which
-  // is where the kolam actually belongs.
-  if (!kind) return <KolamDivider className={className} />;
-
-  return (
-    <div className={cn("section-shell mt-20 flex items-center justify-center gap-6", className)}>
-      <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[color:var(--accent)]/30" />
-      <DrawnFigure kind={kind} className="h-28 w-28 flex-none sm:h-32 sm:w-32" />
-      <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[color:var(--accent)]/30" />
-    </div>
   );
 }

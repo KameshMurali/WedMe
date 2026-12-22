@@ -23,26 +23,10 @@ import { cn } from "@/lib/utils";
 // class, sixteen arrivals — otherwise this port would be the change that makes
 // the sixteen designs more alike.
 //
-// There is no "use client" here any more. All three primitives are plain
+// There is no "use client" here any more. Both primitives are plain
 // elements, so they render on the server and ship no JS of their own.
 
-// Staggered entrance for lists — events, milestones, gallery tiles.
-//
-// The group itself no longer animates: it only existed to orchestrate motion's
-// variant propagation, and `min-w-0` (see StaggerItem) is the one thing about it
-// that was ever load-bearing.
-export function StaggerGroup({
-  children,
-  className,
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return <div className={cn("min-w-0", className)}>{children}</div>;
-}
-
-// One item inside a StaggerGroup. Safe to use outside one too — it then just
-// reveals on its own as it scrolls into view.
+// One item in a list that settles into place as it scrolls into view.
 //
 // min-w-0 is load-bearing, not styling. As a grid item this wrapper defaults to
 // `min-width: auto`, whose automatic minimum size is the content's MIN-CONTENT
@@ -85,29 +69,6 @@ export function StaggerItem({
           "--i": Math.min(Math.max(index, 0), MAX_STAGGER_STEPS),
         } as React.CSSProperties
       }
-    >
-      {children}
-    </div>
-  );
-}
-
-// Slow vertical drift as the section scrolls past. Used for the hero ornament,
-// where a little depth reads as craft rather than noise. The movement itself is
-// .hero-ornament-drift in globals.css, off the main thread and off the server
-// render; this is now just the element it hangs on.
-export function ParallaxLayer({
-  children,
-  className,
-  distance = 40,
-}: {
-  children: React.ReactNode;
-  className?: string;
-  distance?: number;
-}) {
-  return (
-    <div
-      className={cn("hero-ornament-drift", className)}
-      style={{ "--ornament-drift": `${distance}px` } as React.CSSProperties}
     >
       {children}
     </div>
