@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 
-import { contrastBetween, ensureContrast, isDarkColor, mixColors, readableInkOn } from "@/lib/color";
+import { contrastBetween, ensureContrast, mixColors, readableInkOn } from "@/lib/color";
 import type { HeroGround } from "@/lib/template-registry";
 import type { SiteSnapshot } from "@/types";
 
@@ -28,7 +28,9 @@ function heroGround(ground: HeroGround, theme: Theme): string {
 
 export function heroStyle(ground: HeroGround, theme: Theme): CSSProperties {
   const base = heroGround(ground, theme);
-  const dark = isDarkColor(base) || contrastBetween("#ffffff", base) >= 4.5;
+  // Light words only where light words can be read. A mid-tone ground, which a
+  // couple can reach by choosing a pale main colour, takes dark ones.
+  const dark = contrastBetween("#ffffff", base) >= 4.5;
   const ink = dark
     ? ensureContrast(mixColors("#ffffff", theme.accentColor, 0.9), [base], "#ffffff", 7)
     : ensureContrast(theme.textColor, [base], readableInkOn(base), 7);

@@ -516,7 +516,7 @@
   font-size: min(var(--names-max), calc(100cqi / var(--names-ems)));
   line-height: 1;
   letter-spacing: -0.012em;
-  text-wrap: initial;
+  text-wrap: balance;
 }
 
 .ws-names > span {
@@ -620,7 +620,7 @@
 
 /* The framed layouts spend some of the screen on the space around the photo. */
 .ws-hero:is([data-layout="threshold"], [data-layout="plate"]) {
-  --photo-h: clamp(210px, calc(100svh - 452px), 440px);
+  --photo-h: clamp(198px, calc(100svh - 456px), 440px);
 }
 
 /* Threshold: the photo inside a doorway or window. */

@@ -31,7 +31,7 @@ export function InvitationCover({ slug, initials, mark }: { slug: string; initia
 
   return (
     <>
-      <div className="ws-opening" aria-hidden="true">
+      <div className="ws-opening" aria-hidden="true" data-seen-key={key}>
         <span className="ws-leaf" />
         <span className="ws-leaf" />
         <div className="ws-seal">
@@ -41,7 +41,9 @@ export function InvitationCover({ slug, initials, mark }: { slug: string; initia
       </div>
       <script
         dangerouslySetInnerHTML={{
-          __html: `try{var o=+sessionStorage.getItem(${JSON.stringify(key).replace(/</g, "\\u003c")});if(o&&Date.now()-o>3000)document.currentScript.previousElementSibling.style.display="none"}catch(e){}`,
+          // A fixed string: the key is read from the element, so nothing about a
+          // wedding is ever written into a script.
+          __html: `try{var c=document.currentScript.previousElementSibling,o=+sessionStorage.getItem(c.dataset.seenKey);if(o&&Date.now()-o>3000)c.style.display="none"}catch(e){}`,
         }}
       />
     </>
