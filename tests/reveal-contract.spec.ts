@@ -11,8 +11,8 @@ import { findOverflow } from "./helpers/overflow";
  *
  * The public site's entrance animations used to come from motion/react, which
  * resolves its `initial` prop into an INLINE STYLE during the server render.
- * The shipped HTML therefore carried the couple's own monogram initials and
- * every "RSVP to this event" button at `style="opacity:0"` — permanently
+ * The shipped HTML therefore once carried the couple's initials and every
+ * event's RSVP button at `style="opacity:0"` — permanently
  * invisible to anyone whose JS never ran. That is the defect this suite exists
  * to keep out, and it is invisible to types, lint and the build: the only thing
  * that catches it is reading the bytes the server actually sends.
@@ -22,8 +22,8 @@ import { findOverflow } from "./helpers/overflow";
  *   1. SERVER BYTES. Fetched HTML, parsed with DOMParser (which does not run
  *      scripts), must contain no inline opacity:0 on any node carrying text,
  *      and no text-bearing node may have a faded ANCESTOR either.
- *   2. JS OFF. With `javaScriptEnabled: false`, the event headings, the RSVP
- *      links and the monogram must compute opacity 1 and occupy a real box.
+ *   2. JS OFF. With `javaScriptEnabled: false`, the event headings
+ *      and their links must compute opacity 1 and occupy a real box.
  *   3. REDUCED MOTION. Every `.scroll-reveal` sits at its resting state, and
  *      the progress hairline — the one element with no honest resting state —
  *      paints nothing at all.
@@ -41,15 +41,6 @@ import { findOverflow } from "./helpers/overflow";
  *
  * The static assertions (source files, globals.css structure) need no server
  * and always run.
- *
- * A NOTE ON MEASUREMENT, in the spirit of template-palette.spec.ts. Pixel
- * sampling UNDERSTATES contrast for small letterspaced text, because an
- * antialiased glyph that thin never reaches full colour. The day-badge check
- * below therefore does both: the house pixel method (shoot the element, shoot
- * it again with its own ink forced transparent, compare the glyph pixels
- * against the same coordinates underneath) AND arithmetic over the composited
- * pill, which is the stronger claim — it holds over ANY photograph a couple
- * uploads, not just the demo's.
  */
 
 const PORT = process.env.PLAYWRIGHT_PORT ?? "3000";
@@ -118,86 +109,9 @@ const DEMO = "/kammonbeginnings";
 const TEMPLATE_ROUTES = templateRegistry.map((t) => `/templates/${t.key}`);
 const ALL_ROUTES = [DEMO, ...TEMPLATE_ROUTES];
 
-/**
- * The seven designs that crown the hero with the generated monogram. The list
- * is the union of the four ornament sets in src/components/public/motifs.tsx
- * (kolam, temple, palace, and the four named ORNAMENT_BY_TEMPLATE kinds) —
- * the other nine crown the hero with their own architectural form or let the
- * photograph carry it. Spelled out rather than imported because importing a
- * .tsx of SVG components into a spec buys nothing: if the sets diverge, the
- * monogram census test below says so by name.
- */
-const MONOGRAM_TEMPLATES = [
-  "kolam-blush",
-  "temple-gold",
-  "marigold-festive",
-  "emerald-pearl",
-  "chapel-ivory",
-  "crimson-gold",
-  "desert-neutral",
-] as const;
-
 const GLOBALS_CSS = path.join(__dirname, "..", "src", "app", "globals.css");
 const MOTION_PRIMITIVES = path.join(__dirname, "..", "src", "components", "public", "motion-primitives.tsx");
-const COUPLE_MONOGRAM = path.join(__dirname, "..", "src", "components", "public", "couple-monogram.tsx");
-
-// --------------------------------------------------------------------------
-// Colour arithmetic. Same formula as src/lib/color.ts, re-stated here because
-// these inputs are RESOLVED computed values, which arrive as either
-// `rgba(r, g, b, a)` or `color(srgb 0..1 0..1 0..1 / a)` — getComputedStyle
-// returns color-mix() in the latter form, and a parser that matches only
-// `rgb(` silently skips every token-derived colour on the page.
-// --------------------------------------------------------------------------
-
-type Rgba = { r: number; g: number; b: number; a: number };
-
-function parseColor(value: string): Rgba | null {
-  const srgb = /^color\(srgb\s+([0-9.eE+-]+)\s+([0-9.eE+-]+)\s+([0-9.eE+-]+)(?:\s*\/\s*([0-9.eE+-]+))?\s*\)$/.exec(
-    value.trim(),
-  );
-  if (srgb) {
-    return {
-      r: Number(srgb[1]) * 255,
-      g: Number(srgb[2]) * 255,
-      b: Number(srgb[3]) * 255,
-      a: srgb[4] === undefined ? 1 : Number(srgb[4]),
-    };
-  }
-  const rgb = /^rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,/]\s*([0-9.%]+))?\s*\)$/.exec(value.trim());
-  if (rgb) {
-    const rawAlpha = rgb[4];
-    const a =
-      rawAlpha === undefined ? 1 : rawAlpha.endsWith("%") ? Number(rawAlpha.slice(0, -1)) / 100 : Number(rawAlpha);
-    return { r: Number(rgb[1]), g: Number(rgb[2]), b: Number(rgb[3]), a };
-  }
-  if (value.trim() === "transparent") return { r: 0, g: 0, b: 0, a: 0 };
-  return null;
-}
-
-function channelLuminance(c: number) {
-  const s = c / 255;
-  return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
-}
-
-function luminance({ r, g, b }: { r: number; g: number; b: number }) {
-  return 0.2126 * channelLuminance(r) + 0.7152 * channelLuminance(g) + 0.0722 * channelLuminance(b);
-}
-
-function contrast(a: { r: number; g: number; b: number }, b: { r: number; g: number; b: number }) {
-  const la = luminance(a);
-  const lb = luminance(b);
-  const [hi, lo] = la > lb ? [la, lb] : [lb, la];
-  return (hi + 0.05) / (lo + 0.05);
-}
-
-/** Source-over composite of a translucent colour onto an opaque one. */
-function over(top: Rgba, bottom: { r: number; g: number; b: number }) {
-  return {
-    r: top.a * top.r + (1 - top.a) * bottom.r,
-    g: top.a * top.g + (1 - top.a) * bottom.g,
-    b: top.a * top.b + (1 - top.a) * bottom.b,
-  };
-}
+const WEDDING_HERO = path.join(__dirname, "..", "src", "components", "public", "hero.tsx");
 
 // --------------------------------------------------------------------------
 // globals.css structure. Brace-matched rather than regexed, because the claim
@@ -272,15 +186,10 @@ test.describe("the server ships nothing invisible", () => {
             text: (el.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 80),
           }));
 
-        // The nodes a guest has to be able to read. The monogram counts: it is
-        // the couple's own initials, and role="img" is how the whole mark is
-        // announced.
+        // The nodes a guest has to be able to read or tap.
         const targets: Element[] = [];
-        doc.querySelectorAll("a").forEach((a) => {
-          if ((a.textContent ?? "").trim() === "RSVP to this event") targets.push(a);
-        });
-        doc.querySelectorAll("[role='img'][aria-label]").forEach((m) => targets.push(m));
-        doc.querySelectorAll("h1, h2, h3").forEach((h) => {
+        doc.querySelectorAll(".ws-event-actions a, .ws-hero a").forEach((a) => targets.push(a));
+        doc.querySelectorAll("h1, h2, h3, h4").forEach((h) => {
           if ((h.textContent ?? "").trim()) targets.push(h);
         });
 
@@ -304,10 +213,8 @@ test.describe("the server ships nothing invisible", () => {
           dimmed,
           stranded,
           counts: {
-            rsvp: [...doc.querySelectorAll("a")].filter((a) => (a.textContent ?? "").trim() === "RSVP to this event")
-              .length,
-            monogram: doc.querySelectorAll("[role='img'][aria-label]").length,
-            eventHeadings: [...doc.querySelectorAll("h3")].filter((h) => (h.textContent ?? "").trim()).length,
+            actions: doc.querySelectorAll(".ws-event-actions a").length,
+            eventHeadings: [...doc.querySelectorAll(".ws-event h4")].filter((h) => (h.textContent ?? "").trim()).length,
             reveals: doc.querySelectorAll(".scroll-reveal").length,
           },
         };
@@ -333,31 +240,12 @@ test.describe("the server ships nothing invisible", () => {
 
       // Guards against the inverse regression: a test that passes because the
       // content stopped being rendered at all.
-      expect(report.counts.rsvp, `${route} should still render per-event RSVP buttons`).toBeGreaterThanOrEqual(3);
+      expect(report.counts.actions, `${route} should still render directions and calendar links`).toBeGreaterThanOrEqual(3);
       expect(report.counts.eventHeadings, `${route} should still render event headings`).toBeGreaterThanOrEqual(3);
       expect(report.counts.reveals, `${route} should still use .scroll-reveal`).toBeGreaterThanOrEqual(3);
     });
   }
 
-  test("the monogram is still on the seven designs that crown the hero with it", async ({ page, request }) => {
-    const seen: string[] = [];
-    await page.goto("about:blank");
-    for (const template of templateRegistry) {
-      const html = await (await request.get(`/templates/${template.key}`)).text();
-      const count = await page.evaluate(
-        (source: string) =>
-          new DOMParser().parseFromString(source, "text/html").querySelectorAll("[role='img'][aria-label]").length,
-        html,
-      );
-      if (count > 0) seen.push(template.key);
-    }
-    expect(
-      seen.sort(),
-      "The monogram census moved. If a design gained or lost its hero mark on " +
-        "purpose, update MONOGRAM_TEMPLATES; if it did not, the ornament sets " +
-        "in motifs.tsx and the hero no longer agree.",
-    ).toEqual([...MONOGRAM_TEMPLATES].sort());
-  });
 });
 
 // --------------------------------------------------------------------------
@@ -384,8 +272,8 @@ test.describe("the server ships nothing invisible", () => {
  * the script would have put them. /kammonbeginnings ships 22 such containers,
  * and on it the first event card's text column — its heading and its RSVP
  * button — lands outside the `.scroll-reveal` wrapper it belongs to. So every
- * target here is chosen by its OWN identity (an <h3> that has text, a link
- * whose label is "RSVP to this event", the mark announced as role="img"),
+ * target here is chosen by its OWN identity (an event's heading, a link
+ * in its row of actions),
  * never by an ancestor relationship that the boundary can cut.
  */
 test.describe("with JavaScript off", () => {
@@ -393,7 +281,7 @@ test.describe("with JavaScript off", () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
 
   for (const route of ALL_ROUTES) {
-    test(`${route}: event cards, RSVP links and the monogram are visible`, async ({ page }) => {
+    test(`${route}: celebrations and their links are visible`, async ({ page }) => {
       const response = await page.goto(route, { waitUntil: "domcontentloaded" });
       expect(response?.status()).toBe(200);
 
@@ -420,31 +308,16 @@ test.describe("with JavaScript off", () => {
 
         return {
           streamedContainers: streamed.length,
-          headings: [...document.querySelectorAll("h3")].filter((h) => (h.textContent ?? "").trim()).map(measure),
-          rsvp: [...document.querySelectorAll("a")]
-            .filter((a) => (a.textContent ?? "").trim() === "RSVP to this event")
-            .map(measure),
-          monogram: [...document.querySelectorAll("[role='img'][aria-label]")].map(measure),
+          headings: [...document.querySelectorAll(".ws-event h4")].filter((h) => (h.textContent ?? "").trim()).map(measure),
+          // Not the two calendar choices: they are folded away until asked for.
+          actions: [...document.querySelectorAll(".ws-event-actions > li > a, .ws-hero a")].map(measure),
         };
       });
 
       expect(result.headings.length, `${route}: event-card headings should be present`).toBeGreaterThanOrEqual(3);
-      expect(result.rsvp.length, `${route}: per-event RSVP links should be present`).toBeGreaterThanOrEqual(3);
+      expect(result.actions.length, `${route}: directions and reply links should be present`).toBeGreaterThanOrEqual(3);
 
-      // The demo site renders under one template and may or may not be one of
-      // the seven that crown the hero with the mark; the census test above is
-      // what holds that line across the sixteen designs. Here the only claim is
-      // that whatever mark IS rendered is visible.
-      const key = route.startsWith("/templates/") ? route.slice("/templates/".length) : null;
-      if (key !== null) {
-        expect(
-          result.monogram.length,
-          `${route}: the monogram is the couple's own initials and was the ` +
-            "worst of the original inline opacity:0 casualties",
-        ).toBe((MONOGRAM_TEMPLATES as readonly string[]).includes(key) ? 1 : 0);
-      }
-
-      const everything = [...result.headings, ...result.rsvp, ...result.monogram];
+      const everything = [...result.headings, ...result.actions];
       const invisible = everything.filter(
         (n) =>
           n.opacity !== 1 ||
@@ -720,138 +593,6 @@ test.describe("per-template reveal cadence", () => {
 });
 
 // --------------------------------------------------------------------------
-// 6. THE DAY BADGE HOLDS CONTRAST OVER A PHOTOGRAPH NOBODY HAS SEEN
-// --------------------------------------------------------------------------
-
-test.describe("event-card day badge", () => {
-  productionServerOnly();
-  // reduce, so the pill is at its resting opacity when it is shot; a reveal
-  // caught mid-animation would be measured at the animation's opacity.
-  test.use({ contextOptions: { reducedMotion: "reduce" }, viewport: { width: 1440, height: 900 } });
-
-  for (const template of templateRegistry) {
-    test(`${template.key}: the day label is legible on its pill`, async ({ page }) => {
-      await page.goto(`/templates/${template.key}`, { waitUntil: "load" });
-      // The ornamented designs re-render their hero motifs as they hydrate, so
-      // settle before taking a handle on anything: a node grabbed mid-render
-      // detaches under the screenshot.
-      await page.waitForLoadState("networkidle").catch(() => undefined);
-      await page.waitForTimeout(800);
-
-      const BADGE = ".scroll-reveal:has(a[href$='/rsvp']) .panel-solid";
-      const badge = page.locator(BADGE).first();
-      await expect(badge).toBeVisible();
-      // Scrolled by selector rather than by handle: scrollIntoViewIfNeeded
-      // waits for stability on a node that may still be replaced.
-      await page.evaluate((sel: string) => {
-        document.querySelector(sel)?.scrollIntoView({ block: "center", behavior: "instant" as ScrollBehavior });
-      }, BADGE);
-      await page.waitForTimeout(250);
-
-      // (a) ARITHMETIC, and the stronger claim of the two: the pill is
-      // translucent, so composite it over BLACK and over WHITE. Compositing is
-      // linear per channel and luminance is monotone in each, so those two are
-      // the extremes of every photograph a couple could upload. If the ink's
-      // luminance fell BETWEEN them, some photograph would drive the ratio to
-      // 1:1 — so both extremes must land on the same side of the ink.
-      const resolved = await badge.evaluate((el) => {
-        const cs = getComputedStyle(el);
-        return { color: cs.color, background: cs.backgroundColor, text: (el.textContent ?? "").trim() };
-      });
-      const ink = parseColor(resolved.color);
-      const pill = parseColor(resolved.background);
-      expect(ink, `unparseable ink: ${resolved.color}`).not.toBeNull();
-      expect(pill, `unparseable pill: ${resolved.background}`).not.toBeNull();
-
-      const onBlack = over(pill!, { r: 0, g: 0, b: 0 });
-      const onWhite = over(pill!, { r: 255, g: 255, b: 255 });
-      const inkL = luminance(ink!);
-      const sameSide = (luminance(onBlack) > inkL) === (luminance(onWhite) > inkL);
-      expect(
-        sameSide,
-        `${template.key}: the pill is translucent enough (alpha ${pill!.a}) that the ` +
-          "upload underneath can cross the ink's own luminance — somewhere " +
-          "between a dark and a light photograph the label disappears. This is " +
-          "the Badge default (an --accent/10 ground carrying --primary ink); " +
-          "the day label needs the same opaque material as its sibling pill.",
-      ).toBe(true);
-
-      const worstCase = Math.min(contrast(ink!, onBlack), contrast(ink!, onWhite));
-      expect(
-        worstCase,
-        `${template.key}: day label "${resolved.text}" measures ${worstCase.toFixed(2)}:1 ` +
-          "against the worst photograph that could sit under its pill",
-      ).toBeGreaterThanOrEqual(4.5);
-
-      // (b) THE HOUSE PIXEL METHOD, on the demo's real photograph: shoot the
-      // pill, shoot it again with its own ink forced transparent, and compare
-      // the glyph pixels against the same coordinates underneath. Remember it
-      // UNDERSTATES letterspaced text, so a measured pass is a true pass.
-      const before = (await badge.screenshot({ animations: "disabled" })).toString("base64");
-      await badge.evaluate((el) => (el as HTMLElement).style.setProperty("color", "transparent", "important"));
-      await page.waitForTimeout(60);
-      const after = (await badge.screenshot({ animations: "disabled" })).toString("base64");
-
-      const sampled = await page.evaluate(async ([a, b]: [string, string]) => {
-        const load = (data: string) =>
-          new Promise<HTMLImageElement>((resolve, reject) => {
-            const img = new Image();
-            img.onload = () => resolve(img);
-            img.onerror = () => reject(new Error("decode failed"));
-            img.src = `data:image/png;base64,${data}`;
-          });
-        const [withInk, withoutInk] = await Promise.all([load(a), load(b)]);
-        const canvas = document.createElement("canvas");
-        canvas.width = withInk.width;
-        canvas.height = withInk.height;
-        const ctx = canvas.getContext("2d")!;
-        ctx.drawImage(withInk, 0, 0);
-        const inked = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(withoutInk, 0, 0);
-        const bare = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-
-        // The most fully covered glyph pixel, which is the closest a thin
-        // antialiased letter gets to its declared colour.
-        let best = -1;
-        let glyph: number[] | null = null;
-        let ground: number[] | null = null;
-        let covered = 0;
-        for (let i = 0; i < inked.length; i += 4) {
-          const delta =
-            Math.abs(inked[i] - bare[i]) + Math.abs(inked[i + 1] - bare[i + 1]) + Math.abs(inked[i + 2] - bare[i + 2]);
-          if (delta > 8) covered += 1;
-          if (delta > best) {
-            best = delta;
-            glyph = [inked[i], inked[i + 1], inked[i + 2]];
-            ground = [bare[i], bare[i + 1], bare[i + 2]];
-          }
-        }
-        return { width: canvas.width, height: canvas.height, covered, glyph, ground };
-      }, [before, after] as [string, string]);
-
-      expect(sampled.width, `${template.key}: the badge has no box to measure`).toBeGreaterThan(0);
-      expect(
-        sampled.covered,
-        `${template.key}: forcing the label's colour transparent changed no ` +
-          "pixels, so there was no text drawn in the pill to measure",
-      ).toBeGreaterThan(20);
-
-      const measured = contrast(
-        { r: sampled.glyph![0], g: sampled.glyph![1], b: sampled.glyph![2] },
-        { r: sampled.ground![0], g: sampled.ground![1], b: sampled.ground![2] },
-      );
-      expect(
-        measured,
-        `${template.key}: day label measures ${measured.toFixed(2)}:1 by the pixel ` +
-          `method (ink rgb(${sampled.glyph}) on rgb(${sampled.ground}), ` +
-          `${sampled.covered} glyph pixels)`,
-      ).toBeGreaterThanOrEqual(4.5);
-    });
-  }
-});
-
-// --------------------------------------------------------------------------
 // 7. NO HORIZONTAL OVERFLOW
 // --------------------------------------------------------------------------
 
@@ -904,7 +645,7 @@ test.describe("the events grid keeps its automatic minimum zeroed", () => {
       await page.waitForTimeout(400);
 
       const wrappers = await page.evaluate(() =>
-        [...document.querySelectorAll(".scroll-reveal:has(a[href$='/rsvp'])")].map((el) => ({
+        [...document.querySelectorAll(".ws-event")].map((el) => ({
           cls: (typeof el.className === "string" ? el.className : "").slice(0, 60),
           minWidth: getComputedStyle(el).minWidth,
           scrollWidth: el.scrollWidth,
@@ -933,7 +674,7 @@ test.describe("the events grid keeps its automatic minimum zeroed", () => {
 
 test.describe("the motion contract, read off the source", () => {
   test("the reveal primitives carry no JS motion library and no hidden initial state", () => {
-    for (const file of [MOTION_PRIMITIVES, COUPLE_MONOGRAM]) {
+    for (const file of [MOTION_PRIMITIVES, WEDDING_HERO]) {
       const source = readFileSync(file, "utf8");
       const name = path.basename(file);
       expect(source, `${name} must not import motion/react: its \`initial\` prop is resolved into an inline style during the SERVER render`).not.toMatch(

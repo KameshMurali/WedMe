@@ -45,7 +45,8 @@ for (const template of templateRegistry) {
       // The failure this whole change is about: chrome that ignores the
       // template. Eleven of sixteen designs used to fall through to the
       // champagne default because the switch only named the original five.
-      await expect(page.locator(`.chrome-${template.chromeStyle}`).first()).toBeAttached();
+      await expect(page.locator(`.ws[data-chrome="${template.chromeStyle}"]`)).toBeAttached();
+      await expect(page.locator(`.ws-hero[data-layout="${template.hero.layout}"] h1`)).toBeVisible();
 
       const result = await findOverflow(page);
       expect(
