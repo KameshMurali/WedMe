@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { JsonLd } from "@/components/json-ld";
-import { EventsSection } from "@/components/public/sections";
+import { EventsSection, NothingYet, PageTitle } from "@/components/public/sections";
 import { SiteShell } from "@/components/public/site-shell";
+import { visibleSections } from "@/lib/wedding-sections";
 import { getPublishedSiteSnapshot } from "@/server/services/site-snapshot";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -21,6 +22,7 @@ export default async function EventsPage({ params }: { params: Promise<{ slug: s
   const { slug } = await params;
   const snapshot = await getPublishedSiteSnapshot(slug);
   if (!snapshot) notFound();
+  const show = visibleSections(snapshot);
 
   const base = `https://wed.tonewbeginning.com`;
 
@@ -34,12 +36,16 @@ export default async function EventsPage({ params }: { params: Promise<{ slug: s
     ],
   };
 
-  const eventSchemas = snapshot.events.map((event) => ({
+  // Search engines are told about the open celebrations only. A family-only
+  // evening and its address are not something to hand to a search result.
+  const openEvents = show.events ? snapshot.events.filter((event) => event.audience === "ALL_GUESTS") : [];
+  const eventSchemas = openEvents.map((event) => ({
     "@context": "https://schema.org",
     "@type": "Event",
     name: `${snapshot.site.coupleNames}'s ${event.title}`,
-    startDate: event.startDateTime,
-    endDate: event.endDateTime,
+    // No zone suffix: the couple gave a clock time, not a time zone.
+    startDate: event.startDateTime.slice(0, 19),
+    endDate: event.endDateTime.slice(0, 19),
     eventStatus: "https://schema.org/EventScheduled",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     location: event.locationName
@@ -63,7 +69,8 @@ export default async function EventsPage({ params }: { params: Promise<{ slug: s
         <JsonLd key={i} data={schema} />
       ))}
       <SiteShell snapshot={snapshot} activeHref={`/${slug}/events`}>
-        <EventsSection events={snapshot.events} slug={slug} />
+        <PageTitle title="The celebrations" />
+        {show.events ? <EventsSection events={snapshot.events} slug={slug} /> : <NothingYet slug={slug} />}
       </SiteShell>
     </>
   );

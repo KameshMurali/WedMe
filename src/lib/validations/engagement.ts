@@ -66,6 +66,8 @@ export const storyMilestoneInputSchema = z.object({
 });
 
 export const eventInputSchema = z.object({
+  // The event this row already is, so saving keeps guests' replies to it.
+  eventId: z.string().max(60).optional().or(z.literal("")),
   title: z.string().min(2).max(120),
   subtitle: z.string().max(120).optional().or(z.literal("")),
   description: z.string().min(20).max(500),

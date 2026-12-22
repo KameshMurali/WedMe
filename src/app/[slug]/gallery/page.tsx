@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { JsonLd } from "@/components/json-ld";
-import { GallerySection, VideoSection } from "@/components/public/sections";
+import { GallerySection, NothingYet, PageTitle, VideoSection } from "@/components/public/sections";
 import { SiteShell } from "@/components/public/site-shell";
+import { visibleSections } from "@/lib/wedding-sections";
 import { getPublishedSiteSnapshot } from "@/server/services/site-snapshot";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -21,6 +22,7 @@ export default async function GalleryPage({ params }: { params: Promise<{ slug: 
   const { slug } = await params;
   const snapshot = await getPublishedSiteSnapshot(slug);
   if (!snapshot) notFound();
+  const show = visibleSections(snapshot);
 
   const base = `https://wed.tonewbeginning.com`;
   const breadcrumbSchema = {
@@ -37,8 +39,12 @@ export default async function GalleryPage({ params }: { params: Promise<{ slug: 
     <>
       <JsonLd data={breadcrumbSchema} />
       <SiteShell snapshot={snapshot} activeHref={`/${slug}/gallery`}>
-        <GallerySection assets={snapshot.mediaAssets} />
-        <VideoSection videos={snapshot.embeddedVideos} />
+        <PageTitle title="Photographs" />
+        {show.photos ? <GallerySection assets={snapshot.mediaAssets} /> : null}
+        {show.films ? (
+          <VideoSection videos={snapshot.embeddedVideos} title={show.photos ? "Films" : undefined} />
+        ) : null}
+        {show.photos || show.films ? null : <NothingYet slug={slug} />}
       </SiteShell>
     </>
   );

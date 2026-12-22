@@ -110,3 +110,45 @@ export function contrastWithInk(background: string | null | undefined): number {
   const ink = readableInkOn(background);
   return contrastRatio(luminance, relativeLuminance(ink) ?? 0);
 }
+
+function toHex(rgb: { r: number; g: number; b: number }) {
+  const channel = (value: number) => Math.round(value).toString(16).padStart(2, "0");
+  return `#${channel(rgb.r)}${channel(rgb.g)}${channel(rgb.b)}`;
+}
+
+/** `amount` of `from`, the rest `to`. Falls back to `to` on a bad value. */
+export function mixColors(from: string, to: string, amount: number): string {
+  const a = parseHex(from);
+  const b = parseHex(to);
+  if (!a || !b) return to;
+  return toHex({
+    r: a.r * amount + b.r * (1 - amount),
+    g: a.g * amount + b.g * (1 - amount),
+    b: a.b * amount + b.b * (1 - amount),
+  });
+}
+
+export function contrastBetween(a: string, b: string): number {
+  const la = relativeLuminance(a);
+  const lb = relativeLuminance(b);
+  if (la === null || lb === null) return 0;
+  return contrastRatio(la, lb);
+}
+
+/**
+ * This colour, moved toward `ink` only as far as it takes to be read on every
+ * one of these grounds.
+ *
+ * A couple can set any colour they like, and their choice is stored: changing a
+ * template's defaults never reaches a site that already exists. So legibility
+ * is settled here, at render time, for old and new sites alike. A colour that
+ * already passes is returned untouched.
+ */
+export function ensureContrast(color: string, grounds: string[], ink: string, minimum = 4.5): string {
+  if (!parseHex(color) || !parseHex(ink)) return color;
+  for (let kept = 1; kept > 0; kept -= 0.05) {
+    const candidate = kept === 1 ? color : mixColors(color, ink, kept);
+    if (grounds.every((ground) => contrastBetween(candidate, ground) >= minimum)) return candidate;
+  }
+  return ink;
+}

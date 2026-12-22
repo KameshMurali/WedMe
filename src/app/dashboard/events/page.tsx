@@ -45,6 +45,8 @@ export default async function DashboardEventsPage() {
         title="Event cards"
         description="Each event supports timing, audience, maps, dress code, contact details, and notes."
         items={site.events.map((event) => ({
+          // Not "id": react-hook-form keeps its own row key under that name.
+          eventId: event.id,
           title: event.title,
           subtitle: event.subtitle ?? "",
           description: event.description,

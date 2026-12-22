@@ -2,8 +2,15 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { JsonLd } from "@/components/json-ld";
-import { DressCodeSection, ExperienceSection, TidbitsSection } from "@/components/public/sections";
+import {
+  DressCodeSection,
+  NothingYet,
+  PageTitle,
+  QuestionsSection,
+  TravelSection,
+} from "@/components/public/sections";
 import { SiteShell } from "@/components/public/site-shell";
+import { visibleSections } from "@/lib/wedding-sections";
 import { getPublishedSiteSnapshot } from "@/server/services/site-snapshot";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -21,6 +28,7 @@ export default async function ExperiencePage({ params }: { params: Promise<{ slu
   const { slug } = await params;
   const snapshot = await getPublishedSiteSnapshot(slug);
   if (!snapshot) notFound();
+  const show = visibleSections(snapshot);
 
   const base = `https://wed.tonewbeginning.com`;
   const breadcrumbSchema = {
@@ -37,9 +45,17 @@ export default async function ExperiencePage({ params }: { params: Promise<{ slu
     <>
       <JsonLd data={breadcrumbSchema} />
       <SiteShell snapshot={snapshot} activeHref={`/${slug}/experience`}>
-        <ExperienceSection items={snapshot.travelGuideItems} faqItems={snapshot.faqItems} />
-        <TidbitsSection items={snapshot.tidbits} />
-        <DressCodeSection guides={snapshot.dressCodeGuides} />
+        <PageTitle title="Getting here and staying" />
+        {show.travel ? <TravelSection items={snapshot.travelGuideItems} /> : null}
+        {show.questions || show.tidbits ? (
+          <QuestionsSection
+            faqItems={show.questions ? snapshot.faqItems : []}
+            tidbits={show.tidbits ? snapshot.tidbits : []}
+            title="Questions"
+          />
+        ) : null}
+        {show.dress ? <DressCodeSection guides={snapshot.dressCodeGuides} title="What to wear" /> : null}
+        {show.travel || show.questions || show.tidbits || show.dress ? null : <NothingYet slug={slug} />}
       </SiteShell>
     </>
   );

@@ -2,6 +2,7 @@
 
 import { motion, useReducedMotion } from "motion/react";
 
+import { KOLAM_DOTS as DOTS, KOLAM_PATH } from "@/components/public/kolam-path";
 import { cn } from "@/lib/utils";
 
 // A pulli kolam that draws itself.
@@ -20,20 +21,6 @@ import { cn } from "@/lib/utils";
 // stroke rather than four racing each other. Coordinates are explicit rather
 // than rotated by transform, because motion writes transforms to CSS and a CSS
 // transform overrides an SVG transform attribute.
-const KOLAM_PATH =
-  "M60 60 C40 50 40 18 60 12 C80 18 80 50 60 60 Z " +
-  "M60 60 C70 40 102 40 108 60 C102 80 70 80 60 60 Z " +
-  "M60 60 C80 70 80 102 60 108 C40 102 40 70 60 60 Z " +
-  "M60 60 C50 80 18 80 12 60 C18 40 50 40 60 60 Z";
-
-const DOTS = [
-  [60, 60],
-  [60, 24],
-  [96, 60],
-  [60, 96],
-  [24, 60],
-];
-
 export function SelfDrawingKolam({ className }: { className?: string }) {
   const reduceMotion = useReducedMotion();
 

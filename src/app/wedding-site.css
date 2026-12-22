@@ -1,0 +1,2331 @@
+/* THE WEDDING SITE: everything a guest sees.
+   ===========================================================================
+   Plain CSS rather than utilities, for one practical reason: Tailwind 3 cannot
+   apply an opacity modifier to a var() colour. It drops the class without a
+   word, which is how sixteen designs came to be missing half their tints. Here
+   a missing colour is a missing line somebody can read.
+
+   Every rule hangs off .ws (site-shell.tsx), so nothing leaks into the
+   dashboard or the marketing pages. Every colour is one of the tokens
+   lib/wedding-theme.ts publishes from the couple's own palette, already checked
+   for contrast, so there is no per-template rule for a colour anywhere below.
+
+   Phone first. The one wide breakpoint is 900px. */
+
+.ws {
+  --pad: clamp(20px, 5vw, 64px);
+  --rule: color-mix(in srgb, var(--text) 16%, transparent);
+  --photo-radius: min(var(--radius), 14px);
+  --header-h: 56px;
+  --type-h2: clamp(2.1rem, 1.55rem + 2.2vw, 3.5rem);
+  --type-h3: clamp(1.5rem, 1.35rem + 0.6vw, 2rem);
+  position: relative;
+  min-height: 100svh;
+  background: var(--background);
+  color: var(--text);
+  font-family: var(--font-body-face), system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (min-width: 900px) {
+  .ws {
+    --header-h: 72px;
+    font-size: 1.0625rem;
+  }
+}
+
+.ws-wrap {
+  width: 100%;
+  max-width: calc(1200px + 2 * var(--pad));
+  margin-inline: auto;
+  padding-inline: var(--pad);
+}
+
+.ws h1,
+.ws h2,
+.ws h3 {
+  font-family: var(--font-heading-face), Georgia, serif;
+  font-weight: 400;
+  color: inherit;
+}
+
+/* Cormorant is drawn light. At text sizes on a phone it needs the next weight
+   up to hold its own; the other faces ship one weight and look right at it. */
+.ws[data-face="display"] :is(h1, h2, h3, .ws-row-title, .ws-welcome-lead, .ws-footer-names, .ws-header-names),
+.ws[data-face="sc"] :is(h1, h2, h3, .ws-row-title, .ws-welcome-lead, .ws-footer-names, .ws-header-names) {
+  font-weight: 500;
+}
+
+/* Cinzel is all capitals: right for two names, tiring for headings. */
+.ws[data-face="luxe"] :is(h2, h3, .ws-row-title, .ws-welcome-lead, .ws-page-title h1) {
+  font-family: var(--font-marcellus), Georgia, serif;
+}
+
+/* Rozha is one very heavy weight. It carries names and headings, and would
+   shout in anything smaller. */
+.ws[data-face="royal"] :is(.ws-row-title, .ws-welcome-lead, .ws-chapter-text h3, .ws-dress h3, .ws-films h3, .ws-header-names) {
+  font-family: var(--font-marcellus), Georgia, serif;
+}
+
+.ws h2 {
+  font-size: var(--type-h2);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+}
+
+.ws h3 {
+  font-size: var(--type-h3);
+  line-height: 1.2;
+}
+
+.ws p {
+  text-wrap: pretty;
+}
+
+.ws-kicker {
+  font-family: var(--font-body-face), system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.ws-row-title {
+  display: block;
+  font-family: var(--font-heading-face), Georgia, serif;
+  font-size: 1.375rem;
+  line-height: 1.25;
+  color: var(--text);
+}
+
+.ws-cover-fit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ws-defs {
+  position: absolute;
+}
+
+.ws :is(a, button, summary, input, select, textarea):focus-visible {
+  outline: 2px solid var(--primary-text);
+  outline-offset: 3px;
+}
+
+.ws-skip {
+  position: absolute;
+  left: 12px;
+  top: -100px;
+  z-index: 60;
+  padding: 10px 16px;
+  background: var(--primary);
+  color: var(--primary-ink);
+}
+
+.ws-skip:focus {
+  top: 12px;
+}
+
+/* --- Buttons and links --------------------------------------------------- */
+
+.ws-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-height: 48px;
+  padding: 0 28px;
+  border: 1.5px solid var(--primary);
+  border-radius: var(--radius);
+  background: var(--primary);
+  color: var(--primary-ink);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.ws-btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.ws-btn:active {
+  transform: scale(0.985);
+}
+
+@media (hover: hover) {
+  .ws-btn:not(:disabled):hover {
+    opacity: 0.86;
+  }
+}
+
+/* The customizer's button styles. */
+.ws[data-button="outline"] .ws-btn:not(.ws-btn-solid) {
+  background: transparent;
+  color: var(--primary-text);
+  border-color: var(--primary-text);
+}
+
+.ws[data-button="soft"] .ws-btn:not(.ws-btn-solid) {
+  background: color-mix(in srgb, var(--primary) 14%, var(--surface));
+  color: var(--primary-text);
+  border-color: transparent;
+}
+
+.ws .ws-btn-hero.ws-btn {
+  background: var(--hero-btn);
+  border-color: var(--hero-btn);
+  color: var(--hero-btn-ink);
+  min-width: 148px;
+}
+
+.ws[data-button="outline"] .ws-btn-hero.ws-btn {
+  background: transparent;
+  border-color: var(--hero-link);
+  color: var(--hero-link);
+}
+
+.ws .ws-btn-small.ws-btn {
+  min-height: 40px;
+  padding: 0 18px;
+  font-size: 0.9375rem;
+}
+
+.ws-link {
+  display: inline-block;
+  padding-block: 0.5em;
+  font-weight: 600;
+  color: var(--primary-text);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.35em;
+}
+
+@media (hover: hover) {
+  .ws-link:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+/* --- Header -------------------------------------------------------------- */
+
+.ws-demo,
+.ws-draft {
+  padding: 8px var(--pad);
+  background: var(--primary);
+  color: var(--primary-ink);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.ws-demo a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ws-draft {
+  background: #fdf0c8;
+  color: #4a3406;
+}
+
+.ws-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--background);
+  border-bottom: 1px solid var(--rule);
+}
+
+.ws[data-embedded="true"] .ws-header {
+  position: relative;
+}
+
+.ws-header-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--header-h);
+  max-width: calc(1360px + 2 * var(--pad));
+  margin-inline: auto;
+  padding-inline: var(--pad);
+}
+
+.ws-header-names {
+  flex: 1 1 0;
+  min-width: 0;
+  font-family: var(--font-heading-face), Georgia, serif;
+  font-size: 1.25rem;
+  line-height: 1.15;
+  color: var(--text);
+}
+
+/* Full names when they fit on the row, initials when they do not, and never a
+   name cut off with dots. --names-w is roughly how many ems the full names need
+   (site-header.tsx), so each of these widths comes out as all or nothing. */
+.ws-header-names {
+  container-type: inline-size;
+  display: flex;
+  height: 1.4em;
+}
+
+.ws-header-full,
+.ws-header-short {
+  overflow: hidden;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.ws-header-full {
+  max-width: clamp(0px, calc((100cqi - var(--names-w) * 1em) * 999), 100cqi);
+}
+
+.ws-header-short {
+  max-width: clamp(0px, calc((var(--names-w) * 1em - 100cqi) * 999), 100cqi);
+}
+
+.ws[data-face="luxe"] .ws-header-names {
+  font-size: 1rem;
+  letter-spacing: 0.02em;
+}
+
+.ws-nav {
+  display: none;
+}
+
+.ws-nav ul {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 1.8vw, 28px);
+}
+
+.ws-nav a,
+.ws-more > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 0.9375rem;
+  color: var(--text);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ws-nav a[aria-current="page"],
+.ws-menu a[aria-current="page"] {
+  color: var(--primary-text);
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  .ws-nav a:hover,
+  .ws-more > summary:hover {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+}
+
+.ws summary {
+  list-style: none;
+}
+
+.ws summary::-webkit-details-marker {
+  display: none;
+}
+
+.ws-more {
+  position: relative;
+}
+
+.ws-more > ul {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  min-width: 190px;
+  padding: 8px 18px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+}
+
+.ws-header-reply.ws-btn {
+  display: none;
+}
+
+.ws-menu {
+  flex: none;
+  margin-right: -10px;
+}
+
+.ws-menu > summary {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+}
+
+.ws-menu > summary svg {
+  width: 24px;
+  height: 24px;
+}
+
+.ws-menu[open] .ws-menu-open,
+.ws-menu:not([open]) .ws-menu-close {
+  display: none;
+}
+
+.ws-menu nav {
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  max-height: calc(100svh - var(--header-h));
+  overflow-y: auto;
+  padding: 8px var(--pad) 28px;
+  background: var(--background);
+  border-block: 1px solid var(--rule);
+}
+
+.ws-menu li + li {
+  border-top: 1px solid var(--rule);
+}
+
+.ws-menu nav a {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  font-size: 1.125rem;
+}
+
+@media (min-width: 1000px) {
+  .ws-nav {
+    display: block;
+  }
+
+  .ws .ws-header-reply.ws-btn {
+    display: inline-flex;
+  }
+
+  .ws-menu {
+    display: none;
+  }
+
+  .ws-header-names {
+    font-size: 1.5rem;
+  }
+
+  .ws[data-face="luxe"] .ws-header-names {
+    font-size: 1.125rem;
+  }
+}
+
+/* --- The reply bar, on phones -------------------------------------------- */
+
+.ws-bar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px var(--pad) calc(10px + env(safe-area-inset-bottom));
+  background: var(--background);
+  border-top: 1px solid var(--rule);
+  transform: translateY(105%);
+  transition: transform 260ms ease;
+}
+
+.ws-bar[data-shown="true"] {
+  transform: none;
+}
+
+.ws-bar p {
+  min-width: 0;
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+.ws-bar strong {
+  display: block;
+  font-weight: 600;
+}
+
+.ws-bar span {
+  color: var(--muted);
+}
+
+@media (min-width: 1000px) {
+  .ws-bar {
+    display: none;
+  }
+}
+
+/* --- The opening screen --------------------------------------------------- */
+
+.ws-hero {
+  /* What is left of a phone's screen once the header and the four things a
+     guest needs have had theirs: names, date, place and the reply are in view
+     without scrolling on every phone. */
+  --photo-h: clamp(220px, calc(100svh - 416px), 460px);
+  position: relative;
+  overflow: hidden;
+  background: var(--hero-ground);
+  color: var(--hero-ink);
+}
+
+.ws-hero-inner {
+  display: flex;
+  flex-direction: column;
+}
+
+.ws-hero-photo {
+  position: relative;
+  flex: none;
+}
+
+.ws-hero-frame {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+}
+
+/* A container, so the names can be sized against the room they really have. */
+.ws-hero-words {
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+  padding: 24px var(--pad) 32px;
+}
+
+.ws-names {
+  --names-max: 3.5rem;
+  font-size: min(var(--names-max), calc(100cqi / var(--names-ems)));
+  line-height: 1;
+  letter-spacing: -0.012em;
+  text-wrap: initial;
+}
+
+.ws-names > span {
+  display: block;
+  white-space: nowrap;
+}
+
+.ws-names > small {
+  display: block;
+  margin-block: 0.18em 0.1em;
+  font-size: max(0.4em, 1.05rem);
+  line-height: 1.1;
+  color: var(--hero-line);
+}
+
+.ws[data-face="luxe"] .ws-names {
+  --names-max: 2.75rem;
+  letter-spacing: 0;
+}
+
+.ws-hero-facts {
+  margin-top: 16px;
+}
+
+.ws-hero-when span {
+  display: block;
+}
+
+.ws-hero-when span + span,
+.ws-hero-count {
+  color: var(--hero-soft);
+}
+
+.ws-hero-count {
+  font-size: 0.9375rem;
+}
+
+.ws-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 24px;
+  margin-top: 18px;
+}
+
+.ws-hero .ws-link {
+  color: var(--hero-link);
+}
+
+.ws-hero-film {
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+
+.ws-hero-film[data-ready="true"] {
+  opacity: 1;
+}
+
+.ws-film-toggle {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.5);
+  color: #fff;
+}
+
+.ws-film-toggle svg {
+  width: 18px;
+  height: 18px;
+}
+
+.ws-owner-hint {
+  position: absolute;
+  inset: auto 12px 12px;
+  z-index: 3;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: rgb(0 0 0 / 0.72);
+  color: #fff;
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.ws-outline {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  stroke: var(--hero-line);
+  stroke-width: 0.42;
+  stroke-dasharray: 1;
+}
+
+/* Threshold: the photo inside a doorway or window. */
+.ws-hero[data-layout="threshold"] {
+  text-align: center;
+}
+
+.ws-hero[data-layout="threshold"] .ws-hero-photo {
+  height: var(--photo-h);
+  aspect-ratio: 4 / 5;
+  margin: 28px auto 0;
+}
+
+.ws-hero[data-layout="threshold"] .ws-hero-words {
+  padding-top: 22px;
+}
+
+.ws-hero[data-layout="threshold"] .ws-hero-actions,
+.ws-hero[data-layout="canopy"] .ws-hero-actions,
+.ws-hero[data-layout="plate"] .ws-hero-actions,
+.ws-hero[data-layout="field"] .ws-hero-actions {
+  justify-content: center;
+}
+
+.ws-hero[data-shape="lancet"] .ws-hero-frame {
+  clip-path: url(#ws-shape-lancet);
+}
+
+.ws-hero[data-shape="keel"] .ws-hero-frame {
+  clip-path: url(#ws-shape-keel);
+}
+
+.ws-hero[data-shape="cusped"] .ws-hero-frame {
+  clip-path: url(#ws-shape-cusped);
+}
+
+.ws-hero[data-shape="stepped"] .ws-hero-frame {
+  clip-path: url(#ws-shape-stepped);
+}
+
+.ws-hero[data-shape="moon"] .ws-hero-photo {
+  aspect-ratio: 1;
+}
+
+.ws-hero[data-shape="moon"] .ws-hero-frame {
+  border-radius: 50%;
+}
+
+/* Inside an opening the button must clear the curve or the step. */
+.ws-hero[data-layout="threshold"] .ws-film-toggle {
+  right: 14%;
+  bottom: 10%;
+}
+
+/* Horizon, night, canopy: the photo edge to edge. */
+.ws-hero[data-layout="horizon"] .ws-hero-photo,
+.ws-hero[data-layout="canopy"] .ws-hero-photo {
+  height: var(--photo-h);
+}
+
+.ws-hero[data-layout="canopy"] {
+  text-align: center;
+}
+
+.ws-hero[data-layout="canopy"] .ws-hero-photo {
+  height: calc(var(--photo-h) - 10px);
+}
+
+/* Night: the photo is a light source, and the page is the dark around it. */
+.ws-hero[data-layout="night"] .ws-hero-photo {
+  height: calc(var(--photo-h) + 40px);
+  margin-bottom: -40px;
+}
+
+.ws-hero[data-layout="night"] .ws-hero-frame {
+  -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent);
+  mask-image: linear-gradient(to bottom, #000 58%, transparent);
+}
+
+.ws-hero[data-layout="night"] .ws-hero-words {
+  position: relative;
+}
+
+.ws-hero[data-layout="night"] .ws-film-toggle {
+  bottom: 72px;
+}
+
+/* Plate: mounted like a print. */
+.ws-hero[data-layout="plate"] {
+  text-align: center;
+}
+
+.ws-hero[data-layout="plate"] .ws-hero-photo {
+  height: var(--photo-h);
+  margin: 20px var(--pad) 0;
+  padding: 10px;
+  background: var(--surface);
+  border: 1px solid var(--hero-line);
+}
+
+/* Edge: the photo runs off one side of the page. */
+.ws-hero[data-layout="edge"] .ws-hero-photo {
+  height: var(--photo-h);
+  margin: 24px 0 0 var(--pad);
+}
+
+.ws-hero[data-layout="edge"] .ws-names {
+  --names-max: 2.75rem;
+}
+
+/* Field: colour and words first, the photo growing up from below. */
+.ws-hero[data-layout="field"] {
+  text-align: center;
+}
+
+.ws-hero[data-layout="field"] .ws-hero-inner {
+  flex-direction: column-reverse;
+}
+
+.ws-hero[data-layout="field"] .ws-hero-photo {
+  height: calc(var(--photo-h) + 60px);
+}
+
+.ws-hero[data-layout="field"] .ws-hero-words {
+  padding-top: 40px;
+}
+
+.ws-hero[data-layout="field"]:not([data-figure]) .ws-hero-frame {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 26%);
+  mask-image: linear-gradient(to bottom, transparent, #000 26%);
+}
+
+.ws-kolam {
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 18px;
+  fill: var(--hero-link);
+}
+
+.ws-kolam path {
+  fill: none;
+  stroke: var(--hero-link);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+}
+
+@media (min-width: 900px) {
+  .ws-hero {
+    --stage: clamp(520px, calc(100svh - var(--header-h)), 860px);
+  }
+
+  .ws-names,
+  .ws[data-face="luxe"] .ws-names {
+    --names-max: clamp(4rem, 7.2vw, 6.5rem);
+    line-height: 0.98;
+  }
+
+  .ws[data-face="luxe"] .ws-names {
+    --names-max: clamp(3rem, 5vw, 4.75rem);
+  }
+
+  .ws-names > small {
+    font-size: 0.36em;
+  }
+
+  .ws-hero-facts {
+    margin-top: 28px;
+    font-size: 1.1875rem;
+  }
+
+  .ws-hero-count {
+    font-size: 1rem;
+  }
+
+  .ws-hero-actions {
+    margin-top: 28px;
+    gap: 12px 32px;
+  }
+
+  /* Two columns: threshold, plate, kolam. */
+  .ws-hero[data-layout="threshold"] .ws-hero-inner,
+  .ws-hero[data-layout="plate"] .ws-hero-inner,
+  .ws-hero[data-figure="kolam"] .ws-hero-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    align-items: center;
+    min-height: var(--stage);
+    max-width: calc(1280px + 2 * var(--pad));
+    margin-inline: auto;
+    padding: 56px var(--pad);
+    gap: clamp(40px, 6vw, 96px);
+  }
+
+  .ws-hero[data-layout="threshold"],
+  .ws-hero[data-layout="plate"],
+  .ws-hero[data-figure="kolam"] {
+    text-align: left;
+  }
+
+  .ws-hero:is([data-layout="threshold"], [data-layout="plate"], [data-figure="kolam"]) .ws-hero-words {
+    order: 1;
+    padding: 0;
+  }
+
+  .ws-hero:is([data-layout="threshold"], [data-layout="plate"], [data-figure="kolam"]) .ws-hero-photo {
+    order: 2;
+  }
+
+  .ws-hero:is([data-layout="threshold"], [data-layout="plate"], [data-figure="kolam"]) .ws-hero-actions {
+    justify-content: flex-start;
+  }
+
+  .ws-hero[data-layout="threshold"] .ws-hero-photo {
+    height: min(calc(var(--stage) - 128px), 680px);
+    max-width: 100%;
+    margin: 0 auto;
+  }
+
+  /* The two earthen doorways open on the other side. */
+  .ws-hero:is([data-shape="cusped"], [data-shape="stepped"]) .ws-hero-inner {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  }
+
+  .ws-hero:is([data-shape="cusped"], [data-shape="stepped"]) .ws-hero-words.ws-hero-words {
+    order: 3;
+  }
+
+  .ws-hero[data-shape="moon"] .ws-hero-photo {
+    height: auto;
+    width: min(100%, calc(var(--stage) - 128px), 620px);
+  }
+
+  .ws-hero[data-layout="plate"] .ws-hero-photo {
+    height: min(calc(var(--stage) - 112px), 700px);
+    margin: 0;
+    padding: 22px;
+  }
+
+  .ws-kolam {
+    width: 150px;
+    height: 150px;
+    margin: 0 0 32px;
+  }
+
+  .ws-hero[data-figure="kolam"] .ws-hero-photo {
+    height: min(calc(var(--stage) - 112px), 700px);
+  }
+
+  .ws-hero[data-figure="kolam"] .ws-hero-frame {
+    border-radius: var(--photo-radius);
+  }
+
+  /* Wide photograph, words in one line under it. */
+  .ws-hero[data-layout="horizon"] .ws-hero-photo {
+    height: calc(var(--stage) - 236px);
+    min-height: 340px;
+  }
+
+  .ws-hero[data-layout="horizon"] .ws-hero-words,
+  .ws-hero[data-layout="night"][data-ground="page"] .ws-hero-words,
+  .ws-hero[data-layout="canopy"] .ws-hero-words {
+    max-width: calc(1360px + 2 * var(--pad));
+    margin-inline: auto;
+  }
+
+  .ws-hero[data-layout="horizon"] .ws-hero-words {
+    padding-block: 40px 48px;
+  }
+
+  .ws-hero:is([data-layout="horizon"], [data-layout="canopy"], [data-layout="field"]:not([data-figure])) .ws-names {
+    font-size: min(var(--names-max), calc(100cqi / var(--line-ems)));
+  }
+
+  .ws-hero:is([data-layout="horizon"], [data-layout="canopy"], [data-layout="field"]:not([data-figure])) .ws-names > * {
+    display: inline;
+  }
+
+  .ws-hero:is([data-layout="horizon"], [data-layout="canopy"], [data-layout="field"]:not([data-figure])) .ws-names > small {
+    margin-inline: 0.35em;
+  }
+
+  .ws-hero[data-layout="horizon"] .ws-hero-facts {
+    display: flex;
+    align-items: center;
+    gap: 12px 40px;
+    margin-top: 22px;
+  }
+
+  .ws-hero[data-layout="horizon"] .ws-hero-actions {
+    margin: 0 0 0 auto;
+  }
+
+  .ws-hero[data-layout="canopy"] .ws-hero-photo {
+    height: calc(var(--stage) - 360px);
+    min-height: 260px;
+  }
+
+  .ws-hero[data-layout="canopy"] .ws-hero-words {
+    padding-block: 48px 64px;
+  }
+
+  /* Night, beside: lit from one side. */
+  .ws-hero[data-layout="night"] .ws-hero-inner {
+    display: block;
+    position: relative;
+    min-height: var(--stage);
+  }
+
+  .ws-hero[data-layout="night"] .ws-hero-photo {
+    position: absolute;
+    inset: 0 0 0 34%;
+    height: auto;
+    margin: 0;
+  }
+
+  .ws-hero[data-layout="night"] .ws-hero-frame {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 46%);
+    mask-image: linear-gradient(to right, transparent, #000 46%);
+  }
+
+  .ws-hero[data-layout="night"] .ws-hero-words {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: min(52%, 760px);
+    min-height: var(--stage);
+    margin-left: max(0px, calc((100vw - 1360px - 2 * var(--pad)) / 2));
+    padding-block: 56px;
+    padding-right: 0;
+  }
+
+  .ws-hero[data-layout="night"] .ws-film-toggle {
+    right: 24px;
+    bottom: 24px;
+  }
+
+  /* Night, projected: the picture above, the title under it. */
+  .ws-hero[data-layout="night"][data-ground="page"] .ws-hero-photo {
+    position: relative;
+    inset: auto;
+    height: calc(var(--stage) - 210px);
+  }
+
+  .ws-hero[data-layout="night"][data-ground="page"] .ws-hero-frame {
+    -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent);
+    mask-image: linear-gradient(to bottom, #000 62%, transparent);
+  }
+
+  .ws-hero[data-layout="night"][data-ground="page"] .ws-hero-words {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 40px;
+    width: 100%;
+    min-height: 0;
+    margin-top: -90px;
+    padding: 0 var(--pad) 56px;
+  }
+
+  .ws-hero[data-layout="edge"] .ws-hero-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    min-height: var(--stage);
+  }
+
+  .ws-hero[data-layout="edge"] .ws-hero-photo {
+    order: 2;
+    height: calc(var(--stage) - 56px);
+    margin: 0;
+  }
+
+  .ws-hero[data-layout="edge"] .ws-hero-words {
+    order: 1;
+    align-self: end;
+    padding-block: 0 56px;
+  }
+
+  .ws-hero[data-layout="edge"] .ws-names {
+    --names-max: clamp(2.75rem, 4.2vw, 4rem);
+  }
+
+  .ws-hero[data-layout="field"]:not([data-figure]) .ws-hero-words {
+    padding-block: 72px 24px;
+  }
+
+  .ws-hero[data-layout="field"]:not([data-figure]) .ws-hero-photo {
+    height: calc(var(--stage) - 330px);
+    min-height: 320px;
+  }
+
+  /* An upright photo of two people cannot be a wide band. The wide layouts
+     turn into two columns for it, so nobody loses their head. */
+  .ws-hero[data-orient="portrait"]:is([data-layout="horizon"], [data-layout="canopy"], [data-layout="field"]:not([data-figure])) .ws-hero-inner,
+  .ws-hero[data-orient="portrait"][data-layout="night"][data-ground="page"] .ws-hero-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: center;
+    min-height: var(--stage);
+  }
+
+  .ws-hero[data-orient="portrait"]:is([data-layout="horizon"], [data-layout="canopy"], [data-layout="field"]:not([data-figure])) .ws-hero-photo,
+  .ws-hero[data-orient="portrait"][data-layout="night"][data-ground="page"] .ws-hero-photo {
+    order: 2;
+    height: var(--stage);
+  }
+
+  .ws-hero[data-orient="portrait"]:is([data-layout="horizon"], [data-layout="canopy"], [data-layout="field"]:not([data-figure])) .ws-hero-frame,
+  .ws-hero[data-orient="portrait"][data-layout="night"][data-ground="page"] .ws-hero-frame {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .ws-hero[data-orient="portrait"]:is([data-layout="horizon"], [data-layout="canopy"], [data-layout="field"]:not([data-figure])) .ws-hero-words,
+  .ws-hero[data-orient="portrait"][data-layout="night"][data-ground="page"] .ws-hero-words {
+    order: 1;
+    display: block;
+    margin: 0;
+    padding: 48px var(--pad);
+    text-align: left;
+  }
+
+  .ws-hero[data-orient="portrait"]:is([data-layout="horizon"], [data-layout="canopy"], [data-layout="field"]:not([data-figure])) .ws-names {
+    font-size: min(var(--names-max), calc(100cqi / var(--names-ems)));
+  }
+
+  .ws-hero[data-orient="portrait"]:is([data-layout="horizon"], [data-layout="canopy"], [data-layout="field"]:not([data-figure])) .ws-names > * {
+    display: block;
+    margin-inline: 0;
+  }
+
+  .ws-hero[data-orient="portrait"] .ws-hero-facts {
+    display: block;
+  }
+
+  .ws-hero[data-orient="portrait"] .ws-hero-actions {
+    justify-content: flex-start;
+    margin: 28px 0 0;
+  }
+}
+
+/* --- Welcome -------------------------------------------------------------- */
+
+.ws-welcome {
+  padding-block: 56px 0;
+  text-align: center;
+}
+
+.ws-welcome-lead {
+  max-width: 24ch;
+  margin-inline: auto;
+  font-family: var(--font-heading-face), Georgia, serif;
+  font-size: clamp(1.625rem, 1.3rem + 1.4vw, 2.5rem);
+  line-height: 1.28;
+  text-wrap: balance;
+}
+
+.ws-welcome-lead + p,
+.ws-welcome p + p {
+  max-width: 54ch;
+  margin: 16px auto 0;
+  color: var(--muted);
+}
+
+@media (min-width: 900px) {
+  .ws-welcome {
+    padding-block: 104px 0;
+  }
+
+  .ws-welcome-lead {
+    max-width: 30ch;
+  }
+}
+
+/* --- Sections ------------------------------------------------------------- */
+
+.ws-section {
+  padding-block: 64px 0;
+  scroll-margin-top: var(--header-h);
+}
+
+.ws-section h2 {
+  margin-bottom: 28px;
+}
+
+.ws-section[data-tone-band="tint"] {
+  margin-top: 64px;
+  padding-block: 56px;
+  background: var(--tint);
+}
+
+.ws-section-action {
+  margin-top: 28px;
+}
+
+.ws-lead {
+  max-width: 56ch;
+  margin-bottom: 20px;
+  color: var(--muted);
+}
+
+.ws-page-title {
+  padding-block: 44px 0;
+}
+
+.ws-page-title h1 {
+  font-size: clamp(2.5rem, 1.9rem + 2.8vw, 4.25rem);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+.ws-page-title p {
+  max-width: 56ch;
+  margin-top: 14px;
+  color: var(--muted);
+}
+
+.ws-page-title + .ws-section {
+  padding-top: 36px;
+}
+
+@media (min-width: 900px) {
+  .ws-section {
+    padding-block: 128px 0;
+  }
+
+  .ws-section h2 {
+    margin-bottom: 48px;
+  }
+
+  .ws-section[data-tone-band="tint"] {
+    margin-top: 128px;
+    padding-block: 104px;
+  }
+
+  .ws-section[data-split="true"] > .ws-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 48px;
+  }
+
+  .ws-page-title {
+    padding-block: 88px 0;
+  }
+
+  .ws-page-title + .ws-section {
+    padding-top: 56px;
+  }
+}
+
+/* --- Days, celebrations and times ----------------------------------------- */
+
+.ws-day {
+  border-top: 1px solid var(--rule);
+  padding-top: 20px;
+}
+
+.ws-day + .ws-day {
+  margin-top: 36px;
+}
+
+.ws-day > h3 small {
+  font-family: var(--font-body-face), system-ui, sans-serif;
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+
+.ws-event {
+  padding-block: 24px;
+}
+
+.ws-event + .ws-event {
+  border-top: 1px solid var(--rule);
+}
+
+.ws-event article {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.ws-event-image {
+  position: relative;
+  order: -1;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--photo-radius);
+}
+
+.ws-event-time {
+  font-weight: 600;
+  color: var(--primary-text);
+}
+
+.ws-event h4 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 14px;
+  margin-top: 2px;
+  font-family: var(--font-heading-face), Georgia, serif;
+  font-size: clamp(1.875rem, 1.6rem + 1vw, 2.5rem);
+  line-height: 1.12;
+}
+
+.ws:is([data-face="display"], [data-face="sc"]) .ws-event h4 {
+  font-weight: 500;
+}
+
+.ws[data-face="luxe"] .ws-event h4 {
+  font-family: var(--font-marcellus), Georgia, serif;
+}
+
+.ws-event h4 span {
+  font-family: var(--font-body-face), system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.ws-event-sub {
+  color: var(--muted);
+}
+
+.ws-event-place {
+  margin-top: 14px;
+}
+
+.ws-event-place strong,
+.ws-event-place span {
+  display: block;
+}
+
+.ws-event-place strong {
+  font-weight: 600;
+}
+
+.ws-event-place span {
+  color: var(--muted);
+}
+
+.ws-event-about {
+  max-width: 60ch;
+  margin-top: 14px;
+}
+
+.ws-event dl {
+  display: grid;
+  gap: 6px;
+  max-width: 60ch;
+  margin-top: 14px;
+}
+
+.ws-event dl > div {
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr);
+  gap: 12px;
+}
+
+.ws-event dt {
+  color: var(--muted);
+}
+
+.ws-event-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0 24px;
+  margin-top: 10px;
+  color: var(--muted);
+}
+
+.ws-event-actions a,
+.ws-event-actions summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--primary-text);
+  cursor: pointer;
+}
+
+.ws-event-actions svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.ws-event-actions > li:not(:has(a, summary)) {
+  padding-block: 8px;
+}
+
+@media (hover: hover) {
+  .ws-event-actions a:hover,
+  .ws-event-actions summary:hover {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+}
+
+.ws-calendar ul {
+  padding: 0 0 6px 26px;
+}
+
+.ws-times li {
+  padding-block: 18px;
+}
+
+.ws-times li + li {
+  border-top: 1px solid var(--rule);
+}
+
+.ws-times-clock {
+  font-weight: 600;
+  color: var(--primary-text);
+}
+
+.ws-times h4 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.ws-times div > p:last-child:not(.ws-event-sub) {
+  max-width: 60ch;
+  margin-top: 6px;
+}
+
+@media (min-width: 900px) {
+  .ws-day {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    gap: 48px;
+    padding-top: 32px;
+  }
+
+  .ws-day + .ws-day {
+    margin-top: 56px;
+  }
+
+  .ws-day > h3 span,
+  .ws-day > h3 small {
+    display: block;
+  }
+
+  .ws-day > h3 {
+    align-self: start;
+    position: sticky;
+    top: calc(var(--header-h) + 24px);
+    font-size: 2rem;
+  }
+
+  .ws-day > h3 small {
+    margin-top: 4px;
+    font-size: 1.0625rem;
+  }
+
+  .ws-event {
+    padding-block: 36px;
+  }
+
+  .ws-event:first-child {
+    padding-top: 0;
+  }
+
+  .ws-event article[data-image="true"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 240px;
+    gap: 48px;
+  }
+
+  .ws-event-image {
+    order: 0;
+    align-self: start;
+    aspect-ratio: 4 / 5;
+  }
+
+  .ws-times li {
+    display: grid;
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .ws-times li:first-child {
+    padding-top: 4px;
+  }
+}
+
+/* --- Story ---------------------------------------------------------------- */
+
+.ws-chapters {
+  display: grid;
+  gap: 44px;
+}
+
+.ws-chapter-image {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  margin-bottom: 18px;
+  border-radius: var(--photo-radius);
+}
+
+.ws-chapter-text h3 {
+  margin-block: 2px 8px;
+}
+
+.ws-chapter-text > p:last-child {
+  max-width: 56ch;
+}
+
+@media (min-width: 900px) {
+  .ws-chapters:not(.ws-chapters-long) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 40px;
+  }
+
+  .ws-chapters:not(.ws-chapters-long)[data-count="1"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ws-chapters:not(.ws-chapters-long)[data-count="2"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ws-chapters:not(.ws-chapters-long) .ws-chapter-image {
+    aspect-ratio: 4 / 5;
+  }
+
+  .ws-chapters:not(.ws-chapters-long)[data-count="1"] .ws-chapter-image {
+    aspect-ratio: 21 / 9;
+  }
+
+  .ws-chapters-long {
+    gap: 112px;
+  }
+
+  .ws-chapters-long li > div {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: center;
+    gap: 72px;
+  }
+
+  .ws-chapters-long li > div:not(:has(.ws-chapter-image)) {
+    display: block;
+  }
+
+  .ws-chapters-long .ws-chapter-image {
+    margin: 0;
+  }
+
+  .ws-chapters-long li:nth-child(even) .ws-chapter-image {
+    order: 2;
+  }
+
+  .ws-chapters-long li:nth-child(even) > div:has(.ws-chapter-image) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+
+  .ws-chapters-long h3 {
+    font-size: 2.5rem;
+  }
+}
+
+/* --- What to wear --------------------------------------------------------- */
+
+.ws-dress {
+  display: grid;
+  gap: 40px;
+}
+
+.ws-dress h3 {
+  margin-block: 2px 8px;
+}
+
+.ws-swatches {
+  display: flex;
+  overflow: hidden;
+  height: 88px;
+  margin-bottom: 16px;
+  border-radius: var(--photo-radius);
+}
+
+/* A hairline inside each swatch, so ivory is still a colour on ivory. */
+.ws-swatches li {
+  flex: 1;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.07);
+}
+
+.ws-dress-image {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  margin-bottom: 16px;
+  border-radius: var(--photo-radius);
+}
+
+@media (min-width: 900px) {
+  .ws-dress {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 48px 40px;
+  }
+
+  .ws-swatches {
+    height: 128px;
+  }
+}
+
+/* --- Travel, questions, gifts --------------------------------------------- */
+
+.ws-rows > div {
+  padding-block: 20px;
+  border-top: 1px solid var(--rule);
+}
+
+.ws-rows .ws-kicker,
+.ws-rows .ws-row-title {
+  display: block;
+}
+
+.ws-rows dd {
+  margin-top: 8px;
+}
+
+@media (min-width: 900px) {
+  .ws-rows > div {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 32px;
+    padding-block: 28px;
+  }
+
+  .ws-rows dd {
+    margin-top: 20px;
+  }
+}
+
+.ws-questions details {
+  border-top: 1px solid var(--rule);
+}
+
+.ws-questions details:last-child,
+.ws-gifts li:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
+.ws-questions summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 60px;
+  padding-block: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.ws-questions summary::after {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin: -4px 4px 0 0;
+  border: solid var(--primary-text);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  transition: transform 200ms ease;
+}
+
+.ws-questions details[open] summary::after {
+  margin-top: 6px;
+  transform: rotate(225deg);
+}
+
+.ws-questions details p {
+  max-width: 60ch;
+  padding-bottom: 22px;
+}
+
+.ws-gifts li {
+  border-top: 1px solid var(--rule);
+}
+
+.ws-gifts a {
+  position: relative;
+  display: block;
+  padding: 20px 44px 20px 0;
+}
+
+.ws-gifts a > span:last-of-type:not(.ws-row-title) {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+}
+
+.ws-gifts svg {
+  position: absolute;
+  right: 6px;
+  top: 24px;
+  width: 20px;
+  height: 20px;
+  color: var(--primary-text);
+}
+
+@media (hover: hover) {
+  .ws-gifts a:hover .ws-row-title {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 6px;
+  }
+}
+
+/* --- Photographs ---------------------------------------------------------- */
+
+.ws-wall {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-flow: dense;
+  gap: 6px;
+}
+
+.ws-wall li {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+}
+
+.ws-wall li:nth-child(3n + 1) {
+  grid-column: 1 / -1;
+  aspect-ratio: 3 / 2;
+}
+
+.ws-wall button {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  cursor: zoom-in;
+}
+
+.ws-wall button:focus-visible {
+  outline-offset: -4px;
+}
+
+@media (min-width: 900px) {
+  .ws-wall {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .ws-wall li,
+  .ws-wall li:nth-child(3n + 1) {
+    grid-column: span 4;
+    aspect-ratio: 1;
+  }
+
+  /* A large one leading each run of seven, with two beside it, then a pair. */
+  .ws-wall li:nth-child(7n + 1) {
+    grid-column: span 8;
+    grid-row: span 2;
+    aspect-ratio: auto;
+  }
+
+  .ws-wall li:nth-child(7n + 4),
+  .ws-wall li:nth-child(7n + 5) {
+    grid-column: span 6;
+    aspect-ratio: 3 / 2;
+  }
+
+  .ws-wall[data-count="1"] li,
+  .ws-wall li:last-child:nth-child(7n + 6) {
+    grid-column: 1 / -1;
+    aspect-ratio: 2 / 1;
+  }
+
+  .ws-wall[data-count="2"] li {
+    grid-column: span 6;
+    grid-row: auto;
+    aspect-ratio: 4 / 5;
+  }
+
+  .ws-wall[data-count="4"] li {
+    grid-column: span 6;
+    grid-row: auto;
+    aspect-ratio: 3 / 2;
+  }
+
+  .ws-wall li:nth-child(7n + 6):not(:last-child),
+  .ws-wall li:nth-child(7n) {
+    grid-column: span 6;
+    aspect-ratio: 3 / 2;
+  }
+}
+
+.ws-lightbox {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  background: #0c0a0b;
+  color: #fff;
+}
+
+.ws-lightbox figure {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.ws-lightbox-photo {
+  position: relative;
+  flex: 1;
+  margin-top: 60px;
+}
+
+.ws-lightbox-photo img {
+  object-fit: contain;
+}
+
+.ws-lightbox figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 16px var(--pad) calc(16px + env(safe-area-inset-bottom));
+  font-size: 0.9375rem;
+}
+
+.ws-lightbox figcaption span:last-child {
+  flex: none;
+  color: rgb(255 255 255 / 0.72);
+}
+
+.ws-lightbox button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.5);
+}
+
+.ws .ws-lightbox button:focus-visible {
+  outline-color: #fff;
+}
+
+.ws-lightbox-close {
+  right: 8px;
+  top: 6px;
+}
+
+.ws-lightbox-prev,
+.ws-lightbox-next {
+  top: 50%;
+  margin-top: -24px;
+}
+
+.ws-lightbox-prev {
+  left: 8px;
+}
+
+.ws-lightbox-next {
+  right: 8px;
+}
+
+/* --- Films ---------------------------------------------------------------- */
+
+.ws-films {
+  display: grid;
+  gap: 32px;
+}
+
+.ws-films h3 {
+  margin-top: 14px;
+}
+
+.ws-film {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: #0c0a0b;
+  border-radius: var(--photo-radius);
+}
+
+.ws-film > :is(button, iframe) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ws-film-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.ws-film-play svg {
+  box-sizing: content-box;
+  width: 24px;
+  height: 24px;
+  padding: 20px 18px 20px 22px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+}
+
+@media (min-width: 900px) {
+  .ws-films:not([data-count="1"]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 48px 40px;
+  }
+}
+
+/* --- Reply, closing photograph, footer ------------------------------------ */
+
+.ws-reply {
+  margin-top: 72px;
+  padding-block: 64px;
+  background: var(--tint);
+  text-align: center;
+}
+
+.ws-reply h2 {
+  margin-bottom: 24px;
+}
+
+.ws-reply .ws-btn {
+  min-width: 180px;
+}
+
+.ws-closing {
+  position: relative;
+  height: clamp(220px, 38vw, 560px);
+}
+
+.ws-footer {
+  padding-block: 56px calc(56px + env(safe-area-inset-bottom));
+  text-align: center;
+  color: var(--muted);
+}
+
+.ws-mark {
+  width: 40px;
+  height: 50px;
+  margin: 0 auto 20px;
+  stroke: var(--accent-line);
+  stroke-width: 3;
+}
+
+.ws-footer-names {
+  margin-bottom: 6px;
+  font-family: var(--font-heading-face), Georgia, serif;
+  font-size: clamp(1.625rem, 1.4rem + 1vw, 2.25rem);
+  line-height: 1.2;
+  color: var(--text);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.ws-footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 24px;
+  margin-top: 20px;
+}
+
+.ws-footer nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.9375rem;
+  color: var(--text);
+}
+
+@media (min-width: 900px) {
+  .ws-reply {
+    margin-top: 128px;
+    padding-block: 112px;
+  }
+
+  .ws-footer {
+    padding-block: 88px;
+  }
+}
+
+/* --- Forms ---------------------------------------------------------------- */
+
+.ws-form {
+  display: grid;
+  gap: 24px;
+  max-width: 640px;
+}
+
+.ws-form fieldset {
+  min-width: 0;
+}
+
+.ws-form :is(legend, .ws-label) {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.ws-form :is(legend, .ws-label) small {
+  font-size: 0.9375rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.ws-hint {
+  margin-top: 6px;
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+
+/* 16px or larger, always: below it iOS zooms the whole page on focus. */
+.ws-form :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 52px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--text) 52%, var(--surface));
+  border-radius: min(var(--radius), 10px);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.ws-form textarea {
+  min-height: 112px;
+  resize: vertical;
+}
+
+.ws-form ::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.ws-form [aria-invalid="true"]:not(fieldset) {
+  border-color: var(--error);
+  box-shadow: 0 0 0 1px var(--error);
+}
+
+.ws {
+  --error: #b3261e;
+}
+
+.ws[data-tone="dark"] {
+  --error: #ffb4ab;
+}
+
+.ws-error {
+  margin-top: 6px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--error);
+}
+
+/* Large tick rows. The whole row is the target. */
+.ws-choices {
+  display: grid;
+  border-block: 1px solid var(--rule);
+}
+
+.ws-choice {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  padding-block: 10px;
+  cursor: pointer;
+}
+
+.ws-choice + .ws-choice {
+  border-top: 1px solid var(--rule);
+}
+
+.ws-choice input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  accent-color: var(--primary-text);
+}
+
+.ws-choice span {
+  line-height: 1.4;
+}
+
+.ws-choice strong {
+  display: block;
+  font-weight: 600;
+}
+
+.ws-choice small {
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+
+/* The one question that decides the rest of the form. */
+.ws-answers {
+  display: grid;
+  gap: 10px;
+}
+
+.ws-answers label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 8px 14px;
+  border: 1px solid color-mix(in srgb, var(--text) 52%, var(--surface));
+  border-radius: min(var(--radius), 10px);
+  background: var(--surface);
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  cursor: pointer;
+}
+
+.ws-answers input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.ws-answers label:has(input:checked) {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-ink);
+}
+
+.ws-answers label:has(input:focus-visible) {
+  outline: 2px solid var(--primary-text);
+  outline-offset: 3px;
+}
+
+@media (min-width: 560px) {
+  .ws-answers {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ws-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 20px;
+  }
+}
+
+@media (max-width: 559.98px) {
+  .ws-pair {
+    display: grid;
+    gap: 24px;
+  }
+}
+
+.ws-stepper {
+  display: inline-grid;
+  grid-template-columns: 52px 64px 52px;
+  align-items: center;
+  border: 1px solid color-mix(in srgb, var(--text) 52%, var(--surface));
+  border-radius: min(var(--radius), 10px);
+  background: var(--surface);
+  text-align: center;
+}
+
+.ws-stepper button {
+  height: 52px;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.ws-stepper button:disabled {
+  opacity: 0.35;
+}
+
+.ws-stepper output {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.ws-more-fields > summary {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  font-weight: 600;
+  color: var(--primary-text);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.35em;
+  cursor: pointer;
+}
+
+.ws-more-fields > div {
+  display: grid;
+  gap: 24px;
+  padding-top: 12px;
+}
+
+.ws-form-status {
+  padding: 16px 18px;
+  border-left: 3px solid var(--error);
+  background: color-mix(in srgb, var(--error) 8%, var(--surface));
+}
+
+.ws-done {
+  max-width: 640px;
+}
+
+.ws-done h2 {
+  margin-bottom: 12px;
+}
+
+.ws-done > * + p {
+  margin-top: 12px;
+}
+
+.ws-done ul {
+  margin-top: 24px;
+  border-top: 1px solid var(--rule);
+}
+
+.ws-done li {
+  padding-block: 14px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.ws-done li small {
+  display: block;
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+
+/* --- Wishes and guests' photographs ---------------------------------------- */
+
+.ws-notes {
+  display: grid;
+  gap: 0;
+  max-width: 760px;
+}
+
+.ws-notes li {
+  padding-block: 24px;
+  border-top: 1px solid var(--rule);
+}
+
+.ws-notes blockquote {
+  white-space: pre-line;
+}
+
+.ws-notes cite {
+  display: block;
+  margin-top: 8px;
+  font-style: normal;
+  font-weight: 600;
+}
+
+.ws-notes cite span {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.ws-memories {
+  display: grid;
+  gap: 32px 24px;
+}
+
+.ws-memories-media {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  margin-bottom: 10px;
+  background: var(--tint);
+  border-radius: var(--photo-radius);
+}
+
+.ws-memories-media video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+@media (min-width: 640px) {
+  .ws-memories {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  }
+}
+
+/* --- The invitation opens -------------------------------------------------- */
+
+/* Hidden unless the guest is happy with motion, so that is the failure too: no
+   support, no cover, and the page is simply there. */
+.ws-opening {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ws-opening {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    pointer-events: none;
+    animation: ws-gone 0s 1.5s forwards;
+  }
+
+  .ws-leaf {
+    background: var(--primary);
+    box-shadow: 0 0 40px rgb(0 0 0 / 0.25);
+    animation: ws-leaf-left 0.8s 0.65s cubic-bezier(0.7, 0, 0.25, 1) forwards;
+  }
+
+  .ws-leaf + .ws-leaf {
+    animation-name: ws-leaf-right;
+  }
+
+  .ws-seal {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 14px;
+    color: var(--primary-ink);
+    font-family: var(--font-heading-face), Georgia, serif;
+    font-size: 1.75rem;
+    animation: ws-seal 0.3s 0.55s ease-in forwards;
+  }
+
+  .ws-seal svg {
+    width: 56px;
+    height: 70px;
+    stroke: currentColor;
+    stroke-width: 1.6;
+  }
+
+  @keyframes ws-leaf-left {
+    to {
+      transform: translateX(-102%);
+    }
+  }
+
+  @keyframes ws-leaf-right {
+    to {
+      transform: translateX(102%);
+    }
+  }
+
+  @keyframes ws-seal {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes ws-gone {
+    to {
+      visibility: hidden;
+    }
+  }
+
+  /* The outline of the doorway, and the kolam, are drawn once. Both keyframes
+     run TO the finished drawing, which is also how they stand without motion. */
+  .ws-outline > *,
+  .ws-kolam path {
+    animation: ws-draw 1.8s 0.5s cubic-bezier(0.6, 0, 0.3, 1) backwards;
+  }
+
+  .ws-kolam path {
+    animation-duration: 2.6s;
+  }
+
+  @keyframes ws-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+
+  /* The photograph comes to rest. Nothing fades in from invisible. */
+  .ws-hero-frame > img {
+    animation: ws-settle 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+
+  @keyframes ws-settle {
+    from {
+      transform: scale(1.05);
+    }
+  }
+}
+
+@media print {
+  .ws-header,
+  .ws-bar,
+  .ws-opening,
+  .ws-demo,
+  .ws-event-actions,
+  .ws-reply,
+  .ws-closing {
+    display: none;
+  }
+}

@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 
-import { HeroSection, StorySection, EventsSection, ScheduleSection } from "@/components/public/sections";
 import { SiteShell } from "@/components/public/site-shell";
+import { WeddingHome } from "@/components/public/wedding-home";
 import { demoSiteSnapshot } from "@/server/services/demo-site";
 import { devHarnessEnabled } from "@/lib/dev-harness";
 import { findTemplateByKey, templateRegistry } from "@/lib/template-registry";
@@ -43,23 +43,16 @@ export default async function TemplateGalleryPage({
 
   const snapshot = {
     ...demoSiteSnapshot,
-    // The hero photo belongs to the couple, not to the template, and a freshly
-    // applied design has none — which is the state the destination heroes have
-    // to survive, since they lay white copy over what is meant to be a photo.
-    // Stripping it here means the gallery shows the design rather than the demo
-    // couple's pictures, and exercises the composed fallback.
+    // The hero photo belongs to the couple, not to the template. Stripping it
+    // here shows the design's own photograph, which is what a couple sees the
+    // moment they apply it.
     site: { ...demoSiteSnapshot.site, heroImageUrl: null, heroVideoUrl: null },
     theme: { ...demoSiteSnapshot.theme, ...defaults, templateKey: template.key },
   } as unknown as SiteSnapshot;
 
   return (
     <SiteShell snapshot={snapshot} activeHref={`/dev/template-gallery/${template.key}`}>
-      <main>
-        <HeroSection snapshot={snapshot} />
-        <StorySection milestones={snapshot.storyMilestones.slice(0, 3)} slug={snapshot.site.slug} condensed />
-        <EventsSection events={snapshot.events.slice(0, 3)} slug={snapshot.site.slug} condensed />
-        <ScheduleSection items={snapshot.scheduleItems} />
-      </main>
+      <WeddingHome snapshot={snapshot} />
     </SiteShell>
   );
 }

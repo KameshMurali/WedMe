@@ -5,18 +5,19 @@ import { RsvpForm } from "@/components/forms/rsvp-form";
 import {
   DressCodeSection,
   EventsSection,
-  ExperienceSection,
   GallerySection,
-  HeroSection,
+  PageTitle,
+  QuestionsSection,
   RegistrySection,
   ScheduleSection,
   StorySection,
-  TidbitsSection,
+  TravelSection,
   VideoSection,
 } from "@/components/public/sections";
 import { SiteShell } from "@/components/public/site-shell";
-import { Card } from "@/components/ui/card";
+import { WeddingHome } from "@/components/public/wedding-home";
 import { devHarnessEnabled } from "@/lib/dev-harness";
+import { rsvpEvents } from "@/lib/rsvp-events";
 import { templateRegistry } from "@/lib/template-registry";
 import { demoSiteSnapshot } from "@/server/services/demo-site";
 import type { SiteSnapshot } from "@/types";
@@ -25,6 +26,7 @@ import type { SiteSnapshot } from "@/types";
 //
 //   home        the full home page, with the couple's own hero photo
 //   home-video  the same, with their hero video
+//   home-portrait  the same, with a photo taken upright
 //   home-plain  the same, before they have uploaded a hero photo
 //   sparse      a couple who has only just started: names, a date, one event
 //   long        long names and a long place, the case that breaks headlines
@@ -34,6 +36,7 @@ export const dynamicParams = false;
 const VIEWS = [
   "home",
   "home-video",
+  "home-portrait",
   "home-plain",
   "sparse",
   "long",
@@ -61,6 +64,8 @@ function snapshotFor(templateKey: string, view: View): SiteSnapshot | null {
   const base = demoSiteSnapshot as unknown as SiteSnapshot;
   const site = { ...base.site, heroVideoUrl: view === "home-video" ? base.site.heroVideoUrl : null };
   if (view === "home-plain" || view === "sparse") site.heroImageUrl = null;
+  // The couple's sample picture, cropped upright.
+  if (view === "home-portrait") site.heroImageUrl = "/demo/hero-portrait.webp";
   if (view === "long") {
     site.coupleNames = "Venkatasubramanian & Alexandrina";
     site.headline = "Venkatasubramanian weds Alexandrina";
@@ -89,65 +94,80 @@ function ViewBody({ snapshot, view }: { snapshot: SiteSnapshot; view: View }) {
   const slug = snapshot.site.slug;
   switch (view) {
     case "story":
-      return <StorySection milestones={snapshot.storyMilestones} />;
+      return (
+        <>
+          <PageTitle title="Our story" />
+          <StorySection milestones={snapshot.storyMilestones} />
+        </>
+      );
     case "events":
-      return <EventsSection events={snapshot.events} slug={slug} />;
+      return (
+        <>
+          <PageTitle title="The celebrations" />
+          <EventsSection events={snapshot.events} slug={slug} />
+        </>
+      );
     case "schedule":
-      return <ScheduleSection items={snapshot.scheduleItems} />;
+      return (
+        <>
+          <PageTitle title="Schedule" />
+          <ScheduleSection items={snapshot.scheduleItems} />
+        </>
+      );
     case "experience":
       return (
         <>
-          <ExperienceSection items={snapshot.travelGuideItems} faqItems={snapshot.faqItems} />
-          <TidbitsSection items={snapshot.tidbits} />
-          <DressCodeSection guides={snapshot.dressCodeGuides} />
+          <PageTitle title="Getting here and staying" />
+          <TravelSection items={snapshot.travelGuideItems} />
+          <QuestionsSection faqItems={snapshot.faqItems} tidbits={snapshot.tidbits} title="Questions" />
+          <DressCodeSection guides={snapshot.dressCodeGuides} title="What to wear" />
         </>
       );
     case "gallery":
       return (
         <>
+          <PageTitle title="Photographs" />
           <GallerySection assets={snapshot.mediaAssets} />
-          <VideoSection videos={snapshot.embeddedVideos} />
+          <VideoSection videos={snapshot.embeddedVideos} title="Films" />
         </>
       );
     case "registry":
-      return <RegistrySection links={snapshot.registryLinks} />;
+      return (
+        <>
+          <PageTitle title="Gifts" />
+          <RegistrySection links={snapshot.registryLinks} />
+        </>
+      );
     case "rsvp":
       return (
-        <section className="section-shell mt-16">
-          <Card>
-            <RsvpForm
-              slug={slug}
-              isOpen
-              partnerOneName="Kamesh"
-              partnerTwoName="Monisha"
-              events={snapshot.events.map(({ id, title, dayLabel }) => ({ id, title, dayLabel }))}
-            />
-          </Card>
-        </section>
+        <>
+          <PageTitle title="Will you join us?" />
+          <section className="ws-section">
+            <div className="ws-wrap">
+              <RsvpForm
+                slug={slug}
+                isOpen
+                partnerOneName="Kamesh"
+                partnerTwoName="Monisha"
+                events={rsvpEvents(snapshot.events)}
+              />
+            </div>
+          </section>
+        </>
       );
     case "wishes":
       return (
-        <section className="section-shell mt-16">
-          <Card>
-            <GuestMessageForm slug={slug} isOpen />
-          </Card>
-        </section>
+        <>
+          <PageTitle title="Wishes">A few words for us, now or after the day.</PageTitle>
+          <section className="ws-section">
+            <div className="ws-wrap">
+              <GuestMessageForm slug={slug} isOpen />
+            </div>
+          </section>
+        </>
       );
     default:
-      return (
-        <main>
-          <HeroSection snapshot={snapshot} />
-          <StorySection milestones={snapshot.storyMilestones} slug={slug} condensed />
-          <EventsSection events={snapshot.events} slug={slug} condensed />
-          <ScheduleSection items={snapshot.scheduleItems} />
-          <TidbitsSection items={snapshot.tidbits} />
-          <DressCodeSection guides={snapshot.dressCodeGuides} />
-          <ExperienceSection items={snapshot.travelGuideItems} faqItems={snapshot.faqItems} />
-          <GallerySection assets={snapshot.mediaAssets} slug={slug} condensed />
-          <VideoSection videos={snapshot.embeddedVideos} />
-          <RegistrySection links={snapshot.registryLinks} condensed />
-        </main>
-      );
+      return <WeddingHome snapshot={snapshot} />;
   }
 }
 

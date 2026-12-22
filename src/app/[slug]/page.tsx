@@ -1,19 +1,8 @@
 import { notFound } from "next/navigation";
 
 import { ComingSoonPage } from "@/components/public/coming-soon";
-import {
-  DressCodeSection,
-  EventsSection,
-  ExperienceSection,
-  GallerySection,
-  HeroSection,
-  RegistrySection,
-  ScheduleSection,
-  StorySection,
-  TidbitsSection,
-  VideoSection,
-} from "@/components/public/sections";
 import { SiteShell } from "@/components/public/site-shell";
+import { WeddingHome } from "@/components/public/wedding-home";
 import { getPublicSiteStatus, getPublishedSiteSnapshot } from "@/server/services/site-snapshot";
 
 export default async function WeddingHomePage({
@@ -45,18 +34,7 @@ export default async function WeddingHomePage({
 
   return (
     <SiteShell snapshot={snapshot} activeHref={`/${slug}`}>
-      <main>
-        <HeroSection snapshot={snapshot} />
-        <StorySection milestones={snapshot.storyMilestones} slug={slug} condensed />
-        <EventsSection events={snapshot.events} slug={slug} condensed />
-        <ScheduleSection items={snapshot.scheduleItems} />
-        <TidbitsSection items={snapshot.tidbits} />
-        <DressCodeSection guides={snapshot.dressCodeGuides} />
-        <ExperienceSection items={snapshot.travelGuideItems} faqItems={snapshot.faqItems} />
-        <GallerySection assets={snapshot.mediaAssets} slug={slug} condensed />
-        <VideoSection videos={snapshot.embeddedVideos} />
-        <RegistrySection links={snapshot.registryLinks} condensed />
-      </main>
+      <WeddingHome snapshot={snapshot} cover />
     </SiteShell>
   );
 }

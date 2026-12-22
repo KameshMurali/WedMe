@@ -1,44 +1,54 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { toast } from "sonner";
 import { z } from "zod";
 
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
+import { Field, sendJson } from "@/components/forms/field";
+import { firstNameOf } from "@/lib/wedding-format";
 
-// The event minimum only applies when the site actually has events —
-// sites published without events still accept a general RSVP.
-function buildClientRsvpSchema(hasEvents: boolean) {
-  return z.object({
-    guestName: z.string().min(2),
-    guestEmail: z.string().min(1, "An email address is required.").email("Enter a valid email address."),
-    guestPhone: z
-      .string()
-      .min(1, "A contact number is required.")
-      .max(30)
-      .refine((value) => value.replace(/\D/g, "").length >= 7, "Enter a valid contact number."),
-    inviteCode: z.string().optional().or(z.literal("")),
-    status: z.enum(["ATTENDING", "MAYBE", "DECLINED"]),
-    attendeeCount: z.number().min(1).max(10),
-    guestSide: z.enum(["PARTNER_ONE", "PARTNER_TWO", "BOTH", ""]).optional(),
-    mealPreference: z.string().optional(),
-    accommodationNeeds: z.string().optional(),
-    travelNotes: z.string().optional(),
-    specialRequests: z.string().optional(),
-    accessibilityNeeds: z.string().optional(),
-    noteToCouple: z.string().optional(),
-    selectedEventIds: hasEvents
-      ? z.array(z.string()).min(1, "Choose at least one event.")
-      : z.array(z.string()),
-  });
+export type RsvpEvent = {
+  id: string;
+  title: string;
+  // "Friday 12 February, 3:30 PM"
+  when: string;
+  // Set when the event is not for everybody.
+  note: string | null;
+};
+
+const MAX_GUESTS = 10;
+
+// What is asked depends on the answer to the first question. Somebody who cannot
+// come is not asked to pick celebrations or a head count: they say no, say who
+// they are, and can leave a note.
+function buildSchema(hasEvents: boolean) {
+  return z
+    .object({
+      status: z.enum(["ATTENDING", "MAYBE", "DECLINED"], { error: "Choose one to begin." }),
+      guestName: z.string().trim().min(2, "Tell us your name."),
+      guestEmail: z.string().trim().min(1, "Add an email address.").email("That email address doesn't look right."),
+      guestPhone: z
+        .string()
+        .max(30, "That number is too long.")
+        .refine((value) => value.replace(/\D/g, "").length >= 7, "Add a phone number we can reach you on."),
+      attendeeCount: z.number(),
+      selectedEventIds: z.array(z.string()),
+      noteToCouple: z.string().max(500, "Please keep this under 500 characters."),
+      mealPreference: z.string().max(120, "Please keep this under 120 characters."),
+      accessibilityNeeds: z.string().max(300, "Please keep this under 300 characters."),
+      accommodationNeeds: z.string().max(200, "Please keep this under 200 characters."),
+      travelNotes: z.string().max(300, "Please keep this under 300 characters."),
+      guestSide: z.enum(["", "PARTNER_ONE", "PARTNER_TWO", "BOTH"]),
+      inviteCode: z.string().max(40, "That code is too long."),
+    })
+    .refine((value) => value.status === "DECLINED" || !hasEvents || value.selectedEventIds.length > 0, {
+      message: "Tick at least one celebration.",
+      path: ["selectedEventIds"],
+    });
 }
 
-type ClientRsvpValues = z.infer<ReturnType<typeof buildClientRsvpSchema>>;
+type Values = z.infer<ReturnType<typeof buildSchema>>;
 
 export function RsvpForm({
   slug,
@@ -48,211 +58,286 @@ export function RsvpForm({
   partnerTwoName,
 }: {
   slug: string;
-  events: Array<{ id: string; title: string; dayLabel: string }>;
+  events: RsvpEvent[];
   isOpen: boolean;
-  // Used to label the "whose side" options with the couple's actual names
-  // instead of hardcoded bride/groom wording.
+  // The couple's own names, for the "whose side" question and the thank you.
   partnerOneName: string;
   partnerTwoName: string;
 }) {
+  const [failure, setFailure] = useState<string | null>(null);
+  const [sent, setSent] = useState<Values | null>(null);
+  const doneRef = useRef<HTMLDivElement>(null);
+  const failureRef = useRef<HTMLParagraphElement>(null);
+
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    watch,
+    setValue,
     reset,
-  } = useForm<ClientRsvpValues>({
-    resolver: zodResolver(buildClientRsvpSchema(events.length > 0)),
+    formState: { errors, isSubmitting },
+  } = useForm<Values>({
+    resolver: zodResolver(buildSchema(events.length > 0)),
     defaultValues: {
-      status: "ATTENDING",
+      guestName: "",
+      guestEmail: "",
+      guestPhone: "",
       attendeeCount: 1,
-      selectedEventIds: events.map((event) => event.id),
+      // One celebration needs no choosing. With several, nothing is ticked for
+      // the guest: a head count the caterer is paid by should be what people
+      // said, not what they failed to untick.
+      selectedEventIds: events.length === 1 ? [events[0].id] : [],
+      noteToCouple: "",
+      mealPreference: "",
+      accessibilityNeeds: "",
+      accommodationNeeds: "",
+      travelNotes: "",
+      guestSide: "",
+      inviteCode: "",
     },
   });
 
+  const status = watch("status");
+  const count = watch("attendeeCount");
+  const chosen = watch("selectedEventIds") ?? [];
+  const coming = status === "ATTENDING" || status === "MAYBE";
+  const open = events.filter((event) => !event.note);
+
+  useEffect(() => {
+    if (sent) doneRef.current?.focus();
+  }, [sent]);
+
   const onSubmit = handleSubmit(async (values) => {
-    const payload = {
-      slug,
-      guestName: values.guestName,
-      guestEmail: values.guestEmail,
-      guestPhone: values.guestPhone,
-      inviteCode: values.inviteCode,
-      status: values.status,
-      attendeeCount: values.attendeeCount,
-      guestSide: values.guestSide,
-      mealPreference: values.mealPreference,
-      accommodationNeeds: values.accommodationNeeds,
-      travelNotes: values.travelNotes,
-      specialRequests: values.specialRequests,
-      accessibilityNeeds: values.accessibilityNeeds,
-      noteToCouple: values.noteToCouple,
-      selectedEvents: values.selectedEventIds.map((eventId: string) => ({
-        eventId,
-        status: values.status,
-      })),
-    };
-
-    const response = await fetch("/api/rsvp", {
+    setFailure(null);
+    const declined = values.status === "DECLINED";
+    const answered = declined ? open.map((event) => event.id) : values.selectedEventIds;
+    const result = await sendJson("/api/rsvp", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(payload),
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...values,
+        slug,
+        attendeeCount: declined ? 0 : values.attendeeCount,
+        selectedEvents: answered.map((eventId) => ({ eventId, status: values.status })),
+      }),
     });
-
-    const data = (await response.json()) as { error?: string; success?: string };
-
-    if (!response.ok) {
-      toast.error(data.error ?? "We couldn’t save your RSVP.");
+    if (result.ok) {
+      setSent(values);
       return;
     }
-
-    toast.success(data.success ?? "Your RSVP has been submitted.");
-    reset();
-  }, () => {
-    // Surface validation failures as a toast too — field errors alone can sit
-    // off-screen on mobile, making a failed submit look like a dead button.
-    toast.error("Please review the highlighted fields and try again.");
+    setFailure(result.message ?? "We couldn't save your reply. Please try again.");
+    requestAnimationFrame(() => failureRef.current?.focus());
   });
 
+  const couple = [partnerOneName, partnerTwoName].filter(Boolean).map(firstNameOf).join(" and ");
+
   if (!isOpen) {
+    return <p className="ws-lead">Replies are closed at the moment. Please get in touch with {couple} directly.</p>;
+  }
+
+  if (sent) {
+    const picked = events.filter((event) => sent.selectedEventIds.includes(event.id));
     return (
-      <Card>
-        <h3 className="font-display text-3xl text-[color:var(--text)]">RSVPs are currently closed</h3>
-        <p className="mt-3 text-sm leading-7 text-[color:var(--muted)]">
-          The couple may reopen responses soon. Please check back later.
+      <div className="ws-done" ref={doneRef} tabIndex={-1}>
+        <h2>
+          {sent.status === "DECLINED"
+            ? "Thank you for telling us"
+            : sent.status === "MAYBE"
+              ? "Thank you, we hope you can make it"
+              : `See you there, ${firstNameOf(sent.guestName)}`}
+        </h2>
+        <p>
+          {sent.status === "DECLINED"
+            ? `${couple} will miss you.`
+            : `${couple} have your reply for ${sent.attendeeCount === 1 ? "one person" : `${sent.attendeeCount} people`}.`}
         </p>
-      </Card>
+        {sent.status !== "DECLINED" && picked.length ? (
+          <ul>
+            {picked.map((event) => (
+              <li key={event.id}>
+                <strong>{event.title}</strong>
+                <small>{event.when}</small>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        <p>
+          <button
+            type="button"
+            className="ws-link"
+            onClick={() => {
+              reset();
+              setSent(null);
+            }}
+          >
+            Reply for someone else
+          </button>
+        </p>
+      </div>
     );
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-5">
-      <div className="grid gap-4 md:grid-cols-2">
-        <div>
-          <label htmlFor="rsvp-name" className="mb-1.5 block text-sm font-medium text-[color:var(--text)]">
-            Full name <span aria-hidden="true">*</span>
-          </label>
-          <Input id="rsvp-name" placeholder="Your full name" {...register("guestName")} />
-          {errors.guestName ? <p className="mt-2 text-sm text-rose-600">{errors.guestName.message}</p> : null}
+    <form onSubmit={onSubmit} className="ws-form" noValidate>
+      <fieldset aria-describedby={errors.status ? "rsvp-status-error" : undefined}>
+        <legend>Can you come?</legend>
+        <div className="ws-answers">
+          {(
+            [
+              ["ATTENDING", "Yes, I'll be there"],
+              ["MAYBE", "Not sure yet"],
+              ["DECLINED", "Sorry, I can't"],
+            ] as const
+          ).map(([value, label]) => (
+            <label key={value}>
+              <input type="radio" value={value} {...register("status")} />
+              {label}
+            </label>
+          ))}
         </div>
-        <div>
-          <label htmlFor="rsvp-email" className="mb-1.5 block text-sm font-medium text-[color:var(--text)]">
-            Email address <span aria-hidden="true">*</span>
-          </label>
-          <Input id="rsvp-email" placeholder="you@example.com" type="email" {...register("guestEmail")} />
-          {errors.guestEmail ? (
-            <p className="mt-2 text-sm text-rose-600">{errors.guestEmail.message}</p>
-          ) : null}
-        </div>
-      </div>
-      <div className="grid gap-4 md:grid-cols-3">
-        <div>
-          <label htmlFor="rsvp-phone" className="mb-1.5 block text-sm font-medium text-[color:var(--text)]">
-            Contact number <span aria-hidden="true">*</span>
-          </label>
-          <Input id="rsvp-phone" type="tel" placeholder="+971 50 123 4567" {...register("guestPhone")} />
-          {errors.guestPhone ? (
-            <p className="mt-2 text-sm text-rose-600">{errors.guestPhone.message}</p>
-          ) : null}
-        </div>
-        <div>
-          <label htmlFor="rsvp-code" className="mb-1.5 block text-sm font-medium text-[color:var(--text)]">
-            Invite code
-          </label>
-          <Input id="rsvp-code" placeholder="Optional" {...register("inviteCode")} />
-        </div>
-        <div>
-          <label htmlFor="rsvp-status" className="mb-1.5 block text-sm font-medium text-[color:var(--text)]">
-            Response <span aria-hidden="true">*</span>
-          </label>
-          <Select id="rsvp-status" {...register("status")}>
-            <option value="ATTENDING">Attending</option>
-            <option value="MAYBE">Maybe</option>
-            <option value="DECLINED">Not attending</option>
-          </Select>
-        </div>
-        <div>
-          <label htmlFor="rsvp-count" className="mb-1.5 block text-sm font-medium text-[color:var(--text)]">
-            Attendees <span aria-hidden="true">*</span>
-          </label>
-          <Input
-            id="rsvp-count"
-            type="number"
-            min={1}
-            max={10}
-            placeholder="1"
-            {...register("attendeeCount", { valueAsNumber: true })}
-          />
-        </div>
-      </div>
+        {errors.status ? (
+          <p id="rsvp-status-error" className="ws-error">
+            {errors.status.message}
+          </p>
+        ) : null}
+      </fieldset>
 
-      {events.length > 0 ? (
-        <Card className="space-y-4">
-          <h3 className="text-lg font-semibold text-[color:var(--text)]">Select your events</h3>
-          <div className="grid gap-3 md:grid-cols-2">
-            {events.map((event) => (
-              <label
-                key={event.id}
-                className="flex cursor-pointer items-center gap-3 rounded-2xl border border-black/8 bg-white/70 px-4 py-3 text-sm"
-              >
-                <input
-                  type="checkbox"
-                  value={event.id}
-                  {...register("selectedEventIds")}
-                />
-                <span>
-                  <span className="font-medium text-[color:var(--text)]">{event.title}</span>
-                  <span className="block text-xs text-[color:var(--muted)]">{event.dayLabel}</span>
-                </span>
-              </label>
-            ))}
-          </div>
-          {errors.selectedEventIds ? (
-            <p className="text-sm text-rose-600">{errors.selectedEventIds.message}</p>
+      <Field id="rsvp-name" label="Your name" error={errors.guestName?.message}>
+        <input type="text" autoComplete="name" {...register("guestName")} />
+      </Field>
+
+      {coming ? (
+        <>
+          {events.length > 1 ? (
+            <fieldset aria-describedby={errors.selectedEventIds ? "rsvp-events-error" : undefined}>
+              <legend>Which celebrations?</legend>
+              <div className="ws-choices">
+                {events.map((event) => (
+                  <label key={event.id} className="ws-choice">
+                    <input type="checkbox" value={event.id} {...register("selectedEventIds")} />
+                    <span>
+                      <strong>{event.title}</strong>
+                      <small>{[event.when, event.note].filter(Boolean).join(" · ")}</small>
+                    </span>
+                  </label>
+                ))}
+              </div>
+              {open.length > 1 && open.some((event) => !chosen.includes(event.id)) ? (
+                <button
+                  type="button"
+                  className="ws-link"
+                  onClick={() =>
+                    setValue("selectedEventIds", [...new Set([...chosen, ...open.map((event) => event.id)])], {
+                      shouldValidate: Boolean(errors.selectedEventIds),
+                    })
+                  }
+                >
+                  {open.length === events.length ? "I'm coming to all of them" : "I'm coming to everything open to all"}
+                </button>
+              ) : null}
+              {errors.selectedEventIds ? (
+                <p id="rsvp-events-error" className="ws-error">
+                  {errors.selectedEventIds.message}
+                </p>
+              ) : null}
+            </fieldset>
           ) : null}
-        </Card>
+
+          <div role="group" aria-labelledby="rsvp-count-label">
+            <p id="rsvp-count-label" className="ws-label">
+              How many of you? <small>Count yourself and any children.</small>
+            </p>
+            <div className="ws-stepper">
+              <button
+                type="button"
+                aria-label="One fewer"
+                disabled={count <= 1}
+                onClick={() => setValue("attendeeCount", Math.max(1, count - 1))}
+              >
+                &minus;
+              </button>
+              <output aria-live="polite">{count}</output>
+              <button
+                type="button"
+                aria-label="One more"
+                disabled={count >= MAX_GUESTS}
+                onClick={() => setValue("attendeeCount", Math.min(MAX_GUESTS, count + 1))}
+              >
+                +
+              </button>
+            </div>
+            {count >= MAX_GUESTS ? <p className="ws-hint">For more than ten, please send a second reply.</p> : null}
+          </div>
+        </>
       ) : null}
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <div>
-          <label htmlFor="rsvp-side" className="mb-1.5 block text-sm font-medium text-[color:var(--text)]">
-            Whose side are you joining from?
-          </label>
-          <Select id="rsvp-side" {...register("guestSide")}>
-            <option value="">Prefer not to say</option>
-            <option value="PARTNER_ONE">{partnerOneName}&apos;s side</option>
-            <option value="PARTNER_TWO">{partnerTwoName}&apos;s side</option>
-            <option value="BOTH">Both / friend of the couple</option>
-          </Select>
-        </div>
-        <div>
-          <label htmlFor="rsvp-meal" className="mb-1.5 block text-sm font-medium text-[color:var(--text)]">Meal preferences</label>
-          <Input id="rsvp-meal" placeholder="e.g. Vegetarian, Vegan, No nuts" {...register("mealPreference")} />
-        </div>
-        <div>
-          <label htmlFor="rsvp-accommodation" className="mb-1.5 block text-sm font-medium text-[color:var(--text)]">Accommodation needs</label>
-          <Input id="rsvp-accommodation" placeholder="e.g. Help booking a hotel" {...register("accommodationNeeds")} />
-        </div>
-        <div>
-          <label htmlFor="rsvp-travel" className="mb-1.5 block text-sm font-medium text-[color:var(--text)]">Travel notes</label>
-          <Input id="rsvp-travel" placeholder="e.g. Flying in from London" {...register("travelNotes")} />
-        </div>
-        <div>
-          <label htmlFor="rsvp-access" className="mb-1.5 block text-sm font-medium text-[color:var(--text)]">Accessibility requests</label>
-          <Input id="rsvp-access" placeholder="e.g. Wheelchair access needed" {...register("accessibilityNeeds")} />
-        </div>
+      <div className="ws-pair">
+        <Field id="rsvp-email" label="Email" error={errors.guestEmail?.message}>
+          <input type="email" autoComplete="email" inputMode="email" {...register("guestEmail")} />
+        </Field>
+        <Field id="rsvp-phone" label="Phone" error={errors.guestPhone?.message}>
+          <input type="tel" autoComplete="tel" {...register("guestPhone")} />
+        </Field>
       </div>
+
+      {coming ? (
+        <Field id="rsvp-meal" label="Food needs or allergies" optional error={errors.mealPreference?.message}>
+          <input type="text" placeholder="Vegetarian, no nuts" {...register("mealPreference")} />
+        </Field>
+      ) : null}
+
+      <Field id="rsvp-note" label={`A note to ${couple}`} optional error={errors.noteToCouple?.message}>
+        <textarea {...register("noteToCouple")} />
+      </Field>
+
+      {coming ? (
+        <details className="ws-more-fields">
+          <summary>Travel, access or an invite code</summary>
+          <div>
+            <Field id="rsvp-access" label="Anything that would make it easier to join us" optional error={errors.accessibilityNeeds?.message}>
+              <input type="text" placeholder="Step-free access, a seat near the front" {...register("accessibilityNeeds")} />
+            </Field>
+            <div className="ws-pair">
+              <Field id="rsvp-travel" label="Travel plans" optional error={errors.travelNotes?.message}>
+                <input type="text" placeholder="Landing on Thursday evening" {...register("travelNotes")} />
+              </Field>
+              <Field id="rsvp-stay" label="Help with a place to stay" optional error={errors.accommodationNeeds?.message}>
+                <input type="text" placeholder="Two rooms, three nights" {...register("accommodationNeeds")} />
+              </Field>
+              {partnerTwoName ? (
+                <Field id="rsvp-side" label="Whose guest are you?" optional>
+                  <select {...register("guestSide")}>
+                    <option value="">Rather not say</option>
+                    <option value="PARTNER_ONE">{firstNameOf(partnerOneName)}&apos;s</option>
+                    <option value="PARTNER_TWO">{firstNameOf(partnerTwoName)}&apos;s</option>
+                    <option value="BOTH">Both</option>
+                  </select>
+                </Field>
+              ) : null}
+              <Field id="rsvp-code" label="Invite code" optional error={errors.inviteCode?.message}>
+                <input type="text" autoComplete="off" autoCapitalize="characters" {...register("inviteCode")} />
+              </Field>
+            </div>
+          </div>
+        </details>
+      ) : null}
+
+      {failure ? (
+        <p className="ws-form-status" role="alert" tabIndex={-1} ref={failureRef}>
+          {failure}
+        </p>
+      ) : null}
+
       <div>
-        <label htmlFor="rsvp-special" className="mb-1.5 block text-sm font-medium text-[color:var(--text)]">Special requests</label>
-        <Textarea id="rsvp-special" placeholder="Anything else the couple should know" {...register("specialRequests")} />
+        <button type="submit" className="ws-btn ws-btn-solid" disabled={isSubmitting}>
+          {isSubmitting ? "Sending…" : "Send my reply"}
+        </button>
+        {Object.keys(errors).length ? (
+          <p className="ws-error" role="status">
+            Something above still needs filling in.
+          </p>
+        ) : null}
       </div>
-      <div>
-        <label htmlFor="rsvp-note" className="mb-1.5 block text-sm font-medium text-[color:var(--text)]">Note to the couple</label>
-        <Textarea id="rsvp-note" placeholder="A personal message for Kamesh & Monisha" {...register("noteToCouple")} />
-      </div>
-      <Button type="submit" disabled={isSubmitting}>
-        {isSubmitting ? "Submitting..." : "Submit RSVP"}
-      </Button>
     </form>
   );
 }

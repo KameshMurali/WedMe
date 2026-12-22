@@ -1,0 +1,100 @@
+import type { CSSProperties } from "react";
+
+import { contrastBetween, ensureContrast, isDarkColor, mixColors, readableInkOn } from "@/lib/color";
+import type { HeroGround } from "@/lib/template-registry";
+import type { SiteSnapshot } from "@/types";
+
+type Theme = SiteSnapshot["theme"];
+
+// The ground of each opening screen, worked out from the couple's own palette
+// so a colour they change in the customizer carries through. Everything set on
+// top of that ground is then chosen to be readable on it, whatever it is.
+function heroGround(ground: HeroGround, theme: Theme): string {
+  switch (ground) {
+    case "page":
+      return theme.backgroundColor;
+    case "primary":
+      return theme.primaryColor;
+    case "night":
+      return mixColors(theme.primaryColor, "#0f0b10", 0.13);
+    case "lacquer":
+      return mixColors(theme.primaryColor, "#16060a", 0.56);
+    case "sand":
+      return mixColors(theme.accentColor, theme.backgroundColor, 0.2);
+    case "blush":
+      return mixColors(theme.accentColor, theme.backgroundColor, 0.24);
+  }
+}
+
+export function heroStyle(ground: HeroGround, theme: Theme): CSSProperties {
+  const base = heroGround(ground, theme);
+  const dark = isDarkColor(base) || contrastBetween("#ffffff", base) >= 4.5;
+  const ink = dark
+    ? ensureContrast(mixColors("#ffffff", theme.accentColor, 0.9), [base], "#ffffff", 7)
+    : ensureContrast(theme.textColor, [base], readableInkOn(base), 7);
+  const button = dark ? ink : theme.primaryColor;
+  return {
+    "--hero-ground": base,
+    "--hero-ink": ink,
+    "--hero-soft": ensureContrast(mixColors(ink, base, 0.78), [base], ink, 4.5),
+    "--hero-line": ensureContrast(theme.accentColor, [base], ink, 2.6),
+    "--hero-link": dark ? ink : ensureContrast(theme.primaryColor, [base], ink, 4.5),
+    "--hero-btn": button,
+    "--hero-btn-ink": readableInkOn(button),
+  } as CSSProperties;
+}
+
+/** The whole site's tokens, published once on the outermost element. */
+export function siteStyle(theme: Theme): CSSProperties {
+  const tint = mixColors(theme.accentColor, theme.backgroundColor, 0.1);
+  const grounds = [theme.backgroundColor, theme.surfaceColor, tint];
+  return {
+    "--background": theme.backgroundColor,
+    "--surface": theme.surfaceColor,
+    "--tint": tint,
+    "--text": ensureContrast(theme.textColor, grounds, readableInkOn(theme.backgroundColor), 7),
+    // Moved toward the text colour only if it falls short of being readable.
+    "--muted": ensureContrast(theme.mutedColor, grounds, theme.textColor, 4.8),
+    "--primary": theme.primaryColor,
+    // The ink a solid button needs in order to be readable ON --primary. A
+    // couple can pick any primary, so it has to follow the colour.
+    "--primary-ink": readableInkOn(theme.primaryColor),
+    // --primary as WORDS on the page rather than as a filled button.
+    "--primary-text": ensureContrast(theme.primaryColor, grounds, theme.textColor, 4.5),
+    "--accent": theme.accentColor,
+    "--accent-line": ensureContrast(theme.accentColor, [theme.backgroundColor], theme.textColor, 2),
+    "--radius": theme.borderRadius,
+    "--font-heading-face": headingFontFace(theme.headingFontKey),
+    "--font-body-face": bodyFontFace(theme.bodyFontKey),
+  } as CSSProperties;
+}
+
+// Resolves a stored font key to a stack. The tradition's own script sits BEHIND
+// a Latin face: names in Latin letters set in a face drawn for them, and any
+// Tamil or Arabic in the same line falls through to the script face glyph by
+// glyph. Unknown keys get the default, so a stale key can never break a page.
+export function headingFontFace(key: string | null | undefined): string {
+  switch (key) {
+    case "luxe":
+      return "var(--font-cinzel), var(--font-marcellus)";
+    case "roman":
+      return "var(--font-marcellus)";
+    case "royal":
+      return "var(--font-rozha)";
+    case "tamil":
+      return "var(--font-marcellus), var(--font-tamil)";
+    case "arabic":
+      return "var(--font-marcellus), var(--font-arabic)";
+    case "sc":
+      return "var(--font-sc)";
+    default:
+      return "var(--font-cormorant)";
+  }
+}
+
+function bodyFontFace(key: string | null | undefined): string {
+  if (key === "tamil") return "var(--font-manrope), var(--font-tamil)";
+  if (key === "arabic") return "var(--font-manrope), var(--font-arabic)";
+  if (key === "sc") return "var(--font-manrope), var(--font-sc)";
+  return "var(--font-manrope)";
+}

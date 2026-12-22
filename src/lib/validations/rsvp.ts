@@ -13,7 +13,8 @@ export const rsvpSchema = z.object({
     .refine((value) => value.replace(/\D/g, "").length >= 7, "Enter a valid contact number."),
   inviteCode: z.string().max(40).optional().or(z.literal("")),
   status: z.enum(["ATTENDING", "MAYBE", "DECLINED"]),
-  attendeeCount: z.coerce.number().min(1).max(10),
+  // Zero is a real answer from somebody who cannot come.
+  attendeeCount: z.coerce.number().int().min(0).max(10),
   // Neutral keys; the guest-facing labels are rendered from the couple's names.
   guestSide: z.enum(["PARTNER_ONE", "PARTNER_TWO", "BOTH"]).optional().or(z.literal("")),
   mealPreference: z.string().max(120).optional().or(z.literal("")),
@@ -30,4 +31,7 @@ export const rsvpSchema = z.object({
       status: z.enum(["ATTENDING", "MAYBE", "DECLINED"]),
     }),
   ),
+}).refine((value) => value.status === "DECLINED" || value.attendeeCount >= 1, {
+  message: "Tell us how many of you are coming.",
+  path: ["attendeeCount"],
 });

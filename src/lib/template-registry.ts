@@ -1,5 +1,35 @@
 import type { SectionType } from "@prisma/client";
 
+// The opening screen of a design.
+//
+// ONE PHOTOGRAPH, ONE SHAPE, ONE LINE OF TYPE. The names never sit on top of the
+// picture: every layout gives the photograph its own place and the words their
+// own ground, so any photo a couple uploads stays bright and every word stays
+// readable, whatever is in it.
+//
+//   threshold  the photo inside the tradition's own doorway or window
+//   horizon    the photo edge to edge, the words on paper below it
+//   night      a lit photo that fades into a dark page
+//   plate      the photo mounted like a print, with a keyline
+//   edge       a wide photo running off the page, small type, much space
+//   canopy     the photo hung across the top, over a field of colour
+//   field      colour and words first, the photo beneath or beside
+export type HeroLayout = "threshold" | "horizon" | "night" | "plate" | "edge" | "canopy" | "field";
+export type HeroShape = "lancet" | "keel" | "cusped" | "stepped" | "moon";
+export type HeroGround = "page" | "primary" | "night" | "lacquer" | "sand" | "blush";
+
+type TemplateHero = {
+  layout: HeroLayout;
+  ground: HeroGround;
+  shape?: HeroShape;
+  figure?: "kolam";
+  // The design's own photograph. It holds the photo's place until the couple add
+  // theirs; after that it closes the page, above the footer.
+  photo: string;
+  // object-position for that photograph, so a phone keeps the subject in frame.
+  focus: string;
+};
+
 type TemplateRegistryEntry = {
   key: string;
   name: string;
@@ -12,43 +42,8 @@ type TemplateRegistryEntry = {
   tier: "free" | "premium";
   previewGradient: string;
   heroVariant: "classic" | "split" | "cinematic" | "editorial" | "celebration" | "destination";
-  // Only the four `destination` designs set this, and they MUST.
-  //
-  // /templates/[templateKey] strips the demo couple's hero photo so the page
-  // shows the DESIGN rather than their photographs. For the twelve ornamented
-  // designs that is right — their design is drawn, so stripping the photo
-  // reveals it. For a destination design it removes the design, because the
-  // photograph IS the design: Santorini, a Tuscan hillside and an atoll look
-  // nothing alike because the picture differs, not because anything was drawn
-  // over them. Without one, all four collapsed to the same composed no-photo
-  // dusk under the same dark scrim and rendered as four colour slabs sharing
-  // one layout — including Atoll White, which is described as "kept pale so
-  // the water stays the brightest thing on the page" and came out dark teal.
-  previewHeroImage?: string;
-  // The design's OWN photographic ground, shown behind the drawn ornament.
-  //
-  // The twelve ornamented designs shipped with no photography at all: their
-  // hero was a drawn SVG on a tinted field, which is why real couples called
-  // them "very basic". The ornament stays - the owner's decision - but it now
-  // sits ON a photograph instead of being the whole picture, because the two
-  // do different jobs: the photograph carries material, light and depth, the
-  // ornament carries the graphic identity.
-  //
-  // Distinct from previewHeroImage, which only dresses the /templates preview
-  // with a stand-in couple photo. This is part of the design itself, so it
-  // renders on a real couple's site too and sits BEHIND their own hero photo
-  // rather than competing with it.
-  heroBackdrop?: string;
-  // Extra side protection for the hero scrim, set from MEASUREMENT only.
-  //
-  // The default scrim ramps vertically, leaving the top of the band clear so
-  // the photograph reads. One template failed that at 3.42:1 - classic-elegant,
-  // whose hero variant puts the names in a left column at mid height over a
-  // candlelit, dark photograph. The variant does not predict it (chapel-ivory
-  // is also `classic` and holds 13.97 on pale limestone), and CSS cannot see an
-  // image's luminance, so this is an explicit flag rather than a heuristic.
-  // Set it when a template measures below ~7:1, and re-measure after.
-  heroScrimSide?: boolean;
+  // How the opening screen is composed. See components/public/hero.tsx.
+  hero: TemplateHero;
   // Drives the page chrome: backdrop, footer panel and header treatment.
   // These used to be switch statements over template keys, written when there
   // were five templates; the eleven added since all fell through to the
@@ -81,12 +76,16 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     key: "classic-elegant",
     tier: "free",
     name: "Classic Elegant",
-    description: "A luminous editorial layout with refined serif typography and warm ivory surfaces.",
+    description: "Your photograph mounted like a print on ivory, with a gold keyline and a refined book serif.",
     mood: "Timeless luxury",
     previewGradient: "linear-gradient(135deg, #fffaf5 0%, #f1e7dc 45%, #d8b98c 100%)",
-    heroBackdrop: "/templates/hero/classic-elegant.webp",
-    heroScrimSide: true,
     heroVariant: "classic",
+    hero: {
+      layout: "plate",
+      ground: "page",
+      photo: "/templates/hero/classic-elegant.webp",
+      focus: "84% 50%",
+    },
     chromeStyle: "wash",
     cardVariant: "glass",
     navigationVariant: "pill",
@@ -124,11 +123,16 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     key: "floral-romantic",
     tier: "free",
     name: "Floral Romantic",
-    description: "Soft petals, layered blush gradients, and a dreamy tone built for emotionally rich storytelling.",
+    description: "Your names on a field of blush, with a rose garden growing up beneath them.",
     mood: "Garden romance",
     previewGradient: "linear-gradient(135deg, #fff8fb 0%, #f9dce5 40%, #f0b3c6 100%)",
-    heroBackdrop: "/templates/hero/floral-romantic.webp",
     heroVariant: "editorial",
+    hero: {
+      layout: "field",
+      ground: "blush",
+      photo: "/templates/hero/floral-romantic.webp",
+      focus: "58% 50%",
+    },
     chromeStyle: "wash",
     cardVariant: "soft",
     navigationVariant: "underline",
@@ -166,17 +170,22 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     key: "minimal-luxury",
     tier: "free",
     name: "Minimal Luxury",
-    description: "A crisp, restrained system with generous whitespace, elegant contrast, and premium restraint.",
+    description: "Small type, a great deal of space, and one large photograph that runs off the page.",
     mood: "Modern luxury",
     previewGradient: "linear-gradient(135deg, #ffffff 0%, #f1f0ed 50%, #c8c0b4 100%)",
-    heroBackdrop: "/templates/hero/minimal-luxury.webp",
     heroVariant: "split",
+    hero: {
+      layout: "edge",
+      ground: "page",
+      photo: "/templates/hero/minimal-luxury.webp",
+      focus: "58% 50%",
+    },
     chromeStyle: "grid",
     cardVariant: "outline",
     navigationVariant: "ghost",
     themeDefaults: {
       paletteKey: "stone",
-      headingFontKey: "luxe",
+      headingFontKey: "roman",
       bodyFontKey: "body",
       primaryColor: "#2f2b28",
       accentColor: "#9f8360",
@@ -208,11 +217,16 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     key: "cinematic-modern",
     tier: "free",
     name: "Cinematic Modern",
-    description: "Darker, moodier layers designed for video-led storytelling and dramatic event presentation.",
+    description: "A dark page lit by one photograph or film, like the first frame of a picture.",
     mood: "Cinematic celebration",
     previewGradient: "linear-gradient(135deg, #1f1c2c 0%, #3a2f4f 45%, #7f5f89 100%)",
-    heroBackdrop: "/templates/hero/cinematic-modern.webp",
     heroVariant: "cinematic",
+    hero: {
+      layout: "night",
+      ground: "page",
+      photo: "/templates/hero/cinematic-modern.webp",
+      focus: "62% 50%",
+    },
     chromeStyle: "vignette",
     cardVariant: "glass",
     navigationVariant: "pill",
@@ -250,17 +264,22 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     key: "traditional-celebration",
     tier: "free",
     name: "Traditional Celebration",
-    description: "A vibrant cultural template that balances ceremony richness with practical event guidance.",
+    description: "Marigold swags hung across the top of a deep rust field, with your names in a bold festive face.",
     mood: "Festive heritage",
     previewGradient: "linear-gradient(135deg, #fff6ec 0%, #f4d8b2 45%, #c45d24 100%)",
-    heroBackdrop: "/templates/hero/traditional-celebration.webp",
     heroVariant: "celebration",
+    hero: {
+      layout: "canopy",
+      ground: "primary",
+      photo: "/templates/hero/traditional-celebration.webp",
+      focus: "50% 0%",
+    },
     chromeStyle: "radiant",
     cardVariant: "shadow",
     navigationVariant: "underline",
     themeDefaults: {
       paletteKey: "saffron",
-      headingFontKey: "display",
+      headingFontKey: "royal",
       bodyFontKey: "body",
       primaryColor: "#8b3a10",
       accentColor: "#cf7a24",
@@ -292,17 +311,22 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     key: "temple-gold",
     tier: "premium",
     name: "Temple Gopuram",
-    description: "Carved gopuram towers, a hanging mango-leaf toran and peacocks in terracotta, temple teal and gold \u2014 the full traditional South Indian invitation.",
+    description: "A lamp-lit gopuram and its reflection, fading into night above your names.",
     mood: "South Indian temple",
     previewGradient: "linear-gradient(135deg, #fdf6ec 0%, #e8b98a 40%, #2f6f6b 100%)",
-    heroBackdrop: "/templates/hero/temple-gold.webp",
     heroVariant: "celebration",
+    hero: {
+      layout: "night",
+      ground: "night",
+      photo: "/templates/hero/temple-gold.webp",
+      focus: "77% 50%",
+    },
     chromeStyle: "radiant",
     cardVariant: "shadow",
     navigationVariant: "underline",
     themeDefaults: {
       paletteKey: "gopuram",
-      headingFontKey: "display",
+      headingFontKey: "roman",
       bodyFontKey: "body",
       primaryColor: "#b4552e",
       accentColor: "#2f6f6b",
@@ -334,17 +358,23 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     key: "marigold-festive",
     tier: "premium",
     name: "Haveli Marigold",
-    description: "Cusped palace arches, pierced jaali, hanging jhoomar lamps and ceremonial elephants in deep rose and gold \u2014 a North Indian shaadi with the volume up.",
+    description: "Your photograph seen through a cusped haveli arch, in deep rose and gold on cream.",
     mood: "North Indian palace",
     previewGradient: "linear-gradient(135deg, #fdf5ec 0%, #e7bb62 38%, #a3234e 100%)",
-    heroBackdrop: "/templates/hero/marigold-festive.webp",
     heroVariant: "celebration",
+    hero: {
+      layout: "threshold",
+      ground: "page",
+      shape: "cusped",
+      photo: "/templates/hero/marigold-festive-arch.webp",
+      focus: "50% 50%",
+    },
     chromeStyle: "radiant",
     cardVariant: "soft",
     navigationVariant: "pill",
     themeDefaults: {
       paletteKey: "haveli",
-      headingFontKey: "display",
+      headingFontKey: "royal",
       bodyFontKey: "body",
       primaryColor: "#a3234e",
       accentColor: "#c99029",
@@ -376,24 +406,30 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     key: "emerald-pearl",
     tier: "premium",
     name: "Emerald & Pearl",
-    description: "Emerald, pearl and restrained geometry: an unfigured palette suited to Nikah and Walima celebrations.",
+    description: "A keel-arched window on solid emerald with pearl lettering, free of figures, for a Nikah and Walima.",
     mood: "Islamic elegance",
     previewGradient: "linear-gradient(135deg, #f6fbf8 0%, #cfe6d8 45%, #0f5c46 100%)",
-    heroBackdrop: "/templates/hero/emerald-pearl.webp",
     heroVariant: "editorial",
+    hero: {
+      layout: "threshold",
+      ground: "primary",
+      shape: "keel",
+      photo: "/templates/hero/emerald-pearl-arch.webp",
+      focus: "50% 50%",
+    },
     chromeStyle: "veil",
     cardVariant: "glass",
     navigationVariant: "underline",
     themeDefaults: {
       paletteKey: "emerald",
-      headingFontKey: "luxe",
+      headingFontKey: "roman",
       bodyFontKey: "body",
       primaryColor: "#0f5c46",
       accentColor: "#b99a5b",
       backgroundColor: "#f8fbf9",
       surfaceColor: "#ffffff",
       textColor: "#12241d",
-      mutedColor: "#5f7a70",
+      mutedColor: "#587168",
       borderRadius: "1.5rem",
       buttonVariant: "outline",
       shadowStyle: "card",
@@ -418,11 +454,17 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     key: "chapel-ivory",
     tier: "premium",
     name: "Chapel Ivory",
-    description: "Ivory, dove grey and stained-glass blue with quiet symmetry, shaped around a church ceremony and reception.",
+    description: "A lancet window of light on ivory, quiet and symmetrical, for a church ceremony and reception.",
     mood: "Christian classic",
     previewGradient: "linear-gradient(135deg, #fcfcfa 0%, #e4e7ee 45%, #46618f 100%)",
-    heroBackdrop: "/templates/hero/chapel-ivory.webp",
     heroVariant: "classic",
+    hero: {
+      layout: "threshold",
+      ground: "page",
+      shape: "lancet",
+      photo: "/templates/hero/chapel-ivory.webp",
+      focus: "75% 50%",
+    },
     chromeStyle: "veil",
     cardVariant: "outline",
     navigationVariant: "underline",
@@ -460,11 +502,17 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     key: "crimson-gold",
     tier: "premium",
     name: "Crimson & Gold",
-    description: "Lacquer crimson and leaf gold with generous negative space, made for tea ceremonies and banquet evenings.",
+    description: "A round moon gate on lacquer crimson with a gold ring, for tea ceremonies and banquet evenings.",
     mood: "Chinese double happiness",
     previewGradient: "linear-gradient(135deg, #fff7f4 0%, #f0c9a0 40%, #b3121e 100%)",
-    heroBackdrop: "/templates/hero/crimson-gold.webp",
     heroVariant: "cinematic",
+    hero: {
+      layout: "threshold",
+      ground: "lacquer",
+      shape: "moon",
+      photo: "/templates/hero/crimson-gold.webp",
+      focus: "72% 50%",
+    },
     chromeStyle: "radiant",
     cardVariant: "shadow",
     navigationVariant: "pill",
@@ -502,11 +550,17 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     key: "desert-neutral",
     tier: "premium",
     name: "Desert Neutral",
-    description: "Sand, oud brown and muted brass: an understated palette for Khaleeji and wider Arabic celebrations.",
+    description: "A stepped doorway on warm sand, oud brown and muted brass, for Khaleeji and wider Arabic celebrations.",
     mood: "Arabic understatement",
     previewGradient: "linear-gradient(135deg, #fdfaf5 0%, #e6d7c1 45%, #6f5137 100%)",
-    heroBackdrop: "/templates/hero/desert-neutral.webp",
     heroVariant: "editorial",
+    hero: {
+      layout: "threshold",
+      ground: "sand",
+      shape: "stepped",
+      photo: "/templates/hero/desert-neutral.webp",
+      focus: "51% 50%",
+    },
     chromeStyle: "horizon",
     cardVariant: "glass",
     navigationVariant: "ghost",
@@ -544,11 +598,17 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     key: "kolam-blush",
     tier: "premium",
     name: "Kolam Blush",
-    description: "Warm greige, rose and sage with a drawn kolam and a botanical monogram \u2014 Tamil invitation typography, in a soft editorial register.",
+    description: "A kolam drawn in one line above your names, on warm greige and rose, with a face made for Tamil script.",
     mood: "Tamil invitation",
     previewGradient: "linear-gradient(135deg, #f6f1ec 0%, #e3d7cd 45%, #c2687f 100%)",
-    heroBackdrop: "/templates/hero/kolam-blush.webp",
     heroVariant: "editorial",
+    hero: {
+      layout: "field",
+      ground: "page",
+      figure: "kolam",
+      photo: "/templates/hero/kolam-blush.webp",
+      focus: "80% 50%",
+    },
     chromeStyle: "wash",
     cardVariant: "soft",
     navigationVariant: "underline",
@@ -558,12 +618,12 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       // them render. Every other template is Latin-only by default.
       headingFontKey: "tamil",
       bodyFontKey: "body",
-      primaryColor: "#c2687f",
+      primaryColor: "#9d4a60",
       accentColor: "#93ab8a",
       backgroundColor: "#f6f1ec",
       surfaceColor: "#fdfaf7",
       textColor: "#3a2b28",
-      mutedColor: "#7f6d67",
+      mutedColor: "#74635e",
       borderRadius: "1.8rem",
       buttonVariant: "solid",
       shadowStyle: "card",
@@ -588,17 +648,22 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     key: "shoreline-blue",
     tier: "premium",
     name: "Shoreline Blue",
-    description: "Aegean blue against whitewash, for a coastal wedding where the view does the talking. Photo-led, with no ornament to compete with it.",
+    description: "Your view edge to edge, with your names in Aegean blue on white beneath it.",
     mood: "Mediterranean coast",
     previewGradient: "linear-gradient(135deg, #f7fbfd 0%, #bcd8e6 42%, #1d5d86 100%)",
     heroVariant: "destination",
-    previewHeroImage: "/templates/hero/shoreline-blue.webp",
+    hero: {
+      layout: "horizon",
+      ground: "page",
+      photo: "/templates/hero/shoreline-blue.webp",
+      focus: "86% 50%",
+    },
     chromeStyle: "veil",
     cardVariant: "glass",
     navigationVariant: "underline",
     themeDefaults: {
       paletteKey: "aegean",
-      headingFontKey: "display",
+      headingFontKey: "roman",
       bodyFontKey: "body",
       primaryColor: "#1d5d86",
       accentColor: "#3f93b8",
@@ -630,11 +695,16 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     key: "olive-grove",
     tier: "premium",
     name: "Olive Grove",
-    description: "Sun-warmed stone, olive and wheat for a villa or vineyard wedding in the hills.",
+    description: "The hills left whole, and your names below on wheat-coloured paper with olive and gold.",
     mood: "Tuscan countryside",
     previewGradient: "linear-gradient(135deg, #fdfaf2 0%, #ddd0ac 44%, #6d7546 100%)",
     heroVariant: "destination",
-    previewHeroImage: "/templates/hero/olive-grove.webp",
+    hero: {
+      layout: "horizon",
+      ground: "page",
+      photo: "/templates/hero/olive-grove.webp",
+      focus: "64% 50%",
+    },
     chromeStyle: "horizon",
     cardVariant: "soft",
     navigationVariant: "underline",
@@ -672,11 +742,16 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     key: "palm-and-teak",
     tier: "premium",
     name: "Palm & Teak",
-    description: "Teak, deep palm and sunset amber for a tropical wedding in Bali, Kerala or Thailand.",
+    description: "A tropical sunset above a panel of deep palm green, for Bali, Kerala or Thailand.",
     mood: "Tropical evening",
     previewGradient: "linear-gradient(135deg, #fdf7f1 0%, #e0b384 42%, #2f4a3c 100%)",
     heroVariant: "destination",
-    previewHeroImage: "/templates/hero/palm-and-teak.webp",
+    hero: {
+      layout: "horizon",
+      ground: "primary",
+      photo: "/templates/hero/palm-and-teak.webp",
+      focus: "34% 50%",
+    },
     chromeStyle: "horizon",
     cardVariant: "shadow",
     navigationVariant: "pill",
@@ -714,17 +789,22 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     key: "atoll-white",
     tier: "premium",
     name: "Atoll White",
-    description: "Lagoon aqua and bleached sand for an overwater or beach ceremony, kept pale so the water stays the brightest thing on the page.",
+    description: "A band of lagoon at the top and bright white space below, for a beach or overwater ceremony.",
     mood: "Island lagoon",
     previewGradient: "linear-gradient(135deg, #fbfdfd 0%, #cfe8e6 44%, #4d9c96 100%)",
     heroVariant: "destination",
-    previewHeroImage: "/templates/hero/atoll-white.webp",
+    hero: {
+      layout: "horizon",
+      ground: "page",
+      photo: "/templates/hero/atoll-white.webp",
+      focus: "74% 50%",
+    },
     chromeStyle: "veil",
     cardVariant: "glass",
     navigationVariant: "ghost",
     themeDefaults: {
       paletteKey: "atoll",
-      headingFontKey: "display",
+      headingFontKey: "roman",
       bodyFontKey: "body",
       // Darkened 3% from #3d857f. That original is a mid-tone that cannot carry
     // readable text against EITHER ink — white scores 4.32:1 and near-black
@@ -733,7 +813,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     // change that clears it (4.55:1 on white) and is not perceptible beside the
     // original. It is a default; a couple can still pick anything in the
     // customizer, which is why readableInkOn() exists as well.
-    primaryColor: "#3b817b",
+    primaryColor: "#35756f",
       accentColor: "#8cc2bc",
       backgroundColor: "#fafdfd",
       surfaceColor: "#ffffff",

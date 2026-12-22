@@ -1,0 +1,39 @@
+"use client";
+
+import Image from "next/image";
+import { Play } from "lucide-react";
+import { useState } from "react";
+
+import { getYoutubeThumbnail } from "@/lib/youtube";
+
+// A still until it is asked for. Five embedded players on one page is several
+// megabytes of somebody else's script before a guest has read the date.
+export function FilmFrame({ title, youtubeId, thumbnailUrl }: { title: string; youtubeId: string; thumbnailUrl: string | null }) {
+  const [playing, setPlaying] = useState(false);
+  return (
+    <div className="ws-film">
+      {playing ? (
+        <iframe
+          src={`https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&rel=0`}
+          title={title}
+          allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+          allowFullScreen
+        />
+      ) : (
+        <button type="button" onClick={() => setPlaying(true)}>
+          <Image
+            src={thumbnailUrl || getYoutubeThumbnail(youtubeId)}
+            alt=""
+            fill
+            sizes="(min-width: 900px) 50vw, 92vw"
+            className="ws-cover-fit"
+          />
+          <span className="ws-film-play">
+            <Play aria-hidden="true" />
+          </span>
+          <span className="sr-only">Play {title}</span>
+        </button>
+      )}
+    </div>
+  );
+}

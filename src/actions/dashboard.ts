@@ -20,6 +20,7 @@ import {
   travelGuideInputSchema,
   youtubeVideoSchema,
 } from "@/lib/validations/engagement";
+import { matchEvents } from "@/lib/event-matching";
 import { workspaceFeedbackSchema } from "@/lib/validations/feedback";
 import { findContentPack, materialisePackEvents } from "@/lib/content-packs";
 import { isPremiumTemplate } from "@/lib/template-registry";
@@ -503,10 +504,18 @@ export async function replaceEventsAction(
     }
 
     await replaceCollection(site.id, site.slug, items, async (transaction, events) => {
-      await transaction.event.deleteMany({ where: { weddingSiteId: site.id } });
-      await transaction.event.createMany({
-        data: events.map((item, index) => ({
-          weddingSiteId: site.id,
+      // Updated in place, never deleted and re-created: guests' per-event
+      // replies cascade from the event's id. See lib/event-matching.ts.
+      const saved = await transaction.event.findMany({
+        where: { weddingSiteId: site.id },
+        select: { id: true, title: true, startDateTime: true },
+      });
+      const ids = matchEvents(saved, events);
+      const kept = ids.filter((id): id is string => id !== null);
+      await transaction.event.deleteMany({ where: { weddingSiteId: site.id, id: { notIn: kept } } });
+
+      for (const [index, item] of events.entries()) {
+        const data = {
           title: item.title,
           subtitle: item.subtitle || null,
           description: item.description,
@@ -524,8 +533,11 @@ export async function replaceEventsAction(
           contactName: item.contactName || null,
           contactPhone: item.contactPhone || null,
           sortOrder: index,
-        })),
-      });
+        };
+        const id = ids[index];
+        if (id) await transaction.event.update({ where: { id }, data });
+        else await transaction.event.create({ data: { ...data, weddingSiteId: site.id } });
+      }
     }, revalidateEventsPaths);
 
     return { success: "Events saved to draft." };

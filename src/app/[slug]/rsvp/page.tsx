@@ -3,9 +3,10 @@ import { notFound } from "next/navigation";
 
 import { RsvpForm } from "@/components/forms/rsvp-form";
 import { JsonLd } from "@/components/json-ld";
+import { PageTitle } from "@/components/public/sections";
 import { SiteShell } from "@/components/public/site-shell";
-import { Card } from "@/components/ui/card";
-import { SectionHeading } from "@/components/ui/section-heading";
+import { rsvpEvents } from "@/lib/rsvp-events";
+import { visibleSections } from "@/lib/wedding-sections";
 import { getPublishedSiteSnapshot } from "@/server/services/site-snapshot";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -23,13 +24,14 @@ export default async function RsvpPage({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const snapshot = await getPublishedSiteSnapshot(slug);
   if (!snapshot) notFound();
+  const show = visibleSections(snapshot);
 
   // The snapshot stores the combined "A & B" string; split it so the RSVP form
-  // can label the "whose side" options with each partner's own name. Falls back
-  // to generic labels if a site uses a single brand name.
+  // can label the "whose guest" options with each partner's own name. A site
+  // with a single brand name is simply not asked that question.
   const [partnerOneRaw, partnerTwoRaw] = snapshot.site.coupleNames.split(" & ");
-  const partnerOneName = partnerOneRaw?.trim() || "Partner 1";
-  const partnerTwoName = partnerTwoRaw?.trim() || "Partner 2";
+  const partnerOneName = partnerOneRaw?.trim() || snapshot.site.brandName;
+  const partnerTwoName = partnerTwoRaw?.trim() || "";
 
   const base = `https://wed.tonewbeginning.com`;
   const breadcrumbSchema = {
@@ -46,37 +48,16 @@ export default async function RsvpPage({ params }: { params: Promise<{ slug: str
     <>
     <JsonLd data={breadcrumbSchema} />
     <SiteShell snapshot={snapshot} activeHref={`/${slug}/rsvp`}>
-      <section className="section-shell mt-16">
-        <SectionHeading
-          eyebrow="RSVP"
-          title="Let the couple know how you’ll celebrate."
-          description="Reply for one or more events, share your meal preference, and leave any travel or accessibility notes."
-        />
-        <div className="mt-10 grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-          <Card>
-            <RsvpForm
-              slug={slug}
-              isOpen={snapshot.publish.isRsvpOpen}
-              partnerOneName={partnerOneName}
-              partnerTwoName={partnerTwoName}
-              events={snapshot.events.map((event) => ({
-                id: event.id,
-                title: event.title,
-                dayLabel: event.dayLabel,
-              }))}
-            />
-          </Card>
-          <Card className="space-y-4">
-            <h3 className="font-display text-3xl text-[color:var(--text)]">Need a little help?</h3>
-            <p className="text-sm leading-7 text-[color:var(--muted)]">
-              If your invite includes a code or family grouping, add it to help us match your response.
-            </p>
-            <ul className="space-y-3 text-sm leading-7 text-[color:var(--muted)]">
-              <li>Reply for only the events you’ve been invited to.</li>
-              <li>Please include accessibility or travel needs in the form.</li>
-              <li>Your response will be visible to the couple in their dashboard instantly.</li>
-            </ul>
-          </Card>
+      <PageTitle title="Will you join us?" />
+      <section className="ws-section">
+        <div className="ws-wrap">
+          <RsvpForm
+            slug={slug}
+            isOpen={show.rsvp}
+            partnerOneName={partnerOneName}
+            partnerTwoName={partnerTwoName}
+            events={show.events ? rsvpEvents(snapshot.events) : []}
+          />
         </div>
       </section>
     </SiteShell>

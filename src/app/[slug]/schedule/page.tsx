@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { JsonLd } from "@/components/json-ld";
-import { ScheduleSection } from "@/components/public/sections";
+import { NothingYet, PageTitle, ScheduleSection } from "@/components/public/sections";
 import { SiteShell } from "@/components/public/site-shell";
+import { visibleSections } from "@/lib/wedding-sections";
 import { getPublishedSiteSnapshot } from "@/server/services/site-snapshot";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -21,6 +22,7 @@ export default async function SchedulePage({ params }: { params: Promise<{ slug:
   const { slug } = await params;
   const snapshot = await getPublishedSiteSnapshot(slug);
   if (!snapshot) notFound();
+  const show = visibleSections(snapshot);
 
   const base = `https://wed.tonewbeginning.com`;
   const breadcrumbSchema = {
@@ -37,7 +39,8 @@ export default async function SchedulePage({ params }: { params: Promise<{ slug:
     <>
       <JsonLd data={breadcrumbSchema} />
       <SiteShell snapshot={snapshot} activeHref={`/${slug}/schedule`}>
-        <ScheduleSection items={snapshot.scheduleItems} />
+        <PageTitle title="Schedule" />
+        {show.schedule ? <ScheduleSection items={snapshot.scheduleItems} /> : <NothingYet slug={slug} />}
       </SiteShell>
     </>
   );

@@ -280,6 +280,7 @@ const eventsEditorSelect = {
   slug: true,
   events: {
     select: {
+      id: true,
       title: true,
       subtitle: true,
       description: true,

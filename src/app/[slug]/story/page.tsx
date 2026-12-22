@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { JsonLd } from "@/components/json-ld";
-import { StorySection } from "@/components/public/sections";
+import { NothingYet, PageTitle, StorySection } from "@/components/public/sections";
 import { SiteShell } from "@/components/public/site-shell";
+import { visibleSections } from "@/lib/wedding-sections";
 import { getPublishedSiteSnapshot } from "@/server/services/site-snapshot";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -21,6 +22,7 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
   const { slug } = await params;
   const snapshot = await getPublishedSiteSnapshot(slug);
   if (!snapshot) notFound();
+  const show = visibleSections(snapshot);
 
   const breadcrumbSchema = {
     "@context": "https://schema.org",
@@ -36,7 +38,8 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
     <>
       <JsonLd data={breadcrumbSchema} />
       <SiteShell snapshot={snapshot} activeHref={`/${slug}/story`}>
-        <StorySection milestones={snapshot.storyMilestones} />
+        <PageTitle title="Our story" />
+        {show.story ? <StorySection milestones={snapshot.storyMilestones} /> : <NothingYet slug={slug} />}
       </SiteShell>
     </>
   );
