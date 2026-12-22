@@ -4,18 +4,18 @@ import { useEffect, useState } from "react";
 
 import { templateRegistry } from "@/lib/template-registry";
 
-type Settings = { view: string; keys: string[]; w: number; h: number; y: number; scale: number };
+type Settings = { views: string[]; keys: string[]; w: number; h: number; ys: number[]; scale: number };
 
 function readSettings(): Settings {
   const query = new URLSearchParams(window.location.search);
   const number = (key: string, fallback: number) => Number(query.get(key) ?? fallback) || fallback;
   const keys = query.get("keys")?.split(",").filter(Boolean);
   return {
-    view: query.get("view") ?? "home",
+    views: (query.get("view") ?? "home").split(","),
     keys: keys?.length ? keys : templateRegistry.map((template) => template.key),
     w: number("w", 390),
     h: number("h", 844),
-    y: number("y", 0),
+    ys: (query.get("y") ?? "0").split(",").map(Number),
     scale: number("scale", 1),
   };
 }
@@ -24,11 +24,13 @@ export function DeviceWall() {
   const [settings, setSettings] = useState<Settings | null>(null);
   useEffect(() => setSettings(readSettings()), []);
   if (!settings) return null;
-  const { view, keys, w, h, y, scale } = settings;
+  const { views, keys, w, h, ys, scale } = settings;
+  const frames = keys.flatMap((key) => views.flatMap((view) => ys.map((y) => ({ key, view, y }))));
   return (
-    <div className="flex flex-wrap gap-2 bg-neutral-300 p-2">
-      {keys.map((key) => (
-        <figure key={key} style={{ width: w * scale }}>
+    // aria-hidden: a wall of sixteen whole sites is for looking at, not reading.
+    <div aria-hidden="true" className="flex flex-wrap gap-1 bg-neutral-300 p-1">
+      {frames.map(({ key, view, y }) => (
+        <figure key={`${key}-${view}-${y}`} style={{ width: w * scale }}>
           <figcaption className="h-4 truncate text-xs leading-4 text-black">
             {key} · {view} · {w} · y{y}
           </figcaption>
