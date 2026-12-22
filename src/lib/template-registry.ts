@@ -468,7 +468,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       shape: "keel",
       photo: "/templates/hero/emerald-pearl-arch.webp",
       focus: "50% 50%",
-      wide: { photo: "/templates/hero/emerald-pearl-wide.webp", focus: "78% 40%" },
+      wide: { photo: "/templates/hero/emerald-pearl-wide.webp", focus: "88% 40%" },
     },
     body: { festivities: "arcade", border: "khatam", dyes: "house" },
     chromeStyle: "veil",
