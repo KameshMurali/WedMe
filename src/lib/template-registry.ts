@@ -332,7 +332,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       headingFontKey: "roman",
       bodyFontKey: "body",
       primaryColor: "#b4552e",
-      accentColor: "#2f6f6b",
+      accentColor: "#b98a3c",
       backgroundColor: "#fdf6ec",
       surfaceColor: "#fffdf8",
       textColor: "#33211a",

@@ -54,9 +54,11 @@ export function SiteShell({
       data-hero-variant={template.heroVariant}
       data-embedded={embedded}
     >
-      <a href="#content" className="ws-skip">
-        Skip to the page
-      </a>
+      {embedded ? null : (
+        <a href="#content" className="ws-skip">
+          Skip to the page
+        </a>
+      )}
       {embedded ? null : <SiteActivityTracker slug={site.slug} />}
       {isDemo && !embedded ? (
         <p className="ws-demo">
