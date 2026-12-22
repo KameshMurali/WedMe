@@ -1465,7 +1465,11 @@
     padding-inline: max(var(--pad), calc((100vw - 1240px) / 2)) clamp(32px, 4vw, 64px);
   }
 
-  .ws[data-festivities="reel"] .ws-invite[data-side="right"] .ws-wrap {
+  .ws[data-festivities="reel"] .ws-invite[data-photo="true"][data-side="right"] .ws-invite-card {
+    margin-left: auto;
+  }
+
+  .ws[data-festivities="reel"] .ws-invite[data-photo="true"][data-side="right"] .ws-wrap {
     padding-inline: clamp(32px, 4vw, 64px) max(var(--pad), calc((100vw - 1240px) / 2));
   }
 
