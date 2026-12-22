@@ -159,10 +159,14 @@ export function ensureContrast(color: string, grounds: string[], ink: string, mi
  * ensureContrast mixes in the ink, which is right for words and wrong for gold:
  * gold mixed with ivory is beige. Scaling every channel keeps the hue and the
  * richness. Only when a channel runs out of room is the rest made up with `ink`.
+ *
+ * That is for warm thread. A blue scaled up turns electric, and blue thread is
+ * silvery, so a cool colour is mixed with the ink after all.
  */
 export function lighten(color: string, ground: string, ink: string, minimum = 4.5): string {
   const rgb = parseHex(color);
   if (!rgb) return color;
+  if (rgb.b > rgb.r) return ensureContrast(color, [ground], ink, minimum);
   const room = 255 / Math.max(rgb.r, rgb.g, rgb.b, 1);
   let best = color;
   for (let scale = 1; scale <= room; scale += 0.04) {

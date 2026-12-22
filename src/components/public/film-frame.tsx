@@ -11,8 +11,10 @@ import { getYoutubeThumbnail } from "@/lib/youtube";
 export function FilmFrame({ title, youtubeId, thumbnailUrl }: { title: string; youtubeId: string; thumbnailUrl: string | null }) {
   const [playing, setPlaying] = useState(false);
   // YouTube only makes the large still for some videos. The medium one is
-  // always there.
-  const [still, setStill] = useState(thumbnailUrl || getYoutubeThumbnail(youtubeId));
+  // always there, unless the film itself has gone: then no picture at all rather
+  // than a broken one.
+  const [still, setStill] = useState<string | null>(thumbnailUrl || getYoutubeThumbnail(youtubeId));
+  const medium = `https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg`;
   return (
     <div className="ws-film">
       {playing ? (
@@ -24,14 +26,16 @@ export function FilmFrame({ title, youtubeId, thumbnailUrl }: { title: string; y
         />
       ) : (
         <button type="button" onClick={() => setPlaying(true)}>
-          <Image
-            src={still}
-            onError={() => setStill(`https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg`)}
-            alt=""
-            fill
-            sizes="(min-width: 900px) 50vw, 92vw"
-            className="ws-cover-fit"
-          />
+          {still ? (
+            <Image
+              src={still}
+              onError={() => setStill(still === medium ? null : medium)}
+              alt=""
+              fill
+              sizes="(min-width: 900px) 50vw, 92vw"
+              className="ws-cover-fit"
+            />
+          ) : null}
           <span className="ws-film-play">
             <Play aria-hidden="true" />
           </span>

@@ -102,8 +102,8 @@
 .ws-row-title {
   display: block;
   font-family: var(--font-heading-face), Georgia, serif;
-  font-size: 1.375rem;
-  line-height: 1.25;
+  font-size: clamp(1.5rem, 1.4rem + 0.5vw, 1.875rem);
+  line-height: 1.2;
   color: var(--text);
 }
 
@@ -1383,6 +1383,17 @@
   box-shadow: 0 2px 4px rgb(0 0 0 / 0.18), 0 28px 48px -28px rgb(0 0 0 / 0.55);
 }
 
+/* On a phone, the reel designs hang it straight from the photograph. */
+.ws[data-festivities="reel"] .ws-invite[data-photo="true"] .ws-invite-card {
+  margin: 0;
+  box-shadow: none;
+  text-align: left;
+}
+
+.ws[data-festivities="reel"] .ws-invite[data-photo="true"] :is(.ws-invite-lead, .ws-invite-line) {
+  margin-inline: 0;
+}
+
 .ws-invite[data-photo="true"] .ws-wrap {
   padding-inline: clamp(24px, 3vw, 52px);
 }
@@ -1434,6 +1445,37 @@
 
   .ws-invite[data-photo="true"][data-side="right"] .ws-invite-card {
     margin-left: auto;
+  }
+
+  /* The reel designs let the cloth fall the whole height of the photograph. */
+  .ws[data-festivities="reel"] .ws-invite[data-photo="true"] {
+    align-items: stretch;
+    padding: 0;
+  }
+
+  .ws[data-festivities="reel"] .ws-invite[data-photo="true"] .ws-invite-card {
+    display: grid;
+    align-items: center;
+    width: 41%;
+    box-shadow: none;
+    text-align: left;
+  }
+
+  .ws[data-festivities="reel"] .ws-invite[data-photo="true"] .ws-wrap {
+    padding-inline: max(var(--pad), calc((100vw - 1240px) / 2)) clamp(32px, 4vw, 64px);
+  }
+
+  .ws[data-festivities="reel"] .ws-invite[data-side="right"] .ws-wrap {
+    padding-inline: clamp(32px, 4vw, 64px) max(var(--pad), calc((100vw - 1240px) / 2));
+  }
+
+  .ws[data-festivities="reel"] .ws-invite[data-photo="true"] :is(.ws-invite-lead, .ws-invite-line) {
+    margin-inline: 0;
+  }
+
+  .ws[data-festivities="reel"] .ws-invite[data-photo="true"] .ws-invite-lead {
+    font-size: clamp(2.25rem, 1.4rem + 1.9vw, 3.5rem);
+    line-height: 1.1;
   }
 }
 
@@ -1729,15 +1771,12 @@
     padding: 0;
   }
 
-  .ws[data-festivities="arcade"] [data-image="false"] .ws-event-text {
-    max-width: calc(1240px + 2 * var(--pad));
-    margin-inline: auto;
-  }
-
   .ws[data-festivities="reel"] .ws-event-image {
     height: clamp(460px, 84svh, 900px);
   }
 
+  /* The name on one side and the particulars on the other. */
+  .ws[data-festivities="arcade"] [data-image="false"] .ws-event-text,
   .ws[data-festivities="reel"] .ws-event-text {
     display: grid;
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
@@ -1745,15 +1784,20 @@
     column-gap: 72px;
     max-width: calc(1240px + 2 * var(--pad));
     margin-inline: auto;
+  }
+
+  .ws[data-festivities="reel"] .ws-event-text {
     padding-block: 64px 112px;
   }
 
-  .ws[data-festivities="reel"] .ws-event-details {
+  .ws[data-festivities="reel"] .ws-event-details,
+  .ws[data-festivities="arcade"] [data-image="false"] .ws-event-details {
     grid-column: 2;
     grid-row: 1 / span 3;
   }
 
-  .ws[data-festivities="reel"] .ws-event-details .ws-event-place {
+  .ws[data-festivities="reel"] .ws-event-details .ws-event-place,
+  .ws[data-festivities="arcade"] [data-image="false"] .ws-event-place {
     margin-top: 0;
   }
 
@@ -1783,6 +1827,12 @@
 
   .ws[data-festivities="cards"] .ws-event:last-child:nth-child(odd) {
     grid-column: 1 / -1;
+  }
+
+  /* A short card keeps a tall neighbour company on the way down. */
+  .ws[data-festivities="cards"] .ws-event:has(> [data-image="false"]) {
+    position: sticky;
+    top: calc(var(--header-h) + 32px);
   }
 
   .ws[data-festivities="cards"] .ws-event:last-child:nth-child(odd) article[data-image="true"] {
@@ -2322,6 +2372,11 @@
 
   .ws-wall li:nth-child(7n + 4),
   .ws-wall li:nth-child(7n + 5) {
+    grid-column: span 6;
+    aspect-ratio: 3 / 2;
+  }
+
+  .ws-wall li:last-child:nth-child(7n + 5) {
     grid-column: span 6;
     aspect-ratio: 3 / 2;
   }

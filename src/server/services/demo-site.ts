@@ -509,9 +509,9 @@ export const demoSiteSnapshot = {
       id: "video-teaser",
       title: "KamMonBeginnings invitation teaser",
       typeLabel: "Invitation teaser",
-      youtubeUrl: "https://www.youtube.com/watch?v=jfKfPfyJRdk",
-      youtubeId: "jfKfPfyJRdk",
-      thumbnailUrl: "https://img.youtube.com/vi/jfKfPfyJRdk/hqdefault.jpg",
+      youtubeUrl: "https://www.youtube.com/watch?v=ysz5S6PUM-U",
+      youtubeId: "ysz5S6PUM-U",
+      thumbnailUrl: "/demo/hero.webp",
     },
     {
       id: "video-prewedding",
@@ -519,7 +519,7 @@ export const demoSiteSnapshot = {
       typeLabel: "Pre-wedding film",
       youtubeUrl: "https://www.youtube.com/watch?v=ysz5S6PUM-U",
       youtubeId: "ysz5S6PUM-U",
-      thumbnailUrl: "https://img.youtube.com/vi/ysz5S6PUM-U/hqdefault.jpg",
+      thumbnailUrl: "/demo/met.webp",
     },
   ],
   registryLinks: [
