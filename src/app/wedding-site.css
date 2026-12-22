@@ -725,8 +725,10 @@
   position: relative;
 }
 
+/* The bottom of the photo fades into the dark, and the button would fade too. */
 .ws-hero[data-layout="night"] .ws-film-toggle {
-  bottom: 72px;
+  top: 16px;
+  bottom: auto;
 }
 
 /* Plate: mounted like a print. */
@@ -999,8 +1001,8 @@
   }
 
   .ws-hero[data-layout="night"] .ws-film-toggle {
+    top: 24px;
     right: 24px;
-    bottom: 24px;
   }
 
   /* Night, projected: the picture above, the title under it. */
