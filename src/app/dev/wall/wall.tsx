@@ -22,7 +22,12 @@ function readSettings(): Settings {
 
 export function DeviceWall() {
   const [settings, setSettings] = useState<Settings | null>(null);
-  useEffect(() => setSettings(readSettings()), []);
+  // The frames start a moment late so a screenshot tool that waits for the page
+  // to load is not also made to read sixteen whole sites.
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSettings(readSettings()), 1500);
+    return () => window.clearTimeout(timer);
+  }, []);
   if (!settings) return null;
   const { views, keys, w, h, ys, scale } = settings;
   const frames = keys.flatMap((key) => views.flatMap((view) => ys.map((y) => ({ key, view, y }))));
