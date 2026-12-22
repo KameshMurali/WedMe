@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { HeroSection, StorySection, EventsSection, ScheduleSection } from "@/components/public/sections";
 import { SiteShell } from "@/components/public/site-shell";
 import { demoSiteSnapshot } from "@/server/services/demo-site";
+import { devHarnessEnabled } from "@/lib/dev-harness";
 import { findTemplateByKey, templateRegistry } from "@/lib/template-registry";
 import type { SiteSnapshot } from "@/types";
 
@@ -12,7 +13,7 @@ import type { SiteSnapshot } from "@/types";
 //
 // Opt-in only, via TEMPLATE_GALLERY=1. The gallery is a verification and
 // screenshot harness — it is what the CI thumbnail job will drive — and it has
-// no business answering on a real deployment, so it 404s unless the flag is set.
+// no business answering on the live site, so it 404s there (see lib/dev-harness).
 //
 // Gated on an explicit flag rather than NODE_ENV because the thumbnails have to
 // be captured from a PRODUCTION build: React's development build needs eval(),
@@ -29,7 +30,7 @@ export default async function TemplateGalleryPage({
 }: {
   params: Promise<{ templateKey: string }>;
 }) {
-  if (process.env.TEMPLATE_GALLERY !== "1") notFound();
+  if (!devHarnessEnabled()) notFound();
 
   const { templateKey } = await params;
   const template = templateRegistry.find((entry) => entry.key === templateKey);
