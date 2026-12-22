@@ -896,7 +896,7 @@
 
   /* Wide photograph, words in one line under it. */
   .ws-hero[data-layout="horizon"] .ws-hero-photo {
-    height: calc(var(--stage) - 236px);
+    height: calc(var(--stage) - 264px);
     min-height: 340px;
   }
 
@@ -936,10 +936,11 @@
 
   /* Centred under the photo rather than set out along one line. */
   .ws-hero[data-edge] .ws-hero-photo.ws-hero-photo {
-    height: calc(var(--stage) - 350px);
+    height: calc(var(--stage) - 372px);
   }
 
   .ws-hero[data-edge="inset"] .ws-hero-photo.ws-hero-photo {
+    height: calc(var(--stage) - 404px);
     width: min(100% - 2 * var(--pad), 1240px);
     margin: 32px auto 0;
   }
@@ -958,7 +959,7 @@
   }
 
   .ws-hero[data-layout="canopy"] .ws-hero-photo {
-    height: calc(var(--stage) - 348px);
+    height: calc(var(--stage) - 366px);
     min-height: 260px;
   }
 
@@ -2047,6 +2048,7 @@
 
 .ws[data-tone="dark"] {
   --error: #ffb4ab;
+  color-scheme: dark;
 }
 
 .ws-error {
