@@ -15,15 +15,15 @@ function heroGround(ground: HeroGround, theme: Theme): string {
       return theme.backgroundColor;
     case "primary":
       // Graded, not flat: a colour chosen for a button is too bright for a wall.
-      return mixColors(theme.primaryColor, "#0d0a09", 0.74);
+      return mixColors(theme.primaryColor, "#0d0a09", 0.56);
     case "night":
       return mixColors(theme.primaryColor, "#0f0b10", 0.13);
     case "lacquer":
-      return mixColors(theme.primaryColor, "#16060a", 0.56);
+      return mixColors(theme.primaryColor, "#12080a", 0.56);
     case "sand":
       return mixColors(theme.accentColor, theme.backgroundColor, 0.2);
     case "blush":
-      return mixColors(theme.accentColor, theme.backgroundColor, 0.24);
+      return mixColors(theme.accentColor, theme.backgroundColor, 0.17);
   }
 }
 

@@ -246,8 +246,8 @@
 .ws-demo,
 .ws-draft {
   padding: 8px var(--pad);
-  background: var(--primary);
-  color: var(--primary-ink);
+  background: var(--deep);
+  color: var(--deep-ink);
   font-size: 0.875rem;
   text-align: center;
 }
