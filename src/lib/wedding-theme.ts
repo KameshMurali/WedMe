@@ -67,7 +67,7 @@ export function deepTokens(theme: Theme): Record<string, string> {
   const raised = mixColors("#ffffff", ground, 0.05);
   const grounds = [ground, raised];
   const ink = ensureContrast(mixColors("#fffaf0", theme.accentColor, 0.93), grounds, "#ffffff", 7);
-  const thread = lighten(theme.accentColor, ground, ink, 5.2);
+  const thread = lighten(theme.accentColor, raised, ink, 4.6);
   return {
     "--deep": ground,
     "--deep-raised": raised,
