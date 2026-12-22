@@ -677,7 +677,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       headingFontKey: "tamil",
       bodyFontKey: "body",
       primaryColor: "#9d4a60",
-      accentColor: "#93ab8a",
+      accentColor: "#c2974a",
       backgroundColor: "#f6f1ec",
       surfaceColor: "#fdfaf7",
       textColor: "#3a2b28",
