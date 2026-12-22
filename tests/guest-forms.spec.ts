@@ -47,6 +47,9 @@ test("a guest who cannot come is asked nothing more than who they are", async ({
     await route.fulfill({ json: { success: "Saved" } });
   });
   await page.goto(RSVP);
+  // Somebody who starts on yes and changes their mind leaves nothing behind.
+  await page.getByText("Yes, I'll be there").click();
+  await page.getByLabel("Food needs or allergies").fill("No nuts");
   await page.getByText("Sorry, I can't").click();
   await expect(page.getByText("Which celebrations?")).toHaveCount(0);
   await expect(page.getByText("How many of you?")).toHaveCount(0);
@@ -55,7 +58,7 @@ test("a guest who cannot come is asked nothing more than who they are", async ({
   await page.getByLabel("Phone").fill("0500001111");
   await page.getByRole("button", { name: "Send my reply" }).click();
   await expect(page.getByRole("heading", { name: "Thank you for telling us" })).toBeVisible();
-  expect(sent).toMatchObject({ status: "DECLINED", attendeeCount: 0 });
+  expect(sent).toMatchObject({ status: "DECLINED", attendeeCount: 0, mealPreference: "" });
 });
 
 test("a reply that fails says why and keeps what was typed", async ({ page }) => {
