@@ -1339,7 +1339,7 @@
 }
 
 .ws[data-festivities="pair"] .ws-event-image {
-  aspect-ratio: 5 / 6;
+  aspect-ratio: 1;
 }
 
 .ws-event h4 {
@@ -1616,7 +1616,7 @@
 .ws-chapter-image {
   position: relative;
   overflow: hidden;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 1;
   margin-bottom: 22px;
 }
 
@@ -1659,7 +1659,7 @@
   }
 
   .ws-chapters:not(.ws-chapters-long) > li:nth-child(1) .ws-chapter-image {
-    aspect-ratio: 6 / 7;
+    aspect-ratio: 5 / 4;
   }
 
   .ws-chapters:not(.ws-chapters-long) > li:is(:nth-child(3), :only-child) {
@@ -2093,8 +2093,8 @@
   z-index: -1;
   background: linear-gradient(
     to bottom,
-    color-mix(in srgb, var(--deep) 62%, transparent),
-    color-mix(in srgb, var(--deep) 74%, transparent) 55%,
+    color-mix(in srgb, var(--deep) 52%, transparent),
+    color-mix(in srgb, var(--deep) 64%, transparent) 58%,
     var(--deep)
   );
 }
@@ -2210,6 +2210,7 @@
   .ws-footer > .ws-wrap {
     display: grid;
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-rows: auto auto 1fr;
     gap: 0 64px;
   }
 

@@ -20,7 +20,11 @@ demo is the strongest proof the product has.
 | `proposal.webp` | story milestone "The proposal" (2025), and a gallery frame |
 | `details.webp` | story milestone "Engagement season" (2026), and a gallery frame |
 | `journey.webp` | story milestone "The wedding journey" (2027) |
-| `venue.webp` | every event's `imageUrl` — Mehendi, Haldi, Sangeet and the rest |
+| `venue.webp` | the Haldi |
+| `sangeet.webp` | the Sangeet: the top of the Traditional Celebration photograph |
+| `ceremony.webp` | the Wedding Ceremony: `journey.webp`, cropped to the mandap and the couple |
+
+The Mehendi uses `og.webp`, and the Reception the Cinematic Modern photograph.
 
 ## Why nobody's face is in them
 

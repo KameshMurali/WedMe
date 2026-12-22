@@ -227,7 +227,7 @@ export const demoSiteSnapshot = {
       dressCode: "Jewel tones and evening glam",
       notes: "Guest performances begin at 7 PM sharp.",
       imageUrl:
-        "/templates/hero/traditional-celebration.webp",
+        "/demo/sangeet.webp",
       rsvpRequired: true,
       audience: "ALL_GUESTS",
       contactName: "Nivetha",
@@ -248,7 +248,7 @@ export const demoSiteSnapshot = {
       dressCode: "Traditional wedding attire",
       notes: "Please be seated by 9:10 AM. Ceremony photography is permitted only from designated areas.",
       imageUrl:
-        "/demo/journey.webp",
+        "/demo/ceremony.webp",
       rsvpRequired: true,
       audience: "ALL_GUESTS",
       contactName: "Karthik",
