@@ -185,7 +185,7 @@ export const demoSiteSnapshot = {
       dressCode: "Pastel festive wear",
       notes: "Traditional wear encouraged. Comfortable sandals recommended for lawn areas.",
       imageUrl:
-        "/demo/venue.webp",
+        "/demo/og.webp",
       rsvpRequired: true,
       audience: "ALL_GUESTS",
       contactName: "Asha",
@@ -227,7 +227,7 @@ export const demoSiteSnapshot = {
       dressCode: "Jewel tones and evening glam",
       notes: "Guest performances begin at 7 PM sharp.",
       imageUrl:
-        "/demo/details.webp",
+        "/templates/hero/traditional-celebration.webp",
       rsvpRequired: true,
       audience: "ALL_GUESTS",
       contactName: "Nivetha",
@@ -248,7 +248,7 @@ export const demoSiteSnapshot = {
       dressCode: "Traditional wedding attire",
       notes: "Please be seated by 9:10 AM. Ceremony photography is permitted only from designated areas.",
       imageUrl:
-        "/demo/proposal.webp",
+        "/demo/journey.webp",
       rsvpRequired: true,
       audience: "ALL_GUESTS",
       contactName: "Karthik",
@@ -269,7 +269,7 @@ export const demoSiteSnapshot = {
       dressCode: "Black tie optional",
       notes: "Dinner seating opens at 7 PM. Valet service is available on arrival.",
       imageUrl:
-        "/demo/journey.webp",
+        "/templates/hero/cinematic-modern.webp",
       rsvpRequired: true,
       audience: "ALL_GUESTS",
       contactName: "Asha",

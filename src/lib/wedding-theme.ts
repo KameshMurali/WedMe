@@ -14,7 +14,8 @@ function heroGround(ground: HeroGround, theme: Theme): string {
     case "page":
       return theme.backgroundColor;
     case "primary":
-      return theme.primaryColor;
+      // Graded, not flat: a colour chosen for a button is too bright for a wall.
+      return mixColors(theme.primaryColor, "#0d0a09", 0.74);
     case "night":
       return mixColors(theme.primaryColor, "#0f0b10", 0.13);
     case "lacquer":
@@ -48,20 +49,19 @@ export function heroStyle(ground: HeroGround, theme: Theme): CSSProperties {
   } as CSSProperties;
 }
 
-// The cloth the grand parts of the page are cut from: the couple's own main
-// colour, taken down until ivory can be read on it. Darkened by scaling rather
-// than by mixing in grey, so a rose stays a rose and an emerald an emerald.
+// The one dark tone on the page, kept for its last screen: the couple's own main
+// colour taken nearly to black, the way a film is graded. Close enough to black
+// to sit under any photograph, far enough from it to belong to this palette.
 function deepGround(theme: Theme): string {
-  // On a page that is already dark the band has to come forward, not sink.
-  if (isDarkColor(theme.backgroundColor)) return mixColors(theme.accentColor, theme.backgroundColor, 0.17);
+  if (isDarkColor(theme.backgroundColor)) return mixColors(theme.backgroundColor, "#000000", 0.72);
   let ground = theme.primaryColor;
-  for (let kept = 0.95; kept > 0.15 && contrastBetween("#ffffff", ground) < 11; kept -= 0.05) {
-    ground = mixColors(theme.primaryColor, "#000000", kept);
+  for (let kept = 0.6; kept > 0.12 && contrastBetween("#ffffff", ground) < 15; kept -= 0.04) {
+    ground = mixColors(theme.primaryColor, "#0d0a09", kept);
   }
   return ground;
 }
 
-/** The same tokens again, for words and thread on the deep cloth (.ws-deep). */
+/** The same tokens again, for what stands on that tone (.ws-deep). */
 export function deepTokens(theme: Theme): Record<string, string> {
   const ground = deepGround(theme);
   const raised = mixColors("#ffffff", ground, 0.05);

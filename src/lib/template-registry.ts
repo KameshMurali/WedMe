@@ -18,41 +18,14 @@ export type HeroLayout = "threshold" | "horizon" | "night" | "plate" | "edge" | 
 export type HeroShape = "lancet" | "keel" | "cusped" | "stepped" | "moon";
 export type HeroGround = "page" | "primary" | "night" | "lacquer" | "sand" | "blush";
 
-// How the celebrations are set out, below the opening screen.
+// How the celebrations are set out, below the opening screen. All three stand on
+// the page's own paper: one palette from the first screen to the last, and the
+// photographs bring the colour.
 //
-//   arcade  each one a band of cloth, its photograph seen through the design's
-//           own doorway, on alternating sides
-//   reel    each photograph the full width of the page, the words beneath it
-//   cards   a printed insert for each one, the way a real invitation comes
-export type FestivityLayout = "arcade" | "reel" | "cards";
-
-// The woven border along every deep band, drawn in app/wedding-site.css. Each
-// belongs to the cloth, the stonework or the coast its design comes from.
-export type WovenBorder =
-  | "korvai"
-  | "cusped"
-  | "khatam"
-  | "sadu"
-  | "coin"
-  | "tracery"
-  | "kolam"
-  | "bead"
-  | "lace"
-  | "deco"
-  | "wave"
-  | "lagoon"
-  | "frond"
-  | "laurel"
-  | "rule"
-  | "toran";
-
-type TemplateBody = {
-  festivities: FestivityLayout;
-  border: WovenBorder;
-  // "ceremony" dyes each celebration its own colour (turmeric for a haldi,
-  // henna for a mehendi). "house" keeps to the couple's palette throughout.
-  dyes: "ceremony" | "house";
-};
+//   alternate  a tall photograph on one side, the words on the other, in turn
+//   wide       each photograph the full width of the page, the words beneath it
+//   pair       two to a row, the second a little lower than the first
+export type FestivityLayout = "alternate" | "wide" | "pair";
 
 type TemplateHero = {
   layout: HeroLayout;
@@ -63,12 +36,12 @@ type TemplateHero = {
   // a shallow curve like the lip of a lagoon, or set in from the page's edges.
   edge?: "curve" | "inset";
   // The design's own photograph. It holds the photo's place until the couple add
-  // theirs; after that it lies under the invitation card, one screen down.
+  // theirs; after that it fills the screen under the invitation.
   photo: string;
   // object-position for that photograph, so a phone keeps the subject in frame.
   focus: string;
-  // The same scene uncropped, where `photo` was cut to fit a doorway. It lies
-  // under the invitation once the couple's own picture has the opening.
+  // The same scene uncropped, where `photo` was cut to fit a doorway. It is
+  // the one shown under the invitation, once the couple's own has the opening.
   wide?: { photo: string; focus: string };
 };
 
@@ -87,7 +60,7 @@ type TemplateRegistryEntry = {
   // How the opening screen is composed. See components/public/hero.tsx.
   hero: TemplateHero;
   // Everything after it.
-  body: TemplateBody;
+  body: { festivities: FestivityLayout };
   // Drives the page chrome: backdrop, footer panel and header treatment.
   // These used to be switch statements over template keys, written when there
   // were five templates; the eleven added since all fell through to the
@@ -130,7 +103,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       photo: "/templates/hero/classic-elegant.webp",
       focus: "84% 50%",
     },
-    body: { festivities: "cards", border: "bead", dyes: "house" },
+    body: { festivities: "pair" },
     chromeStyle: "wash",
     cardVariant: "glass",
     navigationVariant: "pill",
@@ -178,7 +151,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       photo: "/templates/hero/floral-romantic.webp",
       focus: "58% 50%",
     },
-    body: { festivities: "cards", border: "lace", dyes: "house" },
+    body: { festivities: "pair" },
     chromeStyle: "wash",
     cardVariant: "soft",
     navigationVariant: "underline",
@@ -226,7 +199,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       photo: "/templates/hero/minimal-luxury.webp",
       focus: "58% 50%",
     },
-    body: { festivities: "reel", border: "rule", dyes: "house" },
+    body: { festivities: "wide" },
     chromeStyle: "grid",
     cardVariant: "outline",
     navigationVariant: "ghost",
@@ -274,7 +247,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       photo: "/templates/hero/cinematic-modern.webp",
       focus: "62% 50%",
     },
-    body: { festivities: "reel", border: "deco", dyes: "house" },
+    body: { festivities: "wide" },
     chromeStyle: "vignette",
     cardVariant: "glass",
     navigationVariant: "pill",
@@ -322,7 +295,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       photo: "/templates/hero/traditional-celebration.webp",
       focus: "50% 0%",
     },
-    body: { festivities: "cards", border: "toran", dyes: "ceremony" },
+    body: { festivities: "pair" },
     chromeStyle: "radiant",
     cardVariant: "shadow",
     navigationVariant: "underline",
@@ -370,7 +343,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       photo: "/templates/hero/temple-gold.webp",
       focus: "77% 50%",
     },
-    body: { festivities: "reel", border: "korvai", dyes: "ceremony" },
+    body: { festivities: "wide" },
     chromeStyle: "radiant",
     cardVariant: "shadow",
     navigationVariant: "underline",
@@ -408,19 +381,19 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     key: "marigold-festive",
     tier: "premium",
     name: "Haveli Marigold",
-    description: "Your photograph seen through a cusped haveli arch on rani pink and gold, and every function in its own colour.",
+    description: "Your photograph seen through a cusped haveli arch, in deep rose and gold on cream.",
     mood: "North Indian palace",
     previewGradient: "linear-gradient(135deg, #fdf5ec 0%, #e7bb62 38%, #a3234e 100%)",
     heroVariant: "celebration",
     hero: {
       layout: "threshold",
-      ground: "primary",
+      ground: "page",
       shape: "cusped",
       photo: "/templates/hero/marigold-festive-arch.webp",
       focus: "50% 50%",
       wide: { photo: "/templates/hero/marigold-festive.webp", focus: "62% 50%" },
     },
-    body: { festivities: "arcade", border: "cusped", dyes: "ceremony" },
+    body: { festivities: "alternate" },
     chromeStyle: "radiant",
     cardVariant: "soft",
     navigationVariant: "pill",
@@ -470,7 +443,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       focus: "50% 50%",
       wide: { photo: "/templates/hero/emerald-pearl-wide.webp", focus: "88% 40%" },
     },
-    body: { festivities: "arcade", border: "khatam", dyes: "house" },
+    body: { festivities: "alternate" },
     chromeStyle: "veil",
     cardVariant: "glass",
     navigationVariant: "underline",
@@ -519,7 +492,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       photo: "/templates/hero/chapel-ivory.webp",
       focus: "75% 50%",
     },
-    body: { festivities: "arcade", border: "tracery", dyes: "house" },
+    body: { festivities: "alternate" },
     chromeStyle: "veil",
     cardVariant: "outline",
     navigationVariant: "underline",
@@ -568,7 +541,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       photo: "/templates/hero/crimson-gold.webp",
       focus: "72% 50%",
     },
-    body: { festivities: "arcade", border: "coin", dyes: "house" },
+    body: { festivities: "alternate" },
     chromeStyle: "radiant",
     cardVariant: "shadow",
     navigationVariant: "pill",
@@ -617,7 +590,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       photo: "/templates/hero/desert-neutral.webp",
       focus: "51% 50%",
     },
-    body: { festivities: "arcade", border: "sadu", dyes: "house" },
+    body: { festivities: "alternate" },
     chromeStyle: "horizon",
     cardVariant: "glass",
     navigationVariant: "ghost",
@@ -655,18 +628,18 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     key: "kolam-blush",
     tier: "premium",
     name: "Kolam Blush",
-    description: "A kolam drawn in one line above your names on deep rose, a printed card for each function, and a face made for Tamil script.",
+    description: "A kolam drawn in one line above your names, on warm greige and rose, with a face made for Tamil script.",
     mood: "Tamil invitation",
     previewGradient: "linear-gradient(135deg, #f6f1ec 0%, #e3d7cd 45%, #c2687f 100%)",
     heroVariant: "editorial",
     hero: {
       layout: "field",
-      ground: "lacquer",
+      ground: "page",
       figure: "kolam",
       photo: "/templates/hero/kolam-blush.webp",
       focus: "80% 50%",
     },
-    body: { festivities: "cards", border: "kolam", dyes: "ceremony" },
+    body: { festivities: "pair" },
     chromeStyle: "wash",
     cardVariant: "soft",
     navigationVariant: "underline",
@@ -716,7 +689,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       photo: "/templates/hero/shoreline-blue.webp",
       focus: "86% 50%",
     },
-    body: { festivities: "reel", border: "wave", dyes: "house" },
+    body: { festivities: "wide" },
     chromeStyle: "veil",
     cardVariant: "glass",
     navigationVariant: "underline",
@@ -765,7 +738,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       photo: "/templates/hero/olive-grove.webp",
       focus: "64% 50%",
     },
-    body: { festivities: "cards", border: "laurel", dyes: "house" },
+    body: { festivities: "pair" },
     chromeStyle: "horizon",
     cardVariant: "soft",
     navigationVariant: "underline",
@@ -813,7 +786,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       photo: "/templates/hero/palm-and-teak.webp",
       focus: "34% 50%",
     },
-    body: { festivities: "reel", border: "frond", dyes: "house" },
+    body: { festivities: "wide" },
     chromeStyle: "horizon",
     cardVariant: "shadow",
     navigationVariant: "pill",
@@ -862,7 +835,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       photo: "/templates/hero/atoll-white.webp",
       focus: "74% 50%",
     },
-    body: { festivities: "reel", border: "lagoon", dyes: "house" },
+    body: { festivities: "wide" },
     chromeStyle: "veil",
     cardVariant: "glass",
     navigationVariant: "ghost",

@@ -7,7 +7,6 @@ import { FilmFrame } from "@/components/public/film-frame";
 import { PhotoWall } from "@/components/public/photo-wall";
 import { StaggerItem } from "@/components/public/motion-primitives";
 import { googleCalendarUrl } from "@/lib/calendar";
-import { dyeOf } from "@/lib/ceremony";
 import { audienceLabels } from "@/lib/rsvp-events";
 import { formatEnumLabel } from "@/lib/utils";
 import { directionsUrl, formatClock, formatClockRange, groupByDay } from "@/lib/wedding-format";
@@ -22,16 +21,16 @@ export { HeroSection } from "@/components/public/hero";
 // them explaining what the section is for. Nothing here says "coming soon": a
 // section with nothing in it is simply not drawn (lib/wedding-sections.ts).
 //
-// PAPER AND CLOTH. Reading happens on paper: story, travel, questions. The
-// moments happen on cloth: the couple's own deep colour, edged with their
-// design's woven border (.ws-deep in app/wedding-site.css). The celebrations are
-// set out one of three ways, chosen by the design (`body` in the registry); the
-// markup is the same for all three and the stylesheet does the rest.
+// ONE PALETTE, AND THE PHOTOGRAPHS. Every section stands on the same paper in the
+// same ink, with one metal for hairlines. No section, and no celebration, has a
+// colour of its own: the colour on the page is the colour in the pictures. The
+// celebrations are set out one of three ways, chosen by the design (`body` in
+// the registry); the markup is the same and the stylesheet does the rest.
 
 /** An inner page's title. The home page's h1 is the couple's names. */
 export function PageTitle({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
-    <header className="ws-page-title ws-deep ws-woven">
+    <header className="ws-page-title">
       <div className="ws-wrap">
         <h1>{title}</h1>
         {children ? <p>{children}</p> : null}
@@ -53,25 +52,18 @@ export function NothingYet({ slug }: { slug: string }) {
 function Section({
   id,
   title,
-  tone,
   split = false,
   children,
   action,
 }: {
   id?: string;
   title?: string;
-  tone?: "tint" | "deep";
   split?: boolean;
   children: React.ReactNode;
   action?: React.ReactNode;
 }) {
   return (
-    <section
-      className={tone === "deep" ? "ws-section ws-deep" : "ws-section"}
-      id={id}
-      data-tone-band={tone}
-      data-split={split && Boolean(title)}
-    >
+    <section className="ws-section" id={id} data-split={split && Boolean(title)}>
       <div className="ws-wrap">
         {title ? <h2>{title}</h2> : null}
         <div className="ws-section-body">
@@ -93,11 +85,10 @@ function MoreLink({ href, children }: { href: string; children: React.ReactNode 
 
 /**
  * The invitation itself, straight after the opening screen: the couple's own
- * words, printed on a card in their colour.
+ * words, alone on the page.
  *
- * Once the couple's photograph has the opening, the design's own photograph
- * lies under the card, so the design is never lost. Until then that photograph
- * IS the opening, and the card takes the whole width instead.
+ * Once the couple's photograph has the opening, the design's own follows here,
+ * edge to edge and with nothing on top of it.
  */
 export function WelcomeSection({
   snapshot,
@@ -114,12 +105,17 @@ export function WelcomeSection({
   const rest = [subtitle, tagline].filter((line) => line && line !== lead);
   if (!lead && !photo) return null;
   return (
-    <section
-      className="ws-invite"
-      data-photo={Boolean(photo)}
-      // The card lies on the quieter side of the photograph.
-      data-side={photo && parseInt(photo.focus, 10) < 50 ? "right" : "left"}
-    >
+    <section className="ws-invite">
+      {lead ? (
+        <div className="ws-invite-words ws-wrap">
+          <p className="ws-invite-lead">{lead}</p>
+          {rest.map((line) => (
+            <p key={line} className="ws-invite-line">
+              {line}
+            </p>
+          ))}
+        </div>
+      ) : null}
       {photo ? (
         <div className="ws-invite-photo" aria-hidden="true">
           <Image
@@ -130,18 +126,6 @@ export function WelcomeSection({
             className="ws-cover-fit ws-drift"
             style={{ objectPosition: photo.focus }}
           />
-        </div>
-      ) : null}
-      {lead ? (
-        <div className="ws-invite-card ws-deep ws-woven">
-          <div className="ws-wrap">
-            <p className="ws-invite-lead">{lead}</p>
-            {rest.map((line) => (
-              <p key={line} className="ws-invite-line">
-                {line}
-              </p>
-            ))}
-          </div>
         </div>
       ) : null}
     </section>
@@ -157,18 +141,20 @@ export function EventsSection({
   events,
   slug,
   title,
+  alreadyShown = [],
 }: {
   events: SiteSnapshot["events"];
   slug: string;
   title?: string;
+  // Pictures a guest has seen further up this same page.
+  alreadyShown?: string[];
 }) {
   if (!events.length) return null;
   const days = groupByDay(events);
   // Couples often reuse one venue picture for several events. Seen once it is
   // a photograph; seen five times it is wallpaper.
-  const shownImages = new Set<string>();
-
-  let turn = 0;
+  const shownImages = new Set<string>(alreadyShown);
+  let photographs = 0;
 
   return (
     <section className="ws-section ws-fest" id="celebrations">
@@ -187,47 +173,53 @@ export function EventsSection({
           <div className="ws-fest-events" data-count={day.items.length}>
             {day.items.map((event) => {
               const image = event.imageUrl && !shownImages.has(event.imageUrl) ? event.imageUrl : null;
-              if (image) shownImages.add(image);
-              turn += 1;
+              if (image) {
+                shownImages.add(image);
+                photographs += 1;
+              }
               return (
                 <StaggerItem key={event.id} className="ws-event">
-                  <article data-image={Boolean(image)} data-dye={dyeOf(event.title)} data-turn={turn % 2 ? "odd" : "even"}>
+                  <article data-image={Boolean(image)} data-side={photographs % 2 ? "left" : "right"}>
                     {image ? (
                       <div className="ws-event-image">
                         <Image src={image} alt="" fill sizes="(min-width: 900px) 60vw, 100vw" className="ws-cover-fit ws-drift" />
                       </div>
                     ) : null}
                     <div className="ws-event-text">
-                      <p className="ws-event-time">
-                        {formatClockRange(event.startDateTime, event.endDateTime) ?? "Time to be announced"}
-                      </p>
-                      <h4>
-                        {event.title}
-                        {audienceLabels[event.audience] ? <span>{audienceLabels[event.audience]}</span> : null}
-                      </h4>
-                      {event.subtitle ? <p className="ws-event-sub">{event.subtitle}</p> : null}
-                      <div className="ws-event-details">
-                        <p className="ws-event-place">
-                          <strong>{event.locationName}</strong>
-                          <PlaceRest name={event.locationName} address={event.fullAddress} />
-                        </p>
+                      <div>
+                        <h4>
+                          {event.title}
+                          {audienceLabels[event.audience] ? <span>{audienceLabels[event.audience]}</span> : null}
+                        </h4>
+                        {event.subtitle ? <p className="ws-event-sub">{event.subtitle}</p> : null}
                         {event.description ? <p className="ws-event-about">{event.description}</p> : null}
-                        {event.dressCode || event.notes ? (
-                          <dl>
-                            {event.dressCode ? (
-                              <div>
-                                <dt>Wear</dt>
-                                <dd>{event.dressCode}</dd>
-                              </div>
-                            ) : null}
-                            {event.notes ? (
-                              <div>
-                                <dt>Note</dt>
-                                <dd>{event.notes}</dd>
-                              </div>
-                            ) : null}
-                          </dl>
-                        ) : null}
+                      </div>
+                      <div className="ws-event-details">
+                        <dl>
+                          <div>
+                            <dt>When</dt>
+                            <dd>{formatClockRange(event.startDateTime, event.endDateTime) ?? "Time to be announced"}</dd>
+                          </div>
+                          <div>
+                            <dt>Where</dt>
+                            <dd>
+                              {event.locationName}
+                              <PlaceRest name={event.locationName} address={event.fullAddress} />
+                            </dd>
+                          </div>
+                          {event.dressCode ? (
+                            <div>
+                              <dt>Wear</dt>
+                              <dd>{event.dressCode}</dd>
+                            </div>
+                          ) : null}
+                          {event.notes ? (
+                            <div>
+                              <dt>Note</dt>
+                              <dd>{event.notes}</dd>
+                            </div>
+                          ) : null}
+                        </dl>
                         <EventActions event={event} slug={slug} />
                       </div>
                     </div>
@@ -382,7 +374,7 @@ export function StorySection({
 export function DressCodeSection({ guides, title }: { guides: SiteSnapshot["dressCodeGuides"]; title?: string }) {
   if (!guides.length) return null;
   return (
-    <Section title={title} tone="tint">
+    <Section title={title}>
       <ul className="ws-dress">
         {guides.map((guide) => (
           <li key={guide.id}>
@@ -492,7 +484,6 @@ export function GallerySection({
   return (
     <Section
       title={title}
-      tone="deep"
       action={
         items.length < photos.length && slug ? (
           <MoreLink href={`/${slug}/gallery`}>See all {photos.length} photographs</MoreLink>
@@ -509,7 +500,7 @@ export function GallerySection({
 export function VideoSection({ videos, title }: { videos: SiteSnapshot["embeddedVideos"]; title?: string }) {
   if (!videos.length) return null;
   return (
-    <Section title={title} tone="deep">
+    <Section title={title}>
       <ul className="ws-films" data-count={videos.length}>
         {videos.map((video) => (
           <li key={video.id}>

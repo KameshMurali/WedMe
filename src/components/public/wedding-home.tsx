@@ -1,4 +1,5 @@
 import type { Route } from "next";
+import Image from "next/image";
 import Link from "next/link";
 
 import { hasOwnHeroMedia, HeroSection } from "@/components/public/hero";
@@ -38,6 +39,13 @@ export function WeddingHome({ snapshot, cover = false }: { snapshot: SiteSnapsho
   const sentence =
     !names.headlineUsed && site.headline && site.headline.trim() !== site.coupleNames ? site.headline.trim() : null;
 
+  const own = hasOwnHeroMedia(snapshot);
+  const designPhoto = hero.wide ?? hero;
+  // The page ends on a photograph of theirs. The first few lead the wall above
+  // it, so the last one in the album is the one a guest has seen least.
+  const album = snapshot.mediaAssets.filter((asset) => asset.category === "GALLERY");
+  const closing = show.photos && album.length > 1 ? album[album.length - 1].url : null;
+
   return (
     <>
       {cover ? (
@@ -51,9 +59,16 @@ export function WeddingHome({ snapshot, cover = false }: { snapshot: SiteSnapsho
       <WelcomeSection
         snapshot={snapshot}
         headline={sentence}
-        photo={hasOwnHeroMedia(snapshot) ? (hero.wide ?? hero) : null}
+        photo={own ? designPhoto : null}
       />
-      {show.events ? <EventsSection events={snapshot.events} slug={site.slug} title="The celebrations" /> : null}
+      {show.events ? (
+        <EventsSection
+          events={snapshot.events}
+          slug={site.slug}
+          title="The celebrations"
+          alreadyShown={[hero.photo, designPhoto.photo]}
+        />
+      ) : null}
       {show.schedule && !show.events ? <ScheduleSection items={snapshot.scheduleItems} title="The day" /> : null}
       {show.story ? (
         <StorySection milestones={snapshot.storyMilestones} slug={site.slug} condensed title="Our story" />
@@ -73,7 +88,8 @@ export function WeddingHome({ snapshot, cover = false }: { snapshot: SiteSnapsho
       {show.films ? <VideoSection videos={snapshot.embeddedVideos} title="Films" /> : null}
       {show.gifts ? <RegistrySection links={snapshot.registryLinks} title="Gifts" /> : null}
       {show.rsvp ? (
-        <section className="ws-reply ws-deep ws-woven">
+        <section className="ws-reply ws-deep" data-photo={Boolean(closing)}>
+          {closing ? <Image src={closing} alt="" fill sizes="100vw" className="ws-cover-fit" /> : null}
           <div className="ws-wrap">
             <h2>Will you join us?</h2>
             <Link href={`/${site.slug}/rsvp` as Route} className="ws-btn">
