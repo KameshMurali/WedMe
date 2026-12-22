@@ -615,7 +615,7 @@
   pointer-events: none;
   stroke: var(--hero-line);
   stroke-width: 0.42;
-  stroke-dasharray: 1;
+  stroke-dasharray: 1.01;
 }
 
 /* The framed layouts spend some of the screen on the space around the photo. */
@@ -694,6 +694,7 @@
 }
 
 .ws-hero[data-edge="inset"] .ws-hero-photo {
+  height: calc(var(--photo-h) - 24px);
   margin: 20px var(--pad) 0;
 }
 
@@ -785,7 +786,7 @@
   stroke: var(--hero-link);
   stroke-width: 1.6;
   stroke-linecap: round;
-  stroke-dasharray: 1;
+  stroke-dasharray: 1.01;
 }
 
 @media (min-width: 900px) {
@@ -896,7 +897,7 @@
 
   /* Wide photograph, words in one line under it. */
   .ws-hero[data-layout="horizon"] .ws-hero-photo {
-    height: calc(var(--stage) - 264px);
+    height: calc(var(--stage) - 288px);
     min-height: 340px;
   }
 
@@ -2377,7 +2378,7 @@
 
   @keyframes ws-draw {
     from {
-      stroke-dashoffset: 1;
+      stroke-dashoffset: 1.01;
     }
   }
 
