@@ -202,6 +202,13 @@ test.describe("every colour a guest reads clears its ground", () => {
       for (const ink of ["--hero-ink", "--hero-soft", "--hero-link"]) {
         expect(contrastBetween(hero[ink], hero["--hero-ground"]), ink).toBeGreaterThanOrEqual(4.5);
       }
+      // The cloth the grand parts of the page are cut from.
+      for (const ground of ["--deep", "--deep-raised"]) {
+        for (const ink of ["--deep-ink", "--deep-soft", "--deep-thread"]) {
+          expect(contrastBetween(page[ink], page[ground]), `${ink} on ${ground}`).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+      expect(contrastBetween(page["--deep-thread-ink"], page["--deep-thread"]), "button on cloth").toBeGreaterThanOrEqual(4.5);
       expect(contrastBetween(hero["--hero-joiner"], hero["--hero-ground"]), "joiner").toBeGreaterThanOrEqual(3);
       expect(contrastBetween(hero["--hero-btn-ink"], hero["--hero-btn"]), "hero button").toBeGreaterThanOrEqual(4.5);
     });

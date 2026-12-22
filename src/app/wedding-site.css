@@ -15,9 +15,14 @@
 .ws {
   --pad: clamp(20px, 5vw, 64px);
   --rule: color-mix(in srgb, var(--text) 16%, transparent);
-  --photo-radius: min(var(--radius), 14px);
+  /* Printed work has square corners. A couple's own "corner softness" still
+     shows, up to the point where a button turns into a pill. */
+  --corner: min(var(--radius), 6px);
+  --photo-radius: min(var(--radius), 4px);
+  --zari-h: 30px;
   --header-h: 56px;
-  --type-h2: clamp(2.1rem, 1.55rem + 2.2vw, 3.5rem);
+  --type-h2: clamp(2.75rem, 1.9rem + 3.9vw, 5.75rem);
+  --type-h2-side: clamp(2.5rem, 2rem + 1.7vw, 3.5rem);
   --type-h3: clamp(1.5rem, 1.35rem + 0.6vw, 2rem);
   position: relative;
   min-height: 100svh;
@@ -32,6 +37,7 @@
 @media (min-width: 900px) {
   .ws {
     --header-h: 72px;
+    --zari-h: 44px;
     font-size: 1.0625rem;
   }
 }
@@ -53,26 +59,27 @@
 
 /* Cormorant is drawn light. At text sizes on a phone it needs the next weight
    up to hold its own; the other faces ship one weight and look right at it. */
-.ws[data-face="display"] :is(h1, h2, h3, .ws-row-title, .ws-welcome-lead, .ws-footer-names, .ws-header-names),
-.ws[data-face="sc"] :is(h1, h2, h3, .ws-row-title, .ws-welcome-lead, .ws-footer-names, .ws-header-names) {
+.ws[data-face="display"] :is(h1, h2, h3, .ws-row-title, .ws-invite-lead, .ws-footer-names, .ws-header-names),
+.ws[data-face="sc"] :is(h1, h2, h3, .ws-row-title, .ws-invite-lead, .ws-footer-names, .ws-header-names) {
   font-weight: 500;
 }
 
 /* Cinzel is all capitals: right for two names, tiring for headings. */
-.ws[data-face="luxe"] :is(h2, h3, .ws-row-title, .ws-welcome-lead, .ws-page-title h1) {
+.ws[data-face="luxe"] :is(h2, h3, .ws-row-title, .ws-invite-lead, .ws-page-title h1) {
   font-family: var(--font-marcellus), Georgia, serif;
 }
 
 /* Rozha is one very heavy weight. It carries names and headings, and would
    shout in anything smaller. */
-.ws[data-face="royal"] :is(.ws-row-title, .ws-welcome-lead, .ws-chapter-text h3, .ws-dress h3, .ws-films h3, .ws-header-names) {
+.ws[data-face="royal"] :is(.ws-row-title, .ws-invite-lead, .ws-chapter-text h3, .ws-dress h3, .ws-films h3, .ws-header-names) {
   font-family: var(--font-marcellus), Georgia, serif;
 }
 
 .ws h2 {
   font-size: var(--type-h2);
-  line-height: 1.08;
-  letter-spacing: -0.01em;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  overflow-wrap: break-word;
 }
 
 .ws h3 {
@@ -131,6 +138,207 @@
   top: 12px;
 }
 
+/* --- Cloth and its border -------------------------------------------------- */
+
+/* The deep ground. It re-declares the page's own tokens, so everything drawn on
+   it (links, buttons, hairlines, forms) follows without a rule of its own. */
+.ws-deep,
+.ws[data-festivities="reel"] .ws-event article,
+.ws[data-dyes="ceremony"] .ws-event article,
+.ws .ws-event article[data-turn="odd"] {
+  --background: var(--deep);
+  --surface: var(--deep-raised);
+  --tint: var(--deep-raised);
+  --text: var(--deep-ink);
+  --muted: var(--deep-soft);
+  --primary: var(--deep-thread);
+  --primary-ink: var(--deep-thread-ink);
+  --primary-text: var(--deep-thread);
+  --accent-line: var(--deep-thread);
+  --rule: color-mix(in srgb, var(--deep-ink) 24%, transparent);
+  background: var(--background);
+  color: var(--text);
+}
+
+/* The dyes a big wedding is known by, one to a celebration. Only the designs
+   that ask for them (data-dyes) use them. Checked in ceremony.spec.ts. */
+.ws[data-dyes="ceremony"] .ws-event article[data-dye="haldi"] {
+  --background: #e2a32a;
+  --text: #2c1703;
+  --muted: #4b2b08;
+  --primary: #6b1d12;
+  --primary-ink: #ffffff;
+  --primary-text: #6b1d12;
+  --accent-line: #7d2f12;
+  --rule: rgb(44 23 3 / 0.3);
+}
+
+.ws[data-dyes="ceremony"] .ws-event article[data-dye="mehendi"] {
+  --background: #33491f;
+  --text: #f8f3dd;
+  --muted: #d5dcbd;
+  --primary: #e3bd5f;
+  --primary-ink: #1b1114;
+  --primary-text: #e3bd5f;
+  --accent-line: #e3bd5f;
+  --rule: rgb(248 243 221 / 0.26);
+}
+
+.ws[data-dyes="ceremony"] .ws-event article[data-dye="sangeet"] {
+  --background: #6c1245;
+  --text: #fdeff4;
+  --muted: #eac3d5;
+  --primary: #f0b354;
+  --primary-ink: #1b1114;
+  --primary-text: #f0b354;
+  --accent-line: #f0b354;
+  --rule: rgb(253 239 244 / 0.26);
+}
+
+.ws[data-dyes="ceremony"] .ws-event article[data-dye="nikah"] {
+  --background: #0e4a3a;
+  --text: #f4f5ea;
+  --muted: #bcd8cc;
+  --primary: #dcbf78;
+  --primary-ink: #1b1114;
+  --primary-text: #dcbf78;
+  --accent-line: #dcbf78;
+  --rule: rgb(244 245 234 / 0.26);
+}
+
+.ws[data-dyes="ceremony"] .ws-event article[data-dye="engagement"] {
+  --background: #f0c9c4;
+  --text: #3a1218;
+  --muted: #64303a;
+  --primary: #7c2036;
+  --primary-ink: #ffffff;
+  --primary-text: #7c2036;
+  --accent-line: #9b3a4c;
+  --rule: rgb(58 18 24 / 0.26);
+}
+
+.ws[data-dyes="ceremony"] .ws-event article[data-dye="reception"] {
+  --background: #161c3d;
+  --text: #f3f0e6;
+  --muted: #bfc5de;
+  --primary: #dab96f;
+  --primary-ink: #1b1114;
+  --primary-text: #dab96f;
+  --accent-line: #dab96f;
+  --rule: rgb(243 240 230 / 0.24);
+}
+
+/* The woven border: one tile, repeated the width of the cloth in the colour of
+   its thread. Each design has its own (data-border, from the registry). It
+   grows inward from the edge, so the top one is the bottom one turned over,
+   except where the figure has a right way up. */
+.ws-woven,
+.ws[data-festivities="cards"] .ws-event-text {
+  position: relative;
+}
+
+.ws-woven::before,
+.ws-woven::after,
+.ws[data-festivities="cards"] .ws-event-text::before,
+.ws-swatches::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: var(--zari-h);
+  background: var(--accent-line);
+  -webkit-mask: var(--zari) 50% 50% / auto 100% round no-repeat;
+  mask: var(--zari) 50% 50% / auto 100% round no-repeat;
+  -webkit-mask-repeat: round no-repeat;
+  mask-repeat: round no-repeat;
+  pointer-events: none;
+}
+
+.ws-woven::before {
+  top: 10px;
+  transform: scaleY(-1);
+}
+
+.ws-woven::after {
+  bottom: 10px;
+}
+
+.ws:is([data-border="cusped"], [data-border="tracery"], [data-border="lace"], [data-border="toran"]) .ws-woven::before {
+  transform: none;
+}
+
+.ws[data-border="lace"] .ws-woven::after {
+  transform: scaleY(-1);
+}
+
+/* A garland hangs from the top of a doorway and nowhere else. */
+.ws[data-border="toran"] .ws-woven::after {
+  display: none;
+}
+
+.ws[data-border="korvai"] {
+  --zari: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='36' viewBox='0 0 20 36'%3E%3Cpath d='M0 0h20v2.5H0zM0 5.5h20v1H0z'/%3E%3Cpath d='M10 11 18.5 30h-17zM0 9l1.6 3.6L0 16.2l-1.6-3.6zM20 9l1.6 3.6L20 16.2l-1.6-3.6z'/%3E%3Cpath d='M0 32h20v1H0zM0 34.5h20V36H0z'/%3E%3C/svg%3E");
+}
+
+.ws[data-border="cusped"] {
+  --zari: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='36' viewBox='0 0 26 36'%3E%3Cpath d='M0 0h26v1.5H0zM0 34h26v2H0z'/%3E%3Cg fill='none' stroke='%23000' stroke-width='6'%3E%3Cpath transform='translate(2 5) scale(.22 .232)' d='M0 125V42.5Q2 30 12 29.4Q13 18.75 25 18.1Q29 8.75 40 8.75Q47 6.25 50 0Q53 6.25 60 8.75Q71 8.75 75 18.1Q87 18.75 88 29.4Q98 30 100 42.5V125Z'/%3E%3C/g%3E%3Cpath d='M13 16L13.95 19.35L17.33 18.5L14.9 21L17.33 23.5L13.95 22.65L13 26L12.05 22.65L8.67 23.5L11.1 21L8.67 18.5L12.05 19.35Z'/%3E%3Ccircle cx='0' cy='8' r='1.7'/%3E%3Ccircle cx='26' cy='8' r='1.7'/%3E%3C/svg%3E");
+}
+
+.ws[data-border="khatam"] {
+  --zari: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='36' viewBox='0 0 32 36'%3E%3Cpath d='M0 0h32v1.5H0zM0 34.5h32V36H0z'/%3E%3Cg fill='none' stroke='%23000' stroke-width='1.4'%3E%3Cpath d='M16 6.5L19.37 9.87L24.13 9.87L24.13 14.63L27.5 18L24.13 21.37L24.13 26.13L19.37 26.13L16 29.5L12.63 26.13L7.87 26.13L7.87 21.37L4.5 18L7.87 14.63L7.87 9.87L12.63 9.87Z'/%3E%3Cpath d='M16 12L17.76 13.75L20.24 13.76L20.25 16.24L22 18L20.25 19.76L20.24 22.24L17.76 22.25L16 24L14.24 22.25L11.76 22.24L11.75 19.76L10 18L11.75 16.24L11.76 13.76L14.24 13.75Z'/%3E%3Cpath d='M0 11.5 5 18 0 24.5M32 11.5 27 18 32 24.5M0 4v7.5M32 4v7.5M0 24.5V32M32 24.5V32'/%3E%3C/g%3E%3Ccircle cx='16' cy='18' r='1.8'/%3E%3C/svg%3E");
+}
+
+.ws[data-border="sadu"] {
+  --zari: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='36' viewBox='0 0 32 36'%3E%3Cpath d='M0 0h32v2H0zM0 34h32v2H0z'/%3E%3Cpath d='M0 31v-4h4v-4h4v-4h4v-4h8v4h4v4h4v4h4v4z'/%3E%3Cpath d='M0 5h9v4H5v4H0zM32 5h-9v4h4v4h5z'/%3E%3Cpath d='M14.5 5h3v3h-3z'/%3E%3C/svg%3E");
+}
+
+.ws[data-border="coin"] {
+  --zari: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14.14' height='36' viewBox='0 0 14.14 36'%3E%3Cpath d='M0 0h20v1.5H0zM0 34.5h20V36H0z'/%3E%3Cg fill='none' stroke='%23000' stroke-width='1.5'%3E%3Ccircle cx='-14.14' cy='18' r='12'/%3E%3Ccircle cx='0' cy='18' r='12'/%3E%3Ccircle cx='14.14' cy='18' r='12'/%3E%3Ccircle cx='28.28' cy='18' r='12'/%3E%3C/g%3E%3Cpath d='M5.47 16.4h3.2v3.2h-3.2z'/%3E%3C/svg%3E");
+}
+
+.ws[data-border="tracery"] {
+  --zari: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='36' viewBox='0 0 18 36'%3E%3Cpath d='M0 0h18v1.2H0zM0 32h18v1H0zM0 34.8h18V36H0z'/%3E%3Cg fill='none' stroke='%23000' stroke-width='1.2'%3E%3Cpath d='M-18 32V25A18 18 0 0 1 18 25v7M0 32V25A18 18 0 0 1 36 25v7'/%3E%3Ccircle cx='9' cy='24' r='3'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.ws[data-border="kolam"] {
+  --zari: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='36' viewBox='0 0 32 36'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M-8 18C-4 4 4 4 8 18S20 32 24 18 36 4 40 18'/%3E%3Cpath d='M-8 18C-4 32 4 32 8 18S20 4 24 18 36 32 40 18'/%3E%3C/g%3E%3Ccircle cx='0' cy='18' r='2.2'/%3E%3Ccircle cx='16' cy='18' r='2.2'/%3E%3Ccircle cx='32' cy='18' r='2.2'/%3E%3Ccircle cx='8' cy='5' r='1.5'/%3E%3Ccircle cx='24' cy='5' r='1.5'/%3E%3Ccircle cx='8' cy='31' r='1.5'/%3E%3Ccircle cx='24' cy='31' r='1.5'/%3E%3C/svg%3E");
+}
+
+.ws[data-border="bead"] {
+  --zari: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='36' viewBox='0 0 22 36'%3E%3Cpath d='M0 8h22v1.2H0zM0 11h22v.6H0zM0 26.8h22v1.2H0zM0 24.4h22v.6H0z'/%3E%3Ccircle cx='11' cy='18' r='3.8'/%3E%3Ccircle cx='0' cy='18' r='1.3'/%3E%3Ccircle cx='22' cy='18' r='1.3'/%3E%3Ccircle cx='3.2' cy='18' r='.8'/%3E%3Ccircle cx='18.8' cy='18' r='.8'/%3E%3C/svg%3E");
+}
+
+.ws[data-border="lace"] {
+  --zari: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='36' viewBox='0 0 30 36'%3E%3Cpath d='M0 0h30v2H0z'/%3E%3Cg fill='none' stroke='%23000' stroke-width='1.2'%3E%3Cpath d='M0 6A15 19 0 0 0 30 6'/%3E%3Cpath d='M3.8 6A11.2 14 0 0 0 26.2 6M0 5.5h30'/%3E%3C/g%3E%3Cpath d='M15 8.5c2 2.2 2 4.3 0 6.5-2-2.2-2-4.3 0-6.5zM9 8c2.6.6 3.9 2.2 4.2 4.8C10.6 12.2 9.3 10.6 9 8zM21 8c-2.6.6-3.9 2.2-4.2 4.8 2.6-.6 3.9-2.2 4.2-4.8z'/%3E%3Ccircle cx='29.27' cy='14.68' r='1.3'/%3E%3Ccircle cx='26.15' cy='21.88' r='1.3'/%3E%3Ccircle cx='21.1' cy='26.77' r='1.3'/%3E%3Ccircle cx='15' cy='28.5' r='1.3'/%3E%3Ccircle cx='8.9' cy='26.77' r='1.3'/%3E%3Ccircle cx='3.85' cy='21.88' r='1.3'/%3E%3Ccircle cx='0.73' cy='14.68' r='1.3'/%3E%3C/svg%3E");
+}
+
+.ws[data-border="deco"] {
+  --zari: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cpath d='M0 0h36v1.2H0zM0 33h36v3H0z'/%3E%3Cg fill='none' stroke='%23000' stroke-width='1.3'%3E%3Cpath d='M0 33a18 27.9 0 0 1 36 0'/%3E%3Cpath d='M4.5 33a13.5 20.9 0 0 1 27 0'/%3E%3Cpath d='M9 33a9 14 0 0 1 18 0'/%3E%3Cpath d='M13.5 33a4.5 7 0 0 1 9 0'/%3E%3Cpath d='M18 5.5V12M0 24V6M36 24V6'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.ws[data-border="wave"] {
+  --zari: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='36' viewBox='0 0 28 36'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.5'%3E%3Cpath d='M-14 10Q-7 1.5999999999999996 0 10T14 10T28 10T42 10'/%3E%3Cpath d='M-14 16Q-7 7.6 0 16T14 16T28 16T42 16'/%3E%3Cpath d='M-14 22Q-7 13.6 0 22T14 22T28 22T42 22'/%3E%3C/g%3E%3Cpath d='M0 29h28v1.5H0z'/%3E%3C/svg%3E");
+}
+
+.ws[data-border="lagoon"] {
+  --zari: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='36' viewBox='0 0 44 36'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.3'%3E%3Cpath d='M-22 14Q-11 5 0 14T22 14T44 14T66 14'/%3E%3Cpath d='M-22 20Q-11 11 0 20T22 20T44 20T66 20'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.ws[data-border="frond"] {
+  --zari: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='36' viewBox='0 0 12 36'%3E%3Cpath d='M0 17.2h12v1.6H0z'/%3E%3Cpath d='M0 17C1 11 5 6 12 3 11.5 9.5 7.5 14.5 0 17zM0 19c1 6 5 11 12 14C11.5 26.5 7.5 21.5 0 19z'/%3E%3C/svg%3E");
+}
+
+.ws[data-border="laurel"] {
+  --zari: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='36' viewBox='0 0 26 36'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.1'%3E%3Cpath d='M-13 18Q-6.5 14 0 18T13 18 26 18 39 18'/%3E%3C/g%3E%3Cpath d='M3 16C3 9 8 5.5 15 5.5 14.5 12 10 16 3 16zM14 20c0 7 5 10.5 12 10.5C25.5 24 21 20 14 20z'/%3E%3Ccircle cx='20.5' cy='12.5' r='2.2'/%3E%3Ccircle cx='7' cy='24.5' r='2.2'/%3E%3C/svg%3E");
+}
+
+.ws[data-border="rule"] {
+  --zari: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='36' viewBox='0 0 20 36'%3E%3Cpath d='M0 16.5h20v3H0z'/%3E%3C/svg%3E");
+}
+
+.ws[data-border="toran"] {
+  --zari: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='36' viewBox='0 0 28 36'%3E%3Cpath d='M0 3h28v1.5H0z'/%3E%3Ccircle cx='0' cy='6' r='5'/%3E%3Ccircle cx='28' cy='6' r='5'/%3E%3Cpath d='M14 5C20 13 19 25 14 34 9 25 8 13 14 5zM13.5 9v20h1V9z' fill-rule='evenodd'/%3E%3Cpath d='M0 13C3 17.5 2.5 23 0 27.5-2.5 23-3 17.5 0 13zM28 13c3 4.5 2.5 10 0 14.5C25.5 23 25 17.5 28 13z'/%3E%3C/svg%3E");
+}
+
 /* --- Buttons and links --------------------------------------------------- */
 
 .ws-btn {
@@ -141,7 +349,7 @@
   min-height: 48px;
   padding: 0 28px;
   border: 1.5px solid var(--primary);
-  border-radius: var(--radius);
+  border-radius: var(--corner);
   background: var(--primary);
   color: var(--primary-ink);
   font-size: 1rem;
@@ -357,7 +565,6 @@
   padding: 8px 18px;
   background: var(--surface);
   border: 1px solid var(--rule);
-  border-radius: 10px;
 }
 
 .ws-header-reply.ws-btn {
@@ -806,6 +1013,15 @@
     --names-max: clamp(3rem, 5vw, 4.75rem);
   }
 
+  .ws-hero:is([data-layout="threshold"], [data-layout="plate"], [data-figure="kolam"], [data-ground="night"]) .ws-names {
+    --names-max: clamp(4.5rem, 8.6vw, 8.5rem);
+    line-height: 0.92;
+  }
+
+  .ws[data-face="luxe"] .ws-hero .ws-names.ws-names {
+    --names-max: clamp(3.25rem, 6vw, 6rem);
+  }
+
   .ws-names > small {
     font-size: 0.36em;
   }
@@ -1127,54 +1343,132 @@
   }
 }
 
-/* --- Welcome -------------------------------------------------------------- */
+/* --- The invitation ------------------------------------------------------- */
 
-.ws-welcome {
-  padding-block: 56px 0;
-  text-align: center;
+.ws-invite {
+  position: relative;
 }
 
-.ws-welcome-lead {
-  max-width: 24ch;
-  margin-inline: auto;
+.ws-invite-photo {
+  position: relative;
+  overflow: hidden;
+  height: min(64svh, 520px);
+}
+
+.ws-invite-card {
+  padding-block: calc(var(--zari-h) + 58px);
+}
+
+.ws-invite-lead {
+  max-width: 17ch;
   font-family: var(--font-heading-face), Georgia, serif;
-  font-size: clamp(1.625rem, 1.3rem + 1.4vw, 2.5rem);
-  line-height: 1.28;
+  font-size: clamp(2.375rem, 1.75rem + 3.4vw, 5rem);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
-.ws-welcome-lead + p,
-.ws-welcome p + p {
-  max-width: 54ch;
-  margin: 16px auto 0;
+.ws-invite-line {
+  max-width: 46ch;
+  margin-top: 20px;
   color: var(--muted);
 }
 
+/* Laid on the photograph, it is a card: narrower, centred, lifted off it. */
+.ws-invite[data-photo="true"] .ws-invite-card {
+  z-index: 1;
+  margin: -88px var(--pad) 0;
+  padding-block: calc(var(--zari-h) + 44px);
+  text-align: center;
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.18), 0 28px 48px -28px rgb(0 0 0 / 0.55);
+}
+
+.ws-invite[data-photo="true"] .ws-wrap {
+  padding-inline: clamp(24px, 3vw, 52px);
+}
+
+.ws-invite[data-photo="true"] .ws-invite-lead {
+  margin-inline: auto;
+  font-size: clamp(1.875rem, 1.5rem + 1.5vw, 2.875rem);
+  line-height: 1.16;
+}
+
+.ws-invite[data-photo="true"] .ws-invite-line {
+  margin-inline: auto;
+}
+
 @media (min-width: 900px) {
-  .ws-welcome {
-    padding-block: 104px 0;
+  .ws-invite-card {
+    padding-block: calc(var(--zari-h) + 104px);
   }
 
-  .ws-welcome-lead {
-    max-width: 30ch;
+  .ws-invite[data-photo="false"] .ws-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    align-items: end;
+    gap: 12px 64px;
+  }
+
+  .ws-invite[data-photo="false"] .ws-invite-lead {
+    grid-row: 1 / span 3;
+  }
+
+  .ws-invite[data-photo="true"] {
+    display: grid;
+    align-items: center;
+    min-height: clamp(600px, 92svh, 900px);
+    padding: 72px var(--pad);
+  }
+
+  .ws-invite[data-photo="true"] .ws-invite-photo {
+    position: absolute;
+    inset: 0;
+    height: auto;
+  }
+
+  .ws-invite[data-photo="true"] .ws-invite-card {
+    width: min(540px, 44%);
+    margin: 0;
+    padding-block: calc(var(--zari-h) + 72px);
+  }
+
+  .ws-invite[data-photo="true"][data-side="right"] .ws-invite-card {
+    margin-left: auto;
   }
 }
 
 /* --- Sections ------------------------------------------------------------- */
 
 .ws-section {
-  padding-block: 64px 0;
+  padding-block: 80px 0;
   scroll-margin-top: var(--header-h);
 }
 
 .ws-section h2 {
-  margin-bottom: 28px;
+  margin-bottom: 32px;
+}
+
+.ws-section[data-split="true"] h2 {
+  font-size: var(--type-h2-side);
+  line-height: 1.05;
+}
+
+.ws-section:is([data-tone-band="tint"], [data-tone-band="deep"]) {
+  margin-top: 80px;
+  padding-block: 72px;
 }
 
 .ws-section[data-tone-band="tint"] {
-  margin-top: 64px;
-  padding-block: 56px;
   background: var(--tint);
+}
+
+/* Photographs and then films, or a page title and then photographs: one cloth. */
+.ws-deep + .ws-section[data-tone-band="deep"] {
+  margin-top: 0;
+}
+
+.ws-section[data-tone-band="deep"] + .ws-section[data-tone-band="deep"] {
+  padding-top: 0;
 }
 
 .ws-section-action {
@@ -1188,13 +1482,13 @@
 }
 
 .ws-page-title {
-  padding-block: 44px 0;
+  padding-block: calc(var(--zari-h) + 44px);
 }
 
 .ws-page-title h1 {
-  font-size: clamp(2.5rem, 1.9rem + 2.8vw, 4.25rem);
-  line-height: 1.05;
-  letter-spacing: -0.01em;
+  font-size: clamp(2.875rem, 1.9rem + 4.8vw, 6.75rem);
+  line-height: 0.98;
+  letter-spacing: -0.015em;
 }
 
 .ws-page-title p {
@@ -1204,21 +1498,25 @@
 }
 
 .ws-page-title + .ws-section {
-  padding-top: 36px;
+  padding-top: 48px;
+}
+
+.ws-nothing {
+  padding-block: 56px 0;
 }
 
 @media (min-width: 900px) {
   .ws-section {
-    padding-block: 128px 0;
+    padding-block: 144px 0;
   }
 
   .ws-section h2 {
-    margin-bottom: 48px;
+    margin-bottom: 64px;
   }
 
-  .ws-section[data-tone-band="tint"] {
-    margin-top: 128px;
-    padding-block: 104px;
+  .ws-section:is([data-tone-band="tint"], [data-tone-band="deep"]) {
+    margin-top: 144px;
+    padding-block: 128px;
   }
 
   .ws-section[data-split="true"] > .ws-wrap {
@@ -1228,15 +1526,15 @@
   }
 
   .ws-page-title {
-    padding-block: 88px 0;
+    padding-block: calc(var(--zari-h) + 96px) calc(var(--zari-h) + 72px);
   }
 
   .ws-page-title + .ws-section {
-    padding-top: 56px;
+    padding-top: 88px;
   }
 }
 
-/* --- Days, celebrations and times ----------------------------------------- */
+/* --- Days and times ------------------------------------------------------- */
 
 .ws-day {
   border-top: 1px solid var(--rule);
@@ -1253,29 +1551,264 @@
   color: var(--muted);
 }
 
-.ws-event {
-  padding-block: 24px;
+/* --- The celebrations ----------------------------------------------------- */
+
+.ws-fest-day + .ws-fest-day {
+  margin-top: 64px;
 }
 
-.ws-event + .ws-event {
-  border-top: 1px solid var(--rule);
+.ws-fest-day h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 16px;
+  margin-bottom: 20px;
+  font-size: clamp(2rem, 1.6rem + 1.8vw, 3.25rem);
+  line-height: 1.1;
+}
+
+.ws-fest-day h3 small {
+  font-family: var(--font-body-face), system-ui, sans-serif;
+  font-size: 1.0625rem;
+  color: var(--muted);
+}
+
+/* A band of cloth does not slide about. It arrives, and that is all. */
+.ws-event {
+  --reveal-lift: 0px;
 }
 
 .ws-event article {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
+  background: var(--background);
+  color: var(--text);
+}
+
+.ws[data-dyes="house"]:not([data-festivities="reel"]) .ws-event article[data-turn="even"] {
+  background: var(--tint);
 }
 
 .ws-event-image {
   position: relative;
-  order: -1;
-  aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-radius: var(--photo-radius);
 }
 
+/* Arcade: seen through the design's own doorway, first one side, then the
+   other. The gold behind the photograph is the door frame. */
+.ws[data-festivities="arcade"] .ws-event article {
+  padding-block: 56px 64px;
+}
+
+.ws[data-festivities="arcade"] .ws-event-image {
+  width: min(78%, 340px);
+  aspect-ratio: 4 / 5;
+  margin-inline: var(--pad) auto;
+  background: var(--accent-line);
+}
+
+.ws[data-festivities="arcade"] [data-turn="even"] .ws-event-image {
+  margin-inline: auto var(--pad);
+}
+
+.ws[data-festivities="arcade"] .ws-event-image img {
+  transform: scale(0.962);
+}
+
+.ws[data-festivities="arcade"][data-shape="lancet"] .ws-event-image,
+.ws[data-festivities="arcade"][data-shape="lancet"] .ws-event-image img {
+  clip-path: url(#ws-shape-lancet);
+}
+
+.ws[data-festivities="arcade"][data-shape="keel"] .ws-event-image,
+.ws[data-festivities="arcade"][data-shape="keel"] .ws-event-image img {
+  clip-path: url(#ws-shape-keel);
+}
+
+.ws[data-festivities="arcade"][data-shape="cusped"] .ws-event-image,
+.ws[data-festivities="arcade"][data-shape="cusped"] .ws-event-image img {
+  clip-path: url(#ws-shape-cusped);
+}
+
+.ws[data-festivities="arcade"][data-shape="stepped"] .ws-event-image,
+.ws[data-festivities="arcade"][data-shape="stepped"] .ws-event-image img {
+  clip-path: url(#ws-shape-stepped);
+}
+
+.ws[data-festivities="arcade"][data-shape="moon"] .ws-event-image,
+.ws[data-festivities="arcade"][data-shape="moon"] .ws-event-image img {
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.ws[data-festivities="arcade"] .ws-event-text {
+  padding-inline: var(--pad);
+}
+
+.ws[data-festivities="arcade"] [data-image="true"] .ws-event-text {
+  margin-top: 28px;
+}
+
+/* Reel: the photograph the full width of the page, the words under it. */
+.ws[data-festivities="reel"] .ws-event-image {
+  height: min(125vw, 76svh);
+}
+
+.ws[data-festivities="reel"] .ws-event-text {
+  padding: 32px var(--pad) 64px;
+}
+
+.ws[data-festivities="reel"] [data-image="false"] .ws-event-text {
+  padding-top: 64px;
+}
+
+/* Cards: a printed insert for each celebration, its border woven across it. */
+.ws[data-festivities="cards"] .ws-fest-events {
+  display: grid;
+  gap: 24px;
+  max-width: calc(1240px + 2 * var(--pad));
+  margin-inline: auto;
+  padding-inline: var(--pad);
+}
+
+.ws[data-festivities="cards"] .ws-event article {
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.16), 0 22px 36px -26px rgb(0 0 0 / 0.5);
+}
+
+.ws[data-festivities="cards"] .ws-event-image {
+  aspect-ratio: 1;
+}
+
+.ws[data-festivities="cards"] .ws-event-text {
+  padding: calc(var(--zari-h) + 40px) clamp(22px, 6vw, 48px) 36px;
+}
+
+.ws[data-festivities="cards"] .ws-event-text::before {
+  top: 14px;
+}
+
+@media (min-width: 900px) {
+  .ws-fest-day + .ws-fest-day {
+    margin-top: 120px;
+  }
+
+  .ws-fest-day h3 {
+    gap: 0 24px;
+    margin-bottom: 36px;
+  }
+
+  .ws-fest-day h3 small {
+    font-size: 1.25rem;
+  }
+
+  .ws[data-festivities="arcade"] .ws-event article {
+    padding-block: 104px;
+  }
+
+  .ws[data-festivities="arcade"] .ws-event article[data-image="true"] {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: center;
+    gap: clamp(48px, 7vw, 120px);
+    padding-inline: max(var(--pad), calc((100% - 1240px) / 2));
+  }
+
+  .ws[data-festivities="arcade"] .ws-event article[data-image="true"][data-turn="even"] {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  }
+
+  .ws[data-festivities="arcade"] [data-turn="even"] .ws-event-image {
+    order: 2;
+  }
+
+  .ws[data-festivities="arcade"] .ws-event-image.ws-event-image {
+    width: 100%;
+    margin: 0;
+  }
+
+  .ws[data-festivities="arcade"] [data-image="true"] .ws-event-text {
+    margin: 0;
+    padding: 0;
+  }
+
+  .ws[data-festivities="arcade"] [data-image="false"] .ws-event-text {
+    max-width: calc(1240px + 2 * var(--pad));
+    margin-inline: auto;
+  }
+
+  .ws[data-festivities="reel"] .ws-event-image {
+    height: clamp(460px, 84svh, 900px);
+  }
+
+  .ws[data-festivities="reel"] .ws-event-text {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: 72px;
+    max-width: calc(1240px + 2 * var(--pad));
+    margin-inline: auto;
+    padding-block: 64px 112px;
+  }
+
+  .ws[data-festivities="reel"] .ws-event-details {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
+
+  .ws[data-festivities="reel"] .ws-event-details .ws-event-place {
+    margin-top: 0;
+  }
+
+  .ws[data-festivities="cards"] .ws-fest-events {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: start;
+    gap: 40px;
+  }
+
+  .ws[data-festivities="cards"] .ws-event {
+    grid-column: span 7;
+  }
+
+  /* Laid out by hand, not in a row: the second a little lower than the first. */
+  .ws[data-festivities="cards"] .ws-event:nth-child(even) {
+    grid-column: span 5;
+    margin-top: 88px;
+  }
+
+  .ws[data-festivities="cards"] .ws-event:nth-child(4n + 3) {
+    grid-column: span 5;
+  }
+
+  .ws[data-festivities="cards"] .ws-event:nth-child(4n) {
+    grid-column: span 7;
+  }
+
+  .ws[data-festivities="cards"] .ws-event:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .ws[data-festivities="cards"] .ws-event:last-child:nth-child(odd) article[data-image="true"] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ws[data-festivities="cards"] .ws-event:last-child:nth-child(odd) .ws-event-image {
+    height: 100%;
+    min-height: 560px;
+    aspect-ratio: auto;
+  }
+
+  .ws[data-festivities="cards"] .ws-event:nth-child(odd):not(:last-child) .ws-event-image {
+    aspect-ratio: 4 / 3;
+  }
+
+  .ws[data-festivities="cards"] .ws-event-text {
+    padding-block: calc(var(--zari-h) + 52px) 48px;
+  }
+}
+
+/* What each one says, whichever way it is set out. */
+
 .ws-event-time {
+  font-size: 1.125rem;
   font-weight: 600;
   color: var(--primary-text);
 }
@@ -1285,10 +1818,16 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 2px 14px;
-  margin-top: 2px;
+  margin-block: 6px 10px;
   font-family: var(--font-heading-face), Georgia, serif;
-  font-size: clamp(1.875rem, 1.6rem + 1vw, 2.5rem);
-  line-height: 1.12;
+  font-size: clamp(2.875rem, 2rem + 4.4vw, 6.25rem);
+  line-height: 0.98;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+
+.ws[data-festivities="cards"] .ws-event h4 {
+  font-size: clamp(2.625rem, 2rem + 2.6vw, 4.25rem);
 }
 
 .ws:is([data-face="display"], [data-face="sc"]) .ws-event h4 {
@@ -1301,8 +1840,9 @@
 
 .ws-event h4 span {
   font-family: var(--font-body-face), system-ui, sans-serif;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 500;
+  letter-spacing: 0;
   color: var(--muted);
 }
 
@@ -1310,8 +1850,13 @@
   color: var(--muted);
 }
 
+.ws-event .ws-event-sub {
+  max-width: 34ch;
+  font-size: 1.125rem;
+}
+
 .ws-event-place {
-  margin-top: 14px;
+  margin-top: 22px;
 }
 
 .ws-event-place strong,
@@ -1320,7 +1865,9 @@
 }
 
 .ws-event-place strong {
+  font-size: 1.1875rem;
   font-weight: 600;
+  line-height: 1.4;
 }
 
 .ws-event-place span {
@@ -1444,26 +1991,6 @@
     font-size: 1.0625rem;
   }
 
-  .ws-event {
-    padding-block: 36px;
-  }
-
-  .ws-event:first-child {
-    padding-top: 0;
-  }
-
-  .ws-event article[data-image="true"] {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 240px;
-    gap: 48px;
-  }
-
-  .ws-event-image {
-    order: 0;
-    align-self: start;
-    aspect-ratio: 4 / 5;
-  }
-
   .ws-times li {
     display: grid;
     grid-template-columns: 8.5rem minmax(0, 1fr);
@@ -1479,60 +2006,77 @@
 
 .ws-chapters {
   display: grid;
-  gap: 44px;
+  gap: 64px;
 }
 
 .ws-chapter-image {
   position: relative;
   overflow: hidden;
-  aspect-ratio: 4 / 3;
-  margin-bottom: 18px;
-  border-radius: var(--photo-radius);
+  aspect-ratio: 4 / 5;
+  margin-bottom: 20px;
 }
 
 .ws-chapter-text h3 {
-  margin-block: 2px 8px;
+  margin-block: 4px 10px;
+  font-size: clamp(1.875rem, 1.6rem + 1.4vw, 2.75rem);
+  line-height: 1.08;
 }
 
 .ws-chapter-text > p:last-child {
-  max-width: 56ch;
+  max-width: 52ch;
+}
+
+/* On a phone the photographs take turns: one to the page's edge, one set in. */
+@media (max-width: 899.98px) {
+  .ws-chapters li:nth-child(odd) .ws-chapter-image {
+    margin-inline: calc(-1 * var(--pad));
+  }
+
+  .ws-chapters li:nth-child(even) .ws-chapter-image {
+    aspect-ratio: 1;
+    margin-left: 18%;
+    margin-right: calc(-1 * var(--pad));
+  }
 }
 
 @media (min-width: 900px) {
   .ws-chapters:not(.ws-chapters-long) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 40px;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 96px 48px;
   }
 
-  .ws-chapters:not(.ws-chapters-long)[data-count="1"] {
-    grid-template-columns: minmax(0, 1fr);
+  .ws-chapters:not(.ws-chapters-long) > li {
+    grid-column: span 7;
   }
 
-  .ws-chapters:not(.ws-chapters-long)[data-count="2"] {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .ws-chapters:not(.ws-chapters-long) > li:nth-child(2) {
+    grid-column: span 5;
+    margin-top: 176px;
   }
 
-  .ws-chapters:not(.ws-chapters-long) .ws-chapter-image {
-    aspect-ratio: 4 / 5;
+  .ws-chapters:not(.ws-chapters-long) > li:nth-child(1) .ws-chapter-image {
+    aspect-ratio: 6 / 7;
   }
 
-  .ws-chapters:not(.ws-chapters-long)[data-count="1"] .ws-chapter-image {
-    aspect-ratio: 21 / 9;
+  .ws-chapters:not(.ws-chapters-long) > li:is(:nth-child(3), :only-child) {
+    grid-column: 1 / -1;
+  }
+
+  .ws-chapters:not(.ws-chapters-long) > li:is(:nth-child(3), :only-child) > div:has(.ws-chapter-image),
+  .ws-chapters-long li > div:has(.ws-chapter-image) {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: end;
+    gap: 64px;
+  }
+
+  .ws-chapters:not(.ws-chapters-long) > li:is(:nth-child(3), :only-child) .ws-chapter-image {
+    aspect-ratio: 4 / 3;
+    margin: 0;
   }
 
   .ws-chapters-long {
-    gap: 112px;
-  }
-
-  .ws-chapters-long li > div {
-    display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    align-items: center;
-    gap: 72px;
-  }
-
-  .ws-chapters-long li > div:not(:has(.ws-chapter-image)) {
-    display: block;
+    gap: 128px;
   }
 
   .ws-chapters-long .ws-chapter-image {
@@ -1544,11 +2088,11 @@
   }
 
   .ws-chapters-long li:nth-child(even) > div:has(.ws-chapter-image) {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
   }
 
   .ws-chapters-long h3 {
-    font-size: 2.5rem;
+    font-size: 3.25rem;
   }
 }
 
@@ -1563,12 +2107,20 @@
   margin-block: 2px 8px;
 }
 
+/* Lengths of cloth, hung side by side and finished with the woven border. */
 .ws-swatches {
+  position: relative;
   display: flex;
   overflow: hidden;
-  height: 88px;
-  margin-bottom: 16px;
-  border-radius: var(--photo-radius);
+  height: 230px;
+  margin-bottom: 20px;
+  padding-bottom: calc(var(--zari-h) + 12px);
+  background: var(--deep);
+}
+
+.ws-swatches::after {
+  bottom: 6px;
+  background: var(--deep-thread);
 }
 
 /* A hairline inside each swatch, so ivory is still a colour on ivory. */
@@ -1592,7 +2144,7 @@
   }
 
   .ws-swatches {
-    height: 128px;
+    height: 360px;
   }
 }
 
@@ -1738,7 +2290,17 @@
   outline-offset: -4px;
 }
 
+/* On the cloth the photographs run to the edges of the screen. */
+.ws-deep .ws-wall {
+  margin-inline: calc(-1 * var(--pad));
+  gap: 4px;
+}
+
 @media (min-width: 900px) {
+  .ws-deep .ws-wall {
+    gap: 8px;
+  }
+
   .ws-wall {
     grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: 12px;
@@ -1912,76 +2474,147 @@
   }
 }
 
-/* --- Reply, closing photograph, footer ------------------------------------ */
+/* --- The reply, and the foot of the page ------------------------------------ */
 
 .ws-reply {
-  margin-top: 72px;
-  padding-block: 64px;
-  background: var(--tint);
-  text-align: center;
+  margin-top: 80px;
+  padding-block: calc(var(--zari-h) + 72px) 72px;
+}
+
+.ws-reply::after {
+  display: none;
 }
 
 .ws-reply h2 {
-  margin-bottom: 24px;
+  max-width: 8ch;
+  margin-bottom: 36px;
+  font-size: clamp(4rem, 2.4rem + 7.4vw, 9.5rem);
+  line-height: 0.92;
+}
+
+.ws[data-face="royal"] .ws-reply h2 {
+  font-size: clamp(3.5rem, 2.2rem + 6vw, 7.5rem);
 }
 
 .ws-reply .ws-btn {
-  min-width: 180px;
+  min-width: 200px;
+  min-height: 56px;
+  font-size: 1.0625rem;
 }
 
-.ws-closing {
-  position: relative;
-  height: clamp(220px, 38vw, 560px);
+.ws-deep + .ws-reply {
+  margin-top: 0;
 }
 
 .ws-footer {
-  padding-block: 56px calc(56px + env(safe-area-inset-bottom));
-  text-align: center;
+  margin-top: 80px;
+  padding-block: calc(var(--zari-h) + 52px) calc(96px + env(safe-area-inset-bottom));
   color: var(--muted);
 }
 
-.ws-mark {
-  width: 40px;
-  height: 50px;
-  margin: 0 auto 20px;
-  stroke: var(--accent-line);
-  stroke-width: 3;
+.ws-footer::after {
+  display: none;
+}
+
+/* Straight after the reply, or any other cloth, the footer is the same piece. */
+:has(> .ws-deep:last-child) + .ws-footer {
+  margin-top: 0;
+}
+
+:has(> .ws-reply:last-child) + .ws-footer {
+  padding-top: 0;
+}
+
+:has(> .ws-reply:last-child) + .ws-footer::before {
+  display: none;
+}
+
+:has(> .ws-reply:last-child) + .ws-footer > .ws-wrap {
+  position: relative;
+  padding-top: 36px;
+}
+
+:has(> .ws-reply:last-child) + .ws-footer > .ws-wrap::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline: var(--pad);
+  border-top: 1px solid var(--rule);
 }
 
 .ws-footer-names {
-  margin-bottom: 6px;
+  margin-bottom: 8px;
   font-family: var(--font-heading-face), Georgia, serif;
-  font-size: clamp(1.625rem, 1.4rem + 1vw, 2.25rem);
-  line-height: 1.2;
+  font-size: clamp(1.75rem, 1.5rem + 1.6vw, 3rem);
+  line-height: 1.1;
   color: var(--text);
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
 
 .ws-footer ul {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0 24px;
-  margin-top: 20px;
+  margin-top: 28px;
 }
 
 .ws-footer nav a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   color: var(--text);
+}
+
+@media (hover: hover) {
+  .ws-footer nav a:hover {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
 }
 
 @media (min-width: 900px) {
   .ws-reply {
-    margin-top: 128px;
-    padding-block: 112px;
+    margin-top: 144px;
+    padding-block: calc(var(--zari-h) + 136px) 136px;
+  }
+
+  .ws-reply .ws-wrap {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 64px;
+  }
+
+  .ws-reply h2 {
+    margin: 0;
+  }
+
+  .ws-reply .ws-btn {
+    min-width: 260px;
+    min-height: 72px;
+    font-size: 1.25rem;
   }
 
   .ws-footer {
-    padding-block: 88px;
+    margin-top: 144px;
+    padding-block: calc(var(--zari-h) + 88px) 88px;
+  }
+
+  .ws-footer > .ws-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 0 64px;
+  }
+
+  .ws-footer nav {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
+
+  .ws-footer ul {
+    margin-top: 0;
   }
 }
 
@@ -1991,6 +2624,10 @@
   display: grid;
   gap: 24px;
   max-width: 640px;
+}
+
+.ws-section > .ws-wrap > :is(.ws-form, .ws-done) {
+  margin-inline: auto;
 }
 
 .ws-form fieldset {
@@ -2023,7 +2660,7 @@
   min-height: 52px;
   padding: 12px 14px;
   border: 1px solid color-mix(in srgb, var(--text) 52%, var(--surface));
-  border-radius: min(var(--radius), 10px);
+  border-radius: var(--corner);
   background: var(--surface);
   color: var(--text);
   font: inherit;
@@ -2115,7 +2752,7 @@
   min-height: 56px;
   padding: 8px 14px;
   border: 1px solid color-mix(in srgb, var(--text) 52%, var(--surface));
-  border-radius: min(var(--radius), 10px);
+  border-radius: var(--corner);
   background: var(--surface);
   font-weight: 600;
   line-height: 1.3;
@@ -2167,7 +2804,7 @@
   grid-template-columns: 52px 64px 52px;
   align-items: center;
   border: 1px solid color-mix(in srgb, var(--text) 52%, var(--surface));
-  border-radius: min(var(--radius), 10px);
+  border-radius: var(--corner);
   background: var(--surface);
   text-align: center;
 }
@@ -2310,37 +2947,60 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     pointer-events: none;
-    animation: ws-gone 0s 1.5s forwards;
+    animation: ws-gone 0s 2.05s forwards;
   }
 
+  /* Two doors of brocade: the woven border again, as a field. */
   .ws-leaf {
-    background: var(--primary);
-    box-shadow: 0 0 40px rgb(0 0 0 / 0.25);
-    animation: ws-leaf-left 0.8s 0.65s cubic-bezier(0.7, 0, 0.25, 1) forwards;
+    position: relative;
+    background: var(--deep);
+    border-right: 3px double var(--deep-thread);
+    box-shadow: 0 0 40px rgb(0 0 0 / 0.3);
+    animation: ws-leaf-left 1.05s 0.95s cubic-bezier(0.7, 0, 0.25, 1) forwards;
+  }
+
+  .ws-leaf::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--deep-thread);
+    opacity: 0.2;
+    -webkit-mask: var(--zari) 100% 50% / auto 52px;
+    mask: var(--zari) 100% 50% / auto 52px;
   }
 
   .ws-leaf + .ws-leaf {
+    border-right: 0;
+    border-left: 3px double var(--deep-thread);
     animation-name: ws-leaf-right;
   }
 
   .ws-seal {
     position: absolute;
-    inset: 0;
+    left: 50%;
+    top: 50%;
     display: grid;
-    place-content: center;
     justify-items: center;
-    gap: 14px;
-    color: var(--primary-ink);
+    gap: 18px;
+    min-width: 220px;
+    padding: 48px 40px 44px;
+    background: var(--deep);
+    color: var(--deep-ink);
+    outline: 1px solid var(--deep-thread);
+    outline-offset: -9px;
+    box-shadow: 0 0 0 3px var(--deep), 0 0 0 5px var(--deep-thread), 0 30px 60px -20px rgb(0 0 0 / 0.6);
     font-family: var(--font-heading-face), Georgia, serif;
-    font-size: 1.75rem;
-    animation: ws-seal 0.3s 0.55s ease-in forwards;
+    font-size: 3rem;
+    line-height: 1;
+    transform: translate(-50%, -50%);
+    animation: ws-seal 0.35s 0.8s ease-in forwards;
   }
 
   .ws-seal svg {
     width: 56px;
     height: 70px;
-    stroke: currentColor;
-    stroke-width: 1.6;
+    stroke: var(--deep-thread);
+    stroke-width: 1.8;
   }
 
   @keyframes ws-leaf-left {
@@ -2396,14 +3056,46 @@
   }
 }
 
+/* A photograph below the opening comes to rest as it is reached: from a little
+   too close to just right. Its resting state is the picture as it is. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ws:not([data-festivities="arcade"]) .ws-event .ws-drift,
+    .ws-invite .ws-drift,
+    .ws-chapter-image .ws-drift {
+      animation: ws-drift linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 70%;
+    }
+  }
+}
+
+@keyframes ws-drift {
+  from {
+    transform: scale(1.14);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
 @media print {
+  /* Browsers leave backgrounds out, and ivory words would go with them. */
+  .ws .ws-deep.ws-deep,
+  .ws .ws-event.ws-event article {
+    --text: #1b1114 !important;
+    --muted: #4a4043 !important;
+    --primary-text: #1b1114 !important;
+    --background: #ffffff !important;
+    color: #1b1114;
+  }
+
   .ws-header,
   .ws-bar,
   .ws-opening,
   .ws-demo,
   .ws-event-actions,
-  .ws-reply,
-  .ws-closing {
+  .ws-reply {
     display: none;
   }
 }

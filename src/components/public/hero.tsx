@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { DaysToGo } from "@/components/public/days-to-go";
 import { HeroMedia } from "@/components/public/hero-media";
-import { ShapeClip, ShapeOutline } from "@/components/public/hero-shapes";
+import { ShapeOutline } from "@/components/public/hero-shapes";
 import { KOLAM_DOTS, KOLAM_PATH } from "@/components/public/kolam-path";
 import { findTemplateByKey, type HeroLayout } from "@/lib/template-registry";
 import { formatFullDay, splitNames, textWidthInEms } from "@/lib/wedding-format";
@@ -66,7 +66,6 @@ export function HeroSection({ snapshot }: { snapshot: SiteSnapshot }) {
       data-own={own}
       style={style}
     >
-      {hero.shape ? <ShapeClip shape={hero.shape} /> : null}
       <div className="ws-hero-inner">
         <div className="ws-hero-photo">
           <div className="ws-hero-frame">

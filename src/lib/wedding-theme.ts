@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 
-import { contrastBetween, ensureContrast, mixColors, readableInkOn } from "@/lib/color";
+import { contrastBetween, ensureContrast, isDarkColor, lighten, mixColors, readableInkOn } from "@/lib/color";
 import type { HeroGround } from "@/lib/template-registry";
 import type { SiteSnapshot } from "@/types";
 
@@ -48,6 +48,36 @@ export function heroStyle(ground: HeroGround, theme: Theme): CSSProperties {
   } as CSSProperties;
 }
 
+// The cloth the grand parts of the page are cut from: the couple's own main
+// colour, taken down until ivory can be read on it. Darkened by scaling rather
+// than by mixing in grey, so a rose stays a rose and an emerald an emerald.
+function deepGround(theme: Theme): string {
+  // On a page that is already dark the band has to come forward, not sink.
+  if (isDarkColor(theme.backgroundColor)) return mixColors(theme.accentColor, theme.backgroundColor, 0.17);
+  let ground = theme.primaryColor;
+  for (let kept = 0.95; kept > 0.15 && contrastBetween("#ffffff", ground) < 11; kept -= 0.05) {
+    ground = mixColors(theme.primaryColor, "#000000", kept);
+  }
+  return ground;
+}
+
+/** The same tokens again, for words and thread on the deep cloth (.ws-deep). */
+export function deepTokens(theme: Theme): Record<string, string> {
+  const ground = deepGround(theme);
+  const raised = mixColors("#ffffff", ground, 0.05);
+  const grounds = [ground, raised];
+  const ink = ensureContrast(mixColors("#fffaf0", theme.accentColor, 0.93), grounds, "#ffffff", 7);
+  const thread = lighten(theme.accentColor, ground, ink, 5.2);
+  return {
+    "--deep": ground,
+    "--deep-raised": raised,
+    "--deep-ink": ink,
+    "--deep-soft": ensureContrast(mixColors(ink, ground, 0.76), grounds, ink, 4.8),
+    "--deep-thread": thread,
+    "--deep-thread-ink": readableInkOn(thread),
+  };
+}
+
 /** The whole site's tokens, published once on the outermost element. */
 export function siteStyle(theme: Theme): CSSProperties {
   const tint = mixColors(theme.accentColor, theme.backgroundColor, 0.1);
@@ -67,6 +97,7 @@ export function siteStyle(theme: Theme): CSSProperties {
     "--primary-text": ensureContrast(theme.primaryColor, grounds, theme.textColor, 4.5),
     "--accent": theme.accentColor,
     "--accent-line": ensureContrast(theme.accentColor, [theme.backgroundColor], theme.textColor, 2),
+    ...deepTokens(theme),
     "--radius": theme.borderRadius,
     "--font-heading-face": headingFontFace(theme.headingFontKey),
     "--font-body-face": bodyFontFace(theme.bodyFontKey),

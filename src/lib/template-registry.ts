@@ -18,6 +18,42 @@ export type HeroLayout = "threshold" | "horizon" | "night" | "plate" | "edge" | 
 export type HeroShape = "lancet" | "keel" | "cusped" | "stepped" | "moon";
 export type HeroGround = "page" | "primary" | "night" | "lacquer" | "sand" | "blush";
 
+// How the celebrations are set out, below the opening screen.
+//
+//   arcade  each one a band of cloth, its photograph seen through the design's
+//           own doorway, on alternating sides
+//   reel    each photograph the full width of the page, the words beneath it
+//   cards   a printed insert for each one, the way a real invitation comes
+export type FestivityLayout = "arcade" | "reel" | "cards";
+
+// The woven border along every deep band, drawn in app/wedding-site.css. Each
+// belongs to the cloth, the stonework or the coast its design comes from.
+export type WovenBorder =
+  | "korvai"
+  | "cusped"
+  | "khatam"
+  | "sadu"
+  | "coin"
+  | "tracery"
+  | "kolam"
+  | "bead"
+  | "lace"
+  | "deco"
+  | "wave"
+  | "lagoon"
+  | "frond"
+  | "laurel"
+  | "rule"
+  | "toran";
+
+type TemplateBody = {
+  festivities: FestivityLayout;
+  border: WovenBorder;
+  // "ceremony" dyes each celebration its own colour (turmeric for a haldi,
+  // henna for a mehendi). "house" keeps to the couple's palette throughout.
+  dyes: "ceremony" | "house";
+};
+
 type TemplateHero = {
   layout: HeroLayout;
   ground: HeroGround;
@@ -47,6 +83,8 @@ type TemplateRegistryEntry = {
   heroVariant: "classic" | "split" | "cinematic" | "editorial" | "celebration" | "destination";
   // How the opening screen is composed. See components/public/hero.tsx.
   hero: TemplateHero;
+  // Everything after it.
+  body: TemplateBody;
   // Drives the page chrome: backdrop, footer panel and header treatment.
   // These used to be switch statements over template keys, written when there
   // were five templates; the eleven added since all fell through to the
@@ -89,6 +127,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       photo: "/templates/hero/classic-elegant.webp",
       focus: "84% 50%",
     },
+    body: { festivities: "cards", border: "bead", dyes: "house" },
     chromeStyle: "wash",
     cardVariant: "glass",
     navigationVariant: "pill",
@@ -102,7 +141,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       surfaceColor: "#fffaf6",
       textColor: "#2b1a18",
       mutedColor: "#876c65",
-      borderRadius: "2rem",
+      borderRadius: "3px",
       buttonVariant: "solid",
       shadowStyle: "glow",
     },
@@ -136,6 +175,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       photo: "/templates/hero/floral-romantic.webp",
       focus: "58% 50%",
     },
+    body: { festivities: "cards", border: "lace", dyes: "house" },
     chromeStyle: "wash",
     cardVariant: "soft",
     navigationVariant: "underline",
@@ -149,7 +189,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       surfaceColor: "#fff9fc",
       textColor: "#3d2730",
       mutedColor: "#88656f",
-      borderRadius: "2.2rem",
+      borderRadius: "3px",
       buttonVariant: "soft",
       shadowStyle: "card",
     },
@@ -183,6 +223,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       photo: "/templates/hero/minimal-luxury.webp",
       focus: "58% 50%",
     },
+    body: { festivities: "reel", border: "rule", dyes: "house" },
     chromeStyle: "grid",
     cardVariant: "outline",
     navigationVariant: "ghost",
@@ -196,7 +237,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       surfaceColor: "#ffffff",
       textColor: "#1f1a17",
       mutedColor: "#6e6862",
-      borderRadius: "1.5rem",
+      borderRadius: "3px",
       buttonVariant: "outline",
       shadowStyle: "none",
     },
@@ -230,6 +271,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       photo: "/templates/hero/cinematic-modern.webp",
       focus: "62% 50%",
     },
+    body: { festivities: "reel", border: "deco", dyes: "house" },
     chromeStyle: "vignette",
     cardVariant: "glass",
     navigationVariant: "pill",
@@ -243,7 +285,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       surfaceColor: "#201625",
       textColor: "#f9f3ec",
       mutedColor: "#cdbdb5",
-      borderRadius: "1.75rem",
+      borderRadius: "3px",
       buttonVariant: "solid",
       shadowStyle: "glow",
     },
@@ -277,6 +319,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       photo: "/templates/hero/traditional-celebration.webp",
       focus: "50% 0%",
     },
+    body: { festivities: "cards", border: "toran", dyes: "ceremony" },
     chromeStyle: "radiant",
     cardVariant: "shadow",
     navigationVariant: "underline",
@@ -290,7 +333,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       surfaceColor: "#fffdf8",
       textColor: "#341b14",
       mutedColor: "#7d5b4d",
-      borderRadius: "1.9rem",
+      borderRadius: "3px",
       buttonVariant: "solid",
       shadowStyle: "card",
     },
@@ -324,6 +367,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       photo: "/templates/hero/temple-gold.webp",
       focus: "77% 50%",
     },
+    body: { festivities: "reel", border: "korvai", dyes: "ceremony" },
     chromeStyle: "radiant",
     cardVariant: "shadow",
     navigationVariant: "underline",
@@ -337,7 +381,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       surfaceColor: "#fffdf8",
       textColor: "#33211a",
       mutedColor: "#7d6152",
-      borderRadius: "1.75rem",
+      borderRadius: "3px",
       buttonVariant: "solid",
       shadowStyle: "card",
     },
@@ -367,11 +411,12 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     heroVariant: "celebration",
     hero: {
       layout: "threshold",
-      ground: "page",
+      ground: "primary",
       shape: "cusped",
       photo: "/templates/hero/marigold-festive-arch.webp",
       focus: "50% 50%",
     },
+    body: { festivities: "arcade", border: "cusped", dyes: "ceremony" },
     chromeStyle: "radiant",
     cardVariant: "soft",
     navigationVariant: "pill",
@@ -385,7 +430,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       surfaceColor: "#fffdf8",
       textColor: "#2e1420",
       mutedColor: "#7f5866",
-      borderRadius: "2.1rem",
+      borderRadius: "3px",
       buttonVariant: "solid",
       shadowStyle: "glow",
     },
@@ -420,6 +465,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       photo: "/templates/hero/emerald-pearl-arch.webp",
       focus: "50% 50%",
     },
+    body: { festivities: "arcade", border: "khatam", dyes: "house" },
     chromeStyle: "veil",
     cardVariant: "glass",
     navigationVariant: "underline",
@@ -433,7 +479,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       surfaceColor: "#ffffff",
       textColor: "#12241d",
       mutedColor: "#587168",
-      borderRadius: "1.5rem",
+      borderRadius: "3px",
       buttonVariant: "outline",
       shadowStyle: "card",
     },
@@ -468,6 +514,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       photo: "/templates/hero/chapel-ivory.webp",
       focus: "75% 50%",
     },
+    body: { festivities: "arcade", border: "tracery", dyes: "house" },
     chromeStyle: "veil",
     cardVariant: "outline",
     navigationVariant: "underline",
@@ -481,7 +528,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       surfaceColor: "#ffffff",
       textColor: "#1e2430",
       mutedColor: "#6b7280",
-      borderRadius: "1.25rem",
+      borderRadius: "3px",
       buttonVariant: "outline",
       shadowStyle: "card",
     },
@@ -516,6 +563,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       photo: "/templates/hero/crimson-gold.webp",
       focus: "72% 50%",
     },
+    body: { festivities: "arcade", border: "coin", dyes: "house" },
     chromeStyle: "radiant",
     cardVariant: "shadow",
     navigationVariant: "pill",
@@ -529,7 +577,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       surfaceColor: "#fffdfb",
       textColor: "#2a1010",
       mutedColor: "#7d5350",
-      borderRadius: "1.6rem",
+      borderRadius: "3px",
       buttonVariant: "solid",
       shadowStyle: "glow",
     },
@@ -564,6 +612,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       photo: "/templates/hero/desert-neutral.webp",
       focus: "51% 50%",
     },
+    body: { festivities: "arcade", border: "sadu", dyes: "house" },
     chromeStyle: "horizon",
     cardVariant: "glass",
     navigationVariant: "ghost",
@@ -577,7 +626,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       surfaceColor: "#fffefb",
       textColor: "#241a12",
       mutedColor: "#7a6a58",
-      borderRadius: "1.4rem",
+      borderRadius: "3px",
       buttonVariant: "outline",
       shadowStyle: "card",
     },
@@ -607,11 +656,12 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     heroVariant: "editorial",
     hero: {
       layout: "field",
-      ground: "page",
+      ground: "lacquer",
       figure: "kolam",
       photo: "/templates/hero/kolam-blush.webp",
       focus: "80% 50%",
     },
+    body: { festivities: "cards", border: "kolam", dyes: "ceremony" },
     chromeStyle: "wash",
     cardVariant: "soft",
     navigationVariant: "underline",
@@ -627,7 +677,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       surfaceColor: "#fdfaf7",
       textColor: "#3a2b28",
       mutedColor: "#74635e",
-      borderRadius: "1.8rem",
+      borderRadius: "3px",
       buttonVariant: "solid",
       shadowStyle: "card",
     },
@@ -661,6 +711,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       photo: "/templates/hero/shoreline-blue.webp",
       focus: "86% 50%",
     },
+    body: { festivities: "reel", border: "wave", dyes: "house" },
     chromeStyle: "veil",
     cardVariant: "glass",
     navigationVariant: "underline",
@@ -674,7 +725,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       surfaceColor: "#ffffff",
       textColor: "#12242e",
       mutedColor: "#5c7684",
-      borderRadius: "1.4rem",
+      borderRadius: "3px",
       buttonVariant: "solid",
       shadowStyle: "card",
     },
@@ -709,6 +760,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       photo: "/templates/hero/olive-grove.webp",
       focus: "64% 50%",
     },
+    body: { festivities: "cards", border: "laurel", dyes: "house" },
     chromeStyle: "horizon",
     cardVariant: "soft",
     navigationVariant: "underline",
@@ -722,7 +774,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       surfaceColor: "#fffefa",
       textColor: "#2c2a1d",
       mutedColor: "#77725c",
-      borderRadius: "1.6rem",
+      borderRadius: "3px",
       buttonVariant: "solid",
       shadowStyle: "card",
     },
@@ -756,6 +808,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       photo: "/templates/hero/palm-and-teak.webp",
       focus: "34% 50%",
     },
+    body: { festivities: "reel", border: "frond", dyes: "house" },
     chromeStyle: "horizon",
     cardVariant: "shadow",
     navigationVariant: "pill",
@@ -769,7 +822,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       surfaceColor: "#fffdf9",
       textColor: "#20211c",
       mutedColor: "#6f7168",
-      borderRadius: "1.7rem",
+      borderRadius: "3px",
       buttonVariant: "solid",
       shadowStyle: "card",
     },
@@ -804,6 +857,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       photo: "/templates/hero/atoll-white.webp",
       focus: "74% 50%",
     },
+    body: { festivities: "reel", border: "lagoon", dyes: "house" },
     chromeStyle: "veil",
     cardVariant: "glass",
     navigationVariant: "ghost",
@@ -824,7 +878,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       surfaceColor: "#ffffff",
       textColor: "#1b2b2a",
       mutedColor: "#5c7976",
-      borderRadius: "1.3rem",
+      borderRadius: "3px",
       buttonVariant: "solid",
       shadowStyle: "card",
     },

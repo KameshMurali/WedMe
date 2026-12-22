@@ -1,7 +1,7 @@
 import type { Route } from "next";
 import Link from "next/link";
 
-import { ShapeMark } from "@/components/public/hero-shapes";
+import { ShapeClip } from "@/components/public/hero-shapes";
 import { SiteActivityTracker } from "@/components/public/site-activity-tracker";
 import { GuestBar, SiteHeader } from "@/components/public/site-header";
 import { isDarkColor } from "@/lib/color";
@@ -53,7 +53,12 @@ export function SiteShell({
       data-chrome={template.chromeStyle}
       data-hero-variant={template.heroVariant}
       data-embedded={embedded}
+      data-shape={template.hero.shape}
+      data-border={template.body.border}
+      data-festivities={template.body.festivities}
+      data-dyes={template.body.dyes}
     >
+      {template.hero.shape ? <ShapeClip shape={template.hero.shape} /> : null}
       {embedded ? null : (
         <a href="#content" className="ws-skip">
           Skip to the page
@@ -83,13 +88,11 @@ export function SiteShell({
       {/* A page has one <main>. Embedded, the page around this one has it. */}
       {embedded ? <div id="content">{children}</div> : <main id="content">{children}</main>}
 
-      <footer className="ws-footer">
+      <footer className="ws-footer ws-deep ws-woven">
         <div className="ws-wrap">
-          <ShapeMark shape={template.hero.shape} className="ws-mark" />
           <p className="ws-footer-names">{site.coupleNames}</p>
-          <p>
-            {[formatFullDay(site.weddingDate), site.locationSummary].filter(Boolean).join(" · ")}
-          </p>
+          <p>{formatFullDay(site.weddingDate)}</p>
+          {site.locationSummary ? <p>{site.locationSummary}</p> : null}
           {pages.length ? (
             <nav aria-label="All pages">
               <ul>

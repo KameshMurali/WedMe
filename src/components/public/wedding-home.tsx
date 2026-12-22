@@ -1,5 +1,4 @@
 import type { Route } from "next";
-import Image from "next/image";
 import Link from "next/link";
 
 import { hasOwnHeroMedia, HeroSection } from "@/components/public/hero";
@@ -33,7 +32,8 @@ import type { SiteSnapshot } from "@/types";
 export function WeddingHome({ snapshot, cover = false }: { snapshot: SiteSnapshot; cover?: boolean }) {
   const show = visibleSections(snapshot);
   const { site } = snapshot;
-  const { hero } = findTemplateByKey(snapshot.theme.templateKey);
+  const template = findTemplateByKey(snapshot.theme.templateKey);
+  const { hero } = template;
   const names = splitNames(site);
   // A headline that is a sentence rather than the two names.
   const sentence =
@@ -45,11 +45,15 @@ export function WeddingHome({ snapshot, cover = false }: { snapshot: SiteSnapsho
         <InvitationCover
           slug={site.slug}
           initials={initialsOf(site.coupleNames)}
-          mark={<ShapeMark shape={hero.shape} />}
+          mark={hero.shape ? <ShapeMark shape={hero.shape} /> : null}
         />
       ) : null}
       <HeroSection snapshot={snapshot} />
-      <WelcomeSection snapshot={snapshot} headline={sentence} />
+      <WelcomeSection
+        snapshot={snapshot}
+        headline={sentence}
+        photo={hasOwnHeroMedia(snapshot) ? { src: `/templates/hero/${template.key}.webp`, focus: hero.focus } : null}
+      />
       {show.events ? <EventsSection events={snapshot.events} slug={site.slug} title="The celebrations" /> : null}
       {show.schedule && !show.events ? <ScheduleSection items={snapshot.scheduleItems} title="The day" /> : null}
       {show.story ? (
@@ -70,7 +74,7 @@ export function WeddingHome({ snapshot, cover = false }: { snapshot: SiteSnapsho
       {show.films ? <VideoSection videos={snapshot.embeddedVideos} title="Films" /> : null}
       {show.gifts ? <RegistrySection links={snapshot.registryLinks} title="Gifts" /> : null}
       {show.rsvp ? (
-        <section className="ws-reply">
+        <section className="ws-reply ws-deep ws-woven">
           <div className="ws-wrap">
             <h2>Will you join us?</h2>
             <Link href={`/${site.slug}/rsvp` as Route} className="ws-btn">
@@ -78,20 +82,6 @@ export function WeddingHome({ snapshot, cover = false }: { snapshot: SiteSnapsho
             </Link>
           </div>
         </section>
-      ) : null}
-      {/* Once the couple's own picture has the opening, the design's photograph
-          closes the page instead of being lost. */}
-      {hasOwnHeroMedia(snapshot) ? (
-        <div className="ws-closing" aria-hidden="true">
-          <Image
-            src={`/templates/hero/${findTemplateByKey(snapshot.theme.templateKey).key}.webp`}
-            alt=""
-            fill
-            sizes="100vw"
-            className="ws-cover-fit"
-            style={{ objectPosition: hero.focus }}
-          />
-        </div>
       ) : null}
     </>
   );
