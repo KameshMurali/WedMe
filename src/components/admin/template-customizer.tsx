@@ -8,6 +8,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
+import { headingFontFace } from "@/lib/wedding-theme";
 import { updateTemplateThemeAction } from "@/actions/dashboard";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -135,11 +136,13 @@ const shadowStyleLabels: Record<string, string> = {
 };
 
 const headingFontLabels: Record<string, string> = {
-  display: "Display serif",
-  luxe: "Modern luxe serif",
-  tamil: "Tamil serif (Noto)",
-  arabic: "Arabic naskh (Noto)",
-  sc: "Chinese serif (Noto SC)",
+  display: "Book serif",
+  roman: "Carved roman",
+  luxe: "Engraved capitals",
+  royal: "Bold festive",
+  tamil: "Roman, with Tamil script",
+  arabic: "Roman, with Arabic script",
+  sc: "Book serif, with Chinese script",
 };
 
 const bodyFontLabels: Record<string, string> = {
@@ -215,6 +218,7 @@ export function TemplateCustomizer({
     handleSubmit,
     watch,
     setValue,
+    getValues,
     reset,
     formState: { isDirty },
   } = useForm<TemplateValues>({
@@ -257,6 +261,19 @@ export function TemplateCustomizer({
     if (template.key === selectedTemplateKey && !isDirty) return;
 
     const values: TemplateValues = { templateKey: template.key, ...template.themeDefaults };
+
+    // A new design brings its own colours and lettering. Somebody who has spent
+    // time on theirs is told before losing them, not after.
+    const current = getValues();
+    const customised = Object.entries(selectedTemplate?.themeDefaults ?? {}).some(
+      ([key, value]) => String(current[key as keyof TemplateValues]).toLowerCase() !== String(value).toLowerCase(),
+    );
+    if (
+      customised &&
+      !window.confirm(`${template.name} comes with its own colours and lettering, and will replace the ones you chose. Switch to it?`)
+    ) {
+      return;
+    }
 
     // shouldDirty:false — the template itself is being saved right now, so it
     // must NOT trip the "unsaved changes" bar (that's for later color tweaks).
@@ -322,7 +339,17 @@ export function TemplateCustomizer({
                   isSelected && "ring-2 ring-[color:var(--accent)] ring-offset-2 ring-offset-white",
                 )}
               >
-                <div className="relative h-36 w-full" style={{ background: template.previewGradient }}>
+                <div className="relative aspect-video w-full" style={{ background: template.previewGradient }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- a small static picture of known size. */}
+                  <img
+                    src={`/templates/${template.key}.webp`}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    width={960}
+                    height={540}
+                    className="absolute inset-0 h-full w-full object-cover"
+                  />
                   {isApplying ? (
                     <span className="absolute right-4 top-4 inline-flex items-center gap-2 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-[color:var(--text)] shadow-sm">
                       <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[color:var(--accent)] border-t-transparent" />
@@ -488,11 +515,14 @@ export function TemplateCustomizer({
               <p className="text-xs font-semibold uppercase tracking-[0.18em]" style={{ color: mutedColor }}>
                 {paletteKey}
               </p>
-              <h4 className="mt-3 break-words font-display text-3xl leading-tight" style={{ color: textColor }}>
-                KamMonBeginnings
+              <h4
+                className="mt-3 break-words text-3xl leading-tight"
+                style={{ color: textColor, fontFamily: `${headingFontFace(headingFontKey)}, Georgia, serif` }}
+              >
+                Your names
               </h4>
               <p className="mt-2 text-sm" style={{ color: mutedColor }}>
-                Kamesh & Monisha
+                Your date and your place
               </p>
               <div className="mt-5 flex flex-wrap gap-3">
                 <span

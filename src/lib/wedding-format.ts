@@ -68,7 +68,7 @@ export function daysUntil(weddingDate: string | Date, today: { year: number; mon
   const key = dayKey(weddingDate);
   if (!key) return null;
   const [year, month, day] = key.split("-").map(Number);
-  return Math.round((Date.UTC(year, month - 1, day) - Date.UTC(today.year, today.month, today.day)) / 86_400_000);
+  return Math.round((Date.UTC(year, month - 1, day) - Date.UTC(today.year, today.month - 1, today.day)) / 86_400_000);
 }
 
 export function countdownLine(days: number | null) {
@@ -129,10 +129,14 @@ export type CoupleNames = { first: string; joiner: string | null; second: string
  * printed underneath the opening screen instead.
  */
 export function splitNames(site: SiteSnapshot["site"]): CoupleNames {
-  const headline = site.headline?.trim() ?? "";
+  // Sign-up writes "A & B are getting married" for everybody. Under two names,
+  // a date and an RSVP button, the last three words say nothing new.
+  const headline = (site.headline?.trim() ?? "").replace(/\s+are getting married[.!]?$/i, "");
   const match = headline.match(/^(.+?)\s+(weds|&|and|\+)\s+(.+?)[.!]?$/i);
-  const short = (value: string) => value.length <= 32 && value.split(/\s+/).length <= 4;
-  if (match && short(match[1]) && short(match[3])) {
+  // Only their names count as names: "Asha and Dev invite you" is a sentence.
+  const known = new Set(site.coupleNames.toLowerCase().split(/[\s&]+/));
+  const isName = (value: string) => value.toLowerCase().split(/\s+/).every((word) => known.has(word));
+  if (match && isName(match[1]) && isName(match[3])) {
     const joiner = match[2].toLowerCase();
     return { first: match[1], joiner: joiner === "weds" ? "weds" : "&", second: match[3], headlineUsed: true };
   }

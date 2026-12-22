@@ -14,7 +14,7 @@ import {
   sectionOrder,
   workspaceResumeCookieName,
 } from "@/lib/constants";
-import { findTemplateByKey } from "@/lib/template-registry";
+import { findTemplateByKey, isPremiumTemplate } from "@/lib/template-registry";
 import {
   forgotPasswordSchema,
   loginSchema,
@@ -164,7 +164,12 @@ export async function registerAction(
     };
   }
 
-  const template = findTemplateByKey("classic-elegant");
+  // The design whose page they signed up from, when it is one a new account can
+  // use. A paid design is never handed out here, whatever the form says.
+  const requestedDesign = String(formData.get("design") ?? "");
+  const template = findTemplateByKey(
+    requestedDesign && !isPremiumTemplate(requestedDesign) ? requestedDesign : "classic-elegant",
+  );
   let passwordHash: string;
   let verificationToken: string;
 

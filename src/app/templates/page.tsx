@@ -30,7 +30,7 @@ export const dynamic = "force-static";
 export const metadata: Metadata = {
   title: "Wedding Website Templates · 16 Designs for Every Tradition",
   description:
-    "Sixteen wedding website designs, each built for a specific tradition: South Indian temple, Tamil kolam, North Indian palace, Nikkah, Christian chapel, Chinese double happiness, Khaleeji, Mediterranean, Tuscan, tropical and more. Switch any time without rebuilding your site.",
+    "Sixteen wedding website designs, each built for a specific tradition: South Indian temple, Tamil kolam, North Indian palace, Nikkah, Christian chapel, Chinese moon gate, Khaleeji, Mediterranean, Tuscan, tropical and more. Switch any time without rebuilding your site.",
   alternates: { canonical: "/templates" },
   openGraph: {
     title: "Wedding Website Templates · 16 Designs for Every Tradition",
@@ -72,7 +72,7 @@ export default function TemplatesIndexPage() {
           <SectionHeading
             eyebrow="Designs"
             title="Sixteen designs, each built for a tradition."
-            description="Not one design in sixteen colourways. A kolam is drawn at the threshold of a Tamil home; a gopuram crowns a South Indian temple; girih geometry belongs to a Nikkah and not to a chapel. Each design carries its own ornament, palette and typography. Your story, events and photos flow into any of them, so changing your mind costs one click."
+            description="Each one opens in its own way: through a chapel window, a haveli arch or a moon gate, over a lagoon, or out of the dark. Each has its own colours and lettering, and every one is built around your own photo. Your story, events and photographs carry over when you change your mind."
           />
           <div className="mt-8 flex flex-wrap gap-3">
             <Button asChild>
@@ -81,7 +81,7 @@ export default function TemplatesIndexPage() {
               </Link>
             </Button>
             <Button asChild variant="outline">
-              <Link href={"/kammonbeginnings" as Route}>See a real wedding site</Link>
+              <Link href={"/kammonbeginnings" as Route}>See a sample wedding</Link>
             </Button>
           </div>
         </section>

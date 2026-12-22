@@ -62,6 +62,7 @@ export function HeroSection({ snapshot }: { snapshot: SiteSnapshot }) {
       data-ground={hero.ground}
       data-shape={hero.shape}
       data-figure={hero.figure}
+      data-edge={hero.edge}
       data-own={own}
       style={style}
     >

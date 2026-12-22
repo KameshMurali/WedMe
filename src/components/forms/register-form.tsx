@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState, type FormEvent } from "react";
+import { useActionState, useEffect, useState, type FormEvent } from "react";
 
 import { registerAction } from "@/actions/auth";
 import { FormMessage } from "@/components/forms/form-message";
@@ -76,7 +76,17 @@ const initialFormValues: RegisterFormValues = {
   confirmPassword: "",
 };
 
-export function RegisterForm() {
+type Design = { key: string; name: string; isPremium: boolean };
+
+export function RegisterForm({ designs }: { designs: Design[] }) {
+  // Which design's page they came from (/register?design=temple-gold). Read in
+  // the browser so this page can stay static.
+  const [design, setDesign] = useState<Design | null>(null);
+  useEffect(() => {
+    const key = new URLSearchParams(window.location.search).get("design");
+    setDesign(designs.find((entry) => entry.key === key) ?? null);
+  }, [designs]);
+
   const [state, formAction] = useActionState(registerAction, initialActionState);
   const [formValues, setFormValues] = useState<RegisterFormValues>(initialFormValues);
   const [clientErrors, setClientErrors] = useState<Record<string, string>>({});
@@ -174,6 +184,21 @@ export function RegisterForm() {
 
   return (
     <form action={formAction} className="space-y-4" noValidate onSubmit={handleSubmit}>
+      {design ? (
+        <p className="rounded-2xl bg-stone-100 px-4 py-3 text-sm leading-6 text-stone-800">
+          <input type="hidden" name="design" value={design.key} />
+          {design.isPremium ? (
+            <>
+              <strong>{design.name}</strong> comes with the Together and Forever plans. Your site starts in Classic
+              Elegant, and you can move it across once you upgrade.
+            </>
+          ) : (
+            <>
+              Your site will start in <strong>{design.name}</strong>. You can change it at any time.
+            </>
+          )}
+        </p>
+      ) : null}
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <FieldLabel htmlFor="register-partner-one">Partner one name</FieldLabel>

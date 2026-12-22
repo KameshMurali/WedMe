@@ -38,6 +38,8 @@ export function heroStyle(ground: HeroGround, theme: Theme): CSSProperties {
     "--hero-ink": ink,
     "--hero-soft": ensureContrast(mixColors(ink, base, 0.78), [base], ink, 4.5),
     "--hero-line": ensureContrast(theme.accentColor, [base], ink, 2.6),
+    // The small word between the names: large, but still a word to be read.
+    "--hero-joiner": ensureContrast(theme.accentColor, [base], ink, 4),
     "--hero-link": dark ? ink : ensureContrast(theme.primaryColor, [base], ink, 4.5),
     "--hero-btn": button,
     "--hero-btn-ink": readableInkOn(button),

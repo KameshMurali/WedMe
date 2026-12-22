@@ -5,12 +5,16 @@ import { RegisterForm } from "@/components/forms/register-form";
 import { MarketingFooter } from "@/components/marketing/marketing-footer";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { templateRegistry } from "@/lib/template-registry";
 
 export const metadata: Metadata = {
   title: "Create your free wedding website · ToNewBeginning",
   description: "Create your free wedding website on ToNewBeginning.com. Set up multi-event timelines, RSVP forms, and a photo gallery in minutes. No credit card required.",
   alternates: { canonical: "/register" },
 };
+
+// What the form needs to say which design somebody arrived with.
+const designs = templateRegistry.map(({ key, name, tier }) => ({ key, name, isPremium: tier === "premium" }));
 
 export default function RegisterPage() {
   return (
@@ -34,7 +38,7 @@ export default function RegisterPage() {
             We’ll create your site in draft mode so you can customise everything before publishing.
           </p>
           <div className="mt-8">
-            <RegisterForm />
+            <RegisterForm designs={designs} />
           </div>
           <div className="mt-6 text-sm text-stone-500">
             <Link href="/" className="hover:text-stone-900">

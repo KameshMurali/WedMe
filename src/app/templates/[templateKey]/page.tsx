@@ -123,13 +123,14 @@ export default async function TemplateDetailPage({
                   ? "Available on the Together and Forever plans."
                   : "Available on every plan, including the free Hello plan."}{" "}
                 Your story, events, schedule, photos and guest messages are kept separately from the
-                design, so switching to another of the sixteen takes one click and nothing is lost.
+                design, so you can switch to another of the sixteen without entering anything twice.
               </p>
 
               <div className="mt-8 flex flex-wrap gap-3">
                 <Button asChild>
-                  <Link href={"/register" as Route}>
-                    Start with this design <ArrowRight className="h-4 w-4" />
+                  <Link href={`/register?design=${template.key}` as Route}>
+                    {template.tier === "premium" ? "Start your site" : "Start with this design"}{" "}
+                    <ArrowRight className="h-4 w-4" />
                   </Link>
                 </Button>
                 <Button asChild variant="outline">
@@ -156,8 +157,8 @@ export default async function TemplateDetailPage({
                 ))}
               </dl>
               <p className="mt-5 text-sm leading-7 text-[color:var(--muted)]">
-                Every colour here is a starting point, not a constraint. The customizer lets you
-                change any of them and keeps your choices when you switch designs.
+                These are the colours it starts with. You can change any of them, and your text stays
+                readable whatever you pick.
               </p>
             </div>
           </div>
@@ -168,7 +169,7 @@ export default async function TemplateDetailPage({
             reads a picture of a website as a blank rectangle. */}
         <section className="mt-12">
           <p className="section-shell pb-4 text-xs font-semibold uppercase tracking-[0.18em] text-[color:var(--muted)]">
-            A live preview, with sample content
+            The design itself, with a sample wedding in it
           </p>
           <SiteShell snapshot={snapshot} embedded>
             <WeddingHome snapshot={snapshot} />

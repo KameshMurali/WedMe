@@ -23,6 +23,9 @@ type TemplateHero = {
   ground: HeroGround;
   shape?: HeroShape;
   figure?: "kolam";
+  // How a horizon photo meets the page: a straight edge unless said otherwise,
+  // a shallow curve like the lip of a lagoon, or set in from the page's edges.
+  edge?: "curve" | "inset";
   // The design's own photograph. It holds the photo's place until the couple add
   // theirs; after that it closes the page, above the footer.
   photo: string;
@@ -503,7 +506,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     tier: "premium",
     name: "Crimson & Gold",
     description: "A round moon gate on lacquer crimson with a gold ring, for tea ceremonies and banquet evenings.",
-    mood: "Chinese double happiness",
+    mood: "Chinese moon gate",
     previewGradient: "linear-gradient(135deg, #fff7f4 0%, #f0c9a0 40%, #b3121e 100%)",
     heroVariant: "cinematic",
     hero: {
@@ -695,12 +698,13 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     key: "olive-grove",
     tier: "premium",
     name: "Olive Grove",
-    description: "The hills left whole, and your names below on wheat-coloured paper with olive and gold.",
+    description: "Your view set into wheat-coloured paper like a landscape on a wall, with your names centred beneath it.",
     mood: "Tuscan countryside",
     previewGradient: "linear-gradient(135deg, #fdfaf2 0%, #ddd0ac 44%, #6d7546 100%)",
     heroVariant: "destination",
     hero: {
       layout: "horizon",
+      edge: "inset",
       ground: "page",
       photo: "/templates/hero/olive-grove.webp",
       focus: "64% 50%",
@@ -789,12 +793,13 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     key: "atoll-white",
     tier: "premium",
     name: "Atoll White",
-    description: "A band of lagoon at the top and bright white space below, for a beach or overwater ceremony.",
+    description: "A curve of lagoon with bright white space beneath it, for a beach or overwater ceremony.",
     mood: "Island lagoon",
     previewGradient: "linear-gradient(135deg, #fbfdfd 0%, #cfe8e6 44%, #4d9c96 100%)",
     heroVariant: "destination",
     hero: {
       layout: "horizon",
+      edge: "curve",
       ground: "page",
       photo: "/templates/hero/atoll-white.webp",
       focus: "74% 50%",
