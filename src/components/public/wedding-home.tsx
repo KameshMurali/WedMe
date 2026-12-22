@@ -32,8 +32,7 @@ import type { SiteSnapshot } from "@/types";
 export function WeddingHome({ snapshot, cover = false }: { snapshot: SiteSnapshot; cover?: boolean }) {
   const show = visibleSections(snapshot);
   const { site } = snapshot;
-  const template = findTemplateByKey(snapshot.theme.templateKey);
-  const { hero } = template;
+  const { hero } = findTemplateByKey(snapshot.theme.templateKey);
   const names = splitNames(site);
   // A headline that is a sentence rather than the two names.
   const sentence =
@@ -52,7 +51,7 @@ export function WeddingHome({ snapshot, cover = false }: { snapshot: SiteSnapsho
       <WelcomeSection
         snapshot={snapshot}
         headline={sentence}
-        photo={hasOwnHeroMedia(snapshot) ? { src: `/templates/hero/${template.key}.webp`, focus: hero.focus } : null}
+        photo={hasOwnHeroMedia(snapshot) ? (hero.wide ?? hero) : null}
       />
       {show.events ? <EventsSection events={snapshot.events} slug={site.slug} title="The celebrations" /> : null}
       {show.schedule && !show.events ? <ScheduleSection items={snapshot.scheduleItems} title="The day" /> : null}

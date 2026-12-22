@@ -63,10 +63,13 @@ type TemplateHero = {
   // a shallow curve like the lip of a lagoon, or set in from the page's edges.
   edge?: "curve" | "inset";
   // The design's own photograph. It holds the photo's place until the couple add
-  // theirs; after that it closes the page, above the footer.
+  // theirs; after that it lies under the invitation card, one screen down.
   photo: string;
   // object-position for that photograph, so a phone keeps the subject in frame.
   focus: string;
+  // The same scene uncropped, where `photo` was cut to fit a doorway. It lies
+  // under the invitation once the couple's own picture has the opening.
+  wide?: { photo: string; focus: string };
 };
 
 type TemplateRegistryEntry = {
@@ -415,6 +418,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       shape: "cusped",
       photo: "/templates/hero/marigold-festive-arch.webp",
       focus: "50% 50%",
+      wide: { photo: "/templates/hero/marigold-festive.webp", focus: "62% 50%" },
     },
     body: { festivities: "arcade", border: "cusped", dyes: "ceremony" },
     chromeStyle: "radiant",
@@ -464,6 +468,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       shape: "keel",
       photo: "/templates/hero/emerald-pearl-arch.webp",
       focus: "50% 50%",
+      wide: { photo: "/templates/hero/emerald-pearl-wide.webp", focus: "78% 40%" },
     },
     body: { festivities: "arcade", border: "khatam", dyes: "house" },
     chromeStyle: "veil",

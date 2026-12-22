@@ -106,7 +106,7 @@ export function WelcomeSection({
 }: {
   snapshot: SiteSnapshot;
   headline: string | null;
-  photo: { src: string; focus: string } | null;
+  photo: { photo: string; focus: string } | null;
 }) {
   const { site } = snapshot;
   const { subtitle, tagline } = site;
@@ -123,7 +123,7 @@ export function WelcomeSection({
       {photo ? (
         <div className="ws-invite-photo" aria-hidden="true">
           <Image
-            src={photo.src}
+            src={photo.photo}
             alt=""
             fill
             sizes="100vw"
