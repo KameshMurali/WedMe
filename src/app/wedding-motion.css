@@ -191,6 +191,9 @@
 
   .ws-door-wall {
     fill: var(--wall);
+    /* Over the leaves by a hair, or the page shows as a thread around them. */
+    stroke: var(--wall);
+    stroke-width: 0.4;
   }
 
   .ws-door-line {

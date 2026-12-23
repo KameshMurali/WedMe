@@ -37,9 +37,10 @@ function star(x: number, y: number, r: number) {
 
 const JALI = Array.from({ length: 48 }, (_, i) => star(6.25 + (i % 6) * 17.5, 4 + Math.floor(i / 6) * 17.5, 8.75)).join("");
 
-// Ice-ray lattice, the broken-ice pattern of a Chinese window.
-const ICE =
-  "M50 12V112M0 40L50 28M0 78L50 90M18 35L26 84M50 58L22 60M100 40L50 28M100 78L50 90M82 35L74 84M50 58L78 60M26 84L20 112M74 84L80 112M30 33L26 12M70 33L74 12";
+// The lattice of a Chinese window, bars and small squares; the right leaf mirrors
+// the left.
+const LATTICE =
+  "M5 14V111M45 14V111M5 24H45M5 101H45M13 24V101M37 24V101M13 36H37M13 89H37M5 36H13M37 36H45M5 89H13M37 89H45M20 36V46H30V36M20 89V79H30V89M13 53H37M13 72H37M20 53V72M30 53V72M25 14V24M25 101V111M25 46V53M25 72V79";
 
 // One leaf of a carved door, drawn for the left; the right is its mirror. A
 // haveli's upper panel is a small cusped arch, a Gulf door's is square.
@@ -80,7 +81,11 @@ function Doorway({ kind, shape }: { kind: OpeningKind; shape: HeroShape }) {
               <rect x={side ? 50 : 0} width="50" height="125" fill={`url(#${clip}-wood)`} />
               {kind === "screen" || kind === "moon" ? (
                 <g clipPath={`url(#${clip}-${side})`}>
-                  <path d={kind === "screen" ? JALI : ICE} />
+                  {kind === "screen" ? (
+                    <path d={JALI} />
+                  ) : (
+                    <path d={LATTICE} transform={side ? "translate(100 0) scale(-1 1)" : undefined} />
+                  )}
                 </g>
               ) : (
                 <g transform={side ? "translate(100 0) scale(-1 1)" : undefined}>

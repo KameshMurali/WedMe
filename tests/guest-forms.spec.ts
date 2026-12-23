@@ -118,10 +118,13 @@ test("on a phone the names, the date and the reply are on the first screen", asy
     await page.setViewportSize({ width, height });
     for (const key of ["classic-elegant", "emerald-pearl", "crimson-gold", "temple-gold", "kolam-blush", "olive-grove"]) {
       await page.goto(`/dev/template-gallery/${key}/home`);
+      await page.locator(".ws-btn-hero").first().waitFor({ state: "attached" });
       const bottom = await page.evaluate(() => {
         // Where they come to rest, not where they are a moment into arriving.
         for (const animation of document.getAnimations()) {
-          if (animation.timeline === document.timeline) animation.finish();
+          // (A loading spinner never ends, and cannot be finished.)
+          const ends = Number.isFinite(Number(animation.effect?.getComputedTiming().endTime));
+          if (ends && animation.timeline === document.timeline) animation.finish();
         }
         const strip = document.querySelector(".ws-demo")?.getBoundingClientRect().height ?? 0;
         return document.querySelector(".ws-btn-hero")!.getBoundingClientRect().bottom - strip;
