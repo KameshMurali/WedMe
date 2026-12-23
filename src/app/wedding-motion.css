@@ -210,8 +210,9 @@
     transform-origin: 100% 50%;
   }
 
-  .ws-door-leaf rect {
-    fill: color-mix(in srgb, var(--wall) 82%, var(--metal));
+  .ws-door {
+    --wood: color-mix(in srgb, var(--wall) 74%, var(--metal));
+    --wood-dark: color-mix(in srgb, var(--wall) 94%, var(--metal));
   }
 
   .ws-door-leaf path {
@@ -219,8 +220,19 @@
     stroke-width: 0.45;
   }
 
+  .ws-door-leaf .ws-door-carved {
+    stroke: color-mix(in srgb, var(--metal) 38%, var(--wall));
+    stroke-width: 0.35;
+  }
+
   .ws-door-leaf circle {
     fill: var(--metal);
+  }
+
+  .ws-door-leaf .ws-door-ring {
+    fill: none;
+    stroke: var(--metal);
+    stroke-width: 0.6;
   }
 
   /* A leaf swinging away from you narrows, and catches less light. */

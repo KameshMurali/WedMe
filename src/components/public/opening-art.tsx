@@ -41,7 +41,17 @@ const JALI = Array.from({ length: 48 }, (_, i) => star(6.25 + (i % 6) * 17.5, 4 
 const ICE =
   "M50 12V112M0 40L50 28M0 78L50 90M18 35L26 84M50 58L22 60M100 40L50 28M100 78L50 90M82 35L74 84M50 58L78 60M26 84L20 112M74 84L80 112M30 33L26 12M70 33L74 12";
 
-const STUDS = Array.from({ length: 24 }, (_, i) => [8 + (i % 3) * 13, 36 + Math.floor(i / 3) * 11.4] as const);
+// One leaf of a carved door, drawn for the left; the right is its mirror. A
+// haveli's upper panel is a small cusped arch, a Gulf door's is square.
+const LEAF_FRAME = "M4.5 29H46.5V121.5H4.5ZM4.5 36.5H46.5M4.5 57H46.5M4.5 68H46.5M4.5 114.5H46.5M25.5 68V114.5";
+const LEAF_CARVED =
+  "M7.5 71H22.5V90H7.5ZM28.5 71H43.5V90H28.5ZM7.5 93H22.5V111.5H7.5ZM28.5 93H43.5V111.5H28.5Z" +
+  "M15 74L20 80.5L15 87L10 80.5ZM36 74L41 80.5L36 87L31 80.5ZM15 96L20 102.25L15 108.5L10 102.25ZM36 96L41 102.25L36 108.5L31 102.25Z";
+const LEAF_TOP: Partial<Record<OpeningKind, string>> = {
+  doors: "M12 54V47.5Q12.5 43.5 16.5 43.2Q17.5 40.6 21.5 40.8Q24 40.2 25.5 38.3Q27 40.2 29.5 40.8Q33.5 40.6 34.5 43.2Q38.5 43.5 39 47.5V54Z",
+  gate: "M8 39.5H43V54H8ZM11 42H40V51.5H11ZM25.5 42V51.5",
+};
+const STUDS = [33, 118].flatMap((y) => Array.from({ length: 8 }, (_, i) => [8 + i * 5, y] as const));
 
 function Doorway({ kind, shape }: { kind: OpeningKind; shape: HeroShape }) {
   const outline = shape === "moon" ? MOON : SHAPE_PATHS[shape];
@@ -51,6 +61,12 @@ function Doorway({ kind, shape }: { kind: OpeningKind; shape: HeroShape }) {
       <clipPath id={clip}>
         <path d={outline} />
       </clipPath>
+      {/* Lit from the crack between the leaves. */}
+      <linearGradient id={`${clip}-wood`} gradientUnits="userSpaceOnUse" x1="0" x2="100" y1="0" y2="0">
+        <stop offset="0" stopColor="var(--wood-dark)" />
+        <stop offset="0.5" stopColor="var(--wood)" />
+        <stop offset="1" stopColor="var(--wood-dark)" />
+      </linearGradient>
       <g clipPath={`url(#${clip})`}>
         {kind === "light" ? (
           <g className="ws-door-glass">
@@ -61,18 +77,20 @@ function Doorway({ kind, shape }: { kind: OpeningKind; shape: HeroShape }) {
         ) : (
           [0, 1].map((side) => (
             <g key={side} className="ws-door-leaf" data-side={side ? "right" : "left"}>
-              <rect x={side ? 50 : 0} width="50" height="125" />
+              <rect x={side ? 50 : 0} width="50" height="125" fill={`url(#${clip}-wood)`} />
               {kind === "screen" || kind === "moon" ? (
                 <g clipPath={`url(#${clip}-${side})`}>
                   <path d={kind === "screen" ? JALI : ICE} />
                 </g>
               ) : (
-                <>
-                  <path d={side ? "M55 34H95V121H55Z" : "M5 34H45V121H5Z"} />
+                <g transform={side ? "translate(100 0) scale(-1 1)" : undefined}>
+                  <path d={LEAF_FRAME} />
+                  <path className="ws-door-carved" d={`${LEAF_CARVED}${LEAF_TOP[kind] ?? ""}`} />
                   {STUDS.map(([x, y]) => (
-                    <circle key={`${x}-${y}`} cx={side ? 100 - x : x} cy={y + 2} r="1.25" />
+                    <circle key={`${x}-${y}`} cx={x} cy={y} r="0.85" />
                   ))}
-                </>
+                  <circle className="ws-door-ring" cx="42.5" cy="62.5" r="2.3" />
+                </g>
               )}
               <path d={side ? "M50 0V125" : "M49.9 0V125"} />
             </g>
