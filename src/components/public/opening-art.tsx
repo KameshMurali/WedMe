@@ -55,6 +55,7 @@ function Doorway({ kind, shape }: { kind: OpeningKind; shape: HeroShape }) {
         {kind === "light" ? (
           <g className="ws-door-glass">
             <rect width="100" height="125" />
+            <rect width="100" height="125" />
             <path d="M50 0V125M25 20V125M75 20V125M0 52H100M0 76H100M0 100H100M50 30a12 12 0 1 1 0 24a12 12 0 1 1 0-24" />
           </g>
         ) : (
@@ -206,22 +207,22 @@ function Branch() {
   );
 }
 
-// One palm frond: a curved rib with its leaflets hanging from it.
+// One palm frond: a curved rib with its narrow leaflets hanging from it.
 const FROND = (() => {
-  const parts: string[] = [];
-  for (let i = 0; i < 24; i += 1) {
-    const along = i / 23;
-    const x = along * 210;
-    const y = -Math.sin(along * 1.9) * 34;
-    const length = 66 * Math.sin(0.35 + along * 2.45) + 8;
+  const parts = ["M0 1.6Q90-46 176-24Q90-44 0-1.6Z"];
+  for (let i = 1; i < 30; i += 1) {
+    const along = i / 29;
+    const x = along * 176;
+    const y = -86 * along * (1 - along) - 24 * along * along;
+    const length = 62 * Math.sin(0.3 + along * 2.3) + 10;
     for (const side of [-1, 1]) {
-      const lean = 0.95 - along * 0.55;
-      const tipX = x + length * Math.cos(lean);
-      const tipY = y + side * length * Math.sin(lean) + length * 0.16;
-      const midX = x + length * 0.42;
-      const midY = y + side * length * 0.52;
+      const lean = 1.02 - along * 0.6;
+      const [reachX, reachY] = [length * Math.cos(lean), side * length * Math.sin(lean) + length * 0.2];
+      const [tipX, tipY] = [x + reachX, y + reachY];
+      // Widest a third of the way out, then drawn to a point.
+      const [midX, midY] = [x + reachX * 0.4, y + reachY * 0.34];
       parts.push(
-        `M${round(x)} ${round(y)}Q${round(midX - 5)} ${round(midY + side * 5)} ${round(tipX)} ${round(tipY)}Q${round(midX + 4)} ${round(midY - side * 3)} ${round(x + 5)} ${round(y)}Z`,
+        `M${round(x)} ${round(y)}Q${round(midX - 2.4)} ${round(midY + side * 2)} ${round(tipX)} ${round(tipY)}Q${round(midX + 2.6)} ${round(midY - side * 2)} ${round(x + 2.4)} ${round(y)}Z`,
       );
     }
   }
@@ -231,14 +232,18 @@ const FROND = (() => {
 function Fronds() {
   // Where each is rooted, which way it lies over the page, and which way it leaves.
   const placed = [
-    [-128, -90, 28, -74],
-    [128, -96, 152, 74],
-    [-134, 0, -4, -80],
-    [134, 6, 184, 80],
-    [-124, 104, -38, -70],
-    [126, 104, 218, 70],
-    [-30, 142, -84, -96],
-    [34, -142, 98, 96],
+    [-118, -104, 40, -96],
+    [118, -104, 142, 96],
+    [-124, -34, 12, -98],
+    [124, -30, 170, 98],
+    [-122, 40, -10, -96],
+    [122, 44, 192, 96],
+    [-112, 112, -42, -92],
+    [112, 112, 222, 92],
+    [-34, -128, 74, -112],
+    [36, 130, -104, -112],
+    [40, -130, 108, 112],
+    [-38, 132, -72, 112],
   ];
   return (
     <svg className="ws-fronds" viewBox="-100 -100 200 200" preserveAspectRatio="xMidYMid slice">

@@ -119,6 +119,10 @@ test("on a phone the names, the date and the reply are on the first screen", asy
     for (const key of ["classic-elegant", "emerald-pearl", "crimson-gold", "temple-gold", "kolam-blush", "olive-grove"]) {
       await page.goto(`/dev/template-gallery/${key}/home`);
       const bottom = await page.evaluate(() => {
+        // Where they come to rest, not where they are a moment into arriving.
+        for (const animation of document.getAnimations()) {
+          if (animation.timeline === document.timeline) animation.finish();
+        }
         const strip = document.querySelector(".ws-demo")?.getBoundingClientRect().height ?? 0;
         return document.querySelector(".ws-btn-hero")!.getBoundingClientRect().bottom - strip;
       });
