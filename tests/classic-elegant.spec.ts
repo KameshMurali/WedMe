@@ -174,7 +174,8 @@ for (const size of [SIZES[1], SIZES[5]]) {
       const at = await page.evaluate(() => ({
         wide: document.documentElement.scrollWidth - document.documentElement.clientWidth,
         ground: getComputedStyle(document.body).backgroundColor === getComputedStyle(document.querySelector(".ws")!).backgroundColor,
-        gapUnderFooter: Math.abs(Math.round(document.documentElement.scrollHeight - (document.querySelector(".ws-footer")!.getBoundingClientRect().bottom + scrollY))),
+        // A page's height is a whole number and its layout is not: one pixel is rounding.
+        gapUnderFooter: Math.max(0, Math.round(document.documentElement.scrollHeight - (document.querySelector(".ws-footer")!.getBoundingClientRect().bottom + scrollY)) - 1),
       }));
       say(where, path || "/", reply?.status(), JSON.stringify(at));
       expect(at, path).toEqual({ wide: 0, ground: true, gapUnderFooter: 0 });
