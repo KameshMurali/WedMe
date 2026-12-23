@@ -114,6 +114,19 @@ for (const size of WINDOWS) {
   });
 }
 
+test("all eight ceremony photographs are ready before their slides arrive", async ({ page }) => {
+  await open(page, WINDOWS[5]);
+  const top = await page.locator(".ceremony-track").evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+  await scrollTo(page, top);
+  await expect
+    .poll(() =>
+      page
+        .locator(".ceremony-field img")
+        .evaluateAll((els) => (els as HTMLImageElement[]).filter((img) => img.complete && img.naturalWidth > 0).length),
+    )
+    .toBe(8);
+});
+
 test("the progress line follows the scroll", async ({ page }) => {
   await open(page, WINDOWS[1]);
   const line = page.locator(".scroll-progress-hairline");

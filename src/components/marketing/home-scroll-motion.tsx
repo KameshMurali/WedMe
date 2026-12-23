@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-// The homepage's two jobs that CSS cannot do for every visitor.
+// The homepage's three jobs that CSS cannot do for every visitor.
 //
 // 1. MEASURE THE GUEST DECK. The three cards pile up at every width now, and a
 //    phone card can be taller than the screen. globals.css pins each one by its
@@ -15,6 +15,10 @@ import { useEffect } from "react";
 //    keyframes, scrubbed by --p (0 to 1) from one passive listener. Everywhere
 //    else this half never starts, so the browsers that can run the page off the
 //    main thread still do.
+//
+// 3. FETCH THE CEREMONY PHOTOGRAPHS TOGETHER. They are lazy, and seven of the
+//    eight wait outside the stage, so each one was only requested as its slide
+//    arrived and a phone showed a bare colour panel first.
 //
 // Renders nothing, and the page is complete without it: every rule it unlocks
 // sits behind an attribute only this file sets.
@@ -45,6 +49,24 @@ function measureDeck() {
     observer.disconnect();
     delete deck.dataset.deck;
   };
+}
+
+function loadCeremonyPhotos() {
+  const track = document.querySelector(".ceremony-track");
+  if (!track) return () => {};
+
+  // One screen early, so nobody who leaves from the hero pays for them.
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      for (const photo of track.querySelectorAll("img")) photo.loading = "eager";
+      observer.disconnect();
+    },
+    { rootMargin: "100% 0px" },
+  );
+  observer.observe(track);
+
+  return () => observer.disconnect();
 }
 
 function driveFromScroll() {
@@ -153,6 +175,7 @@ function driveFromScroll() {
 
 export function HomeScrollMotion() {
   useEffect(() => measureDeck(), []);
+  useEffect(() => loadCeremonyPhotos(), []);
 
   useEffect(() => {
     if (CSS.supports(TIMELINES)) return;
