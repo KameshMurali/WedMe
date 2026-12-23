@@ -17,6 +17,7 @@ import {
 } from "@/components/public/sections";
 import { findTemplateByKey } from "@/lib/template-registry";
 import { splitNames } from "@/lib/wedding-format";
+import { suiteFor } from "@/lib/wedding-suite";
 import { visibleSections } from "@/lib/wedding-sections";
 import type { SiteSnapshot } from "@/types";
 
@@ -42,7 +43,8 @@ export function WeddingHome({ snapshot, cover }: { snapshot: SiteSnapshot; cover
   // The page ends on a photograph of theirs. The first few lead the wall above
   // it, so the last one in the album is the one a guest has seen least.
   const album = snapshot.mediaAssets.filter((asset) => asset.category === "GALLERY");
-  const closing = show.photos && album.length > 1 ? album[album.length - 1].url : null;
+  const last = album.filter((asset) => asset.url !== hero.photo && asset.url !== designPhoto.photo).at(-1);
+  const closing = show.photos && album.length > 1 && last ? last.url : null;
 
   return (
     <>
@@ -57,6 +59,7 @@ export function WeddingHome({ snapshot, cover }: { snapshot: SiteSnapshot; cover
           events={snapshot.events}
           slug={site.slug}
           title="The celebrations"
+          suite={suiteFor(snapshot)}
           alreadyShown={[hero.photo, designPhoto.photo]}
         />
       ) : null}

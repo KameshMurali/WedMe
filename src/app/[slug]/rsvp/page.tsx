@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 
 import { RsvpForm } from "@/components/forms/rsvp-form";
 import { JsonLd } from "@/components/json-ld";
-import { PageTitle } from "@/components/public/sections";
+import { ReplyPage } from "@/components/public/sections";
 import { SiteShell } from "@/components/public/site-shell";
 import { rsvpEvents } from "@/lib/rsvp-events";
 import { visibleSections } from "@/lib/wedding-sections";
@@ -48,18 +48,15 @@ export default async function RsvpPage({ params }: { params: Promise<{ slug: str
     <>
     <JsonLd data={breadcrumbSchema} />
     <SiteShell snapshot={snapshot} activeHref={`/${slug}/rsvp`}>
-      <PageTitle title="Will you join us?" />
-      <section className="ws-section">
-        <div className="ws-wrap">
-          <RsvpForm
-            slug={slug}
-            isOpen={show.rsvp}
-            partnerOneName={partnerOneName}
-            partnerTwoName={partnerTwoName}
-            events={show.events ? rsvpEvents(snapshot.events) : []}
-          />
-        </div>
-      </section>
+      <ReplyPage snapshot={snapshot}>
+        <RsvpForm
+          slug={slug}
+          isOpen={show.rsvp}
+          partnerOneName={partnerOneName}
+          partnerTwoName={partnerTwoName}
+          events={show.events ? rsvpEvents(snapshot.events) : []}
+        />
+      </ReplyPage>
     </SiteShell>
     </>
   );

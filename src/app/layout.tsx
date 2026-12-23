@@ -50,6 +50,7 @@ import { NavProgress } from "@/components/ui/nav-progress";
 import "@/app/globals.css";
 import "@/app/wedding-site.css";
 import "@/app/wedding-motion.css";
+import "@/app/wedding-suite.css";
 import { siteUrl } from "@/lib/constants";
 import { env } from "@/lib/env";
 

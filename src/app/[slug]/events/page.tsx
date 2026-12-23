@@ -5,6 +5,7 @@ import { JsonLd } from "@/components/json-ld";
 import { EventsSection, NothingYet, PageTitle } from "@/components/public/sections";
 import { SiteShell } from "@/components/public/site-shell";
 import { visibleSections } from "@/lib/wedding-sections";
+import { suiteFor } from "@/lib/wedding-suite";
 import { getPublishedSiteSnapshot } from "@/server/services/site-snapshot";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -70,7 +71,7 @@ export default async function EventsPage({ params }: { params: Promise<{ slug: s
       ))}
       <SiteShell snapshot={snapshot} activeHref={`/${slug}/events`}>
         <PageTitle title="The celebrations" />
-        {show.events ? <EventsSection events={snapshot.events} slug={slug} /> : <NothingYet slug={slug} />}
+        {show.events ? <EventsSection events={snapshot.events} slug={slug} suite={suiteFor(snapshot)} /> : <NothingYet slug={slug} />}
       </SiteShell>
     </>
   );

@@ -60,7 +60,14 @@ type TemplateRegistryEntry = {
   // How the opening screen is composed. See components/public/hero.tsx.
   hero: TemplateHero;
   // Everything after it.
-  body: { festivities: FestivityLayout };
+  body: {
+    festivities: FestivityLayout;
+    // The design carries one set of stationery through every page: the couple's
+    // monogram, photographs mounted like the first one, headings set in the
+    // middle, the wedding day on its own dark ground and the reply as a card.
+    // Styled in app/wedding-suite.css.
+    suite?: "monogram";
+  };
   // Drives the page chrome: backdrop, footer panel and header treatment.
   // These used to be switch statements over template keys, written when there
   // were five templates; the eleven added since all fell through to the
@@ -103,7 +110,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       photo: "/templates/hero/classic-elegant.webp",
       focus: "84% 50%",
     },
-    body: { festivities: "pair" },
+    body: { festivities: "pair", suite: "monogram" },
     chromeStyle: "wash",
     cardVariant: "glass",
     navigationVariant: "pill",

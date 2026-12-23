@@ -1,0 +1,772 @@
+/* THE STATIONERY SUITE
+   ===========================================================================
+   For a design whose registry entry says `suite: "monogram"`. An invitation of
+   this kind comes as a set: the card, the envelope, the reply card, all with one
+   mark on them, one gold line round them and everything set down the middle. So
+   does the site. The first screen was already mounted like a print; this carries
+   that through to the last one.
+
+   Loaded after wedding-site.css and wedding-motion.css and only ever adds to
+   them. The attribute is doubled where a rule has to outrank a layout's own.
+   No colour is named here: all of it is the couple's palette. */
+
+.ws[data-suite="monogram"] {
+  --mat: 7px;
+  --gold: var(--accent-line);
+  /* The line sits outside the mat, so the uncovering must run past the box. */
+  --veil-to: inset(-2px -2px -2px -2px);
+  --line-from: 50%;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="monogram"] {
+    --mat: 12px;
+  }
+}
+
+.ws[data-suite="monogram"] .ws-deep {
+  --gold: var(--accent-line);
+}
+
+/* --- The monogram ---------------------------------------------------------- */
+
+.ws-crest {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  margin-inline: auto;
+  color: var(--accent-line);
+}
+
+.ws-crest svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ws-crest-stem {
+  stroke: currentColor;
+  stroke-width: 0.9;
+  stroke-linecap: round;
+}
+
+.ws-crest-leaf {
+  fill: currentColor;
+}
+
+.ws-crest > span {
+  position: relative;
+  font-family: var(--font-heading-face), Georgia, serif;
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.ws-crest-row {
+  padding-top: 40px;
+}
+
+.ws-crest-row .ws-crest {
+  width: 76px;
+  height: 76px;
+}
+
+.ws-crest-row .ws-crest > span {
+  font-size: 1.125rem;
+}
+
+@media (min-width: 900px) {
+  .ws-crest {
+    width: 128px;
+    height: 128px;
+  }
+
+  .ws-crest > span {
+    font-size: 1.875rem;
+  }
+
+  .ws-crest-row {
+    padding-top: 64px;
+  }
+
+  .ws-crest-row .ws-crest {
+    width: 96px;
+    height: 96px;
+  }
+
+  .ws-crest-row .ws-crest > span {
+    font-size: 1.4375rem;
+  }
+}
+
+/* --- The first screen ------------------------------------------------------ */
+
+.ws[data-suite] .ws-names > small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+}
+
+.ws[data-suite] .ws-names > small::before,
+.ws[data-suite] .ws-names > small::after {
+  content: "";
+  width: clamp(28px, 12cqi, 72px);
+  height: 1px;
+  background: var(--hero-line);
+}
+
+@media (min-width: 900px) {
+  /* The card's own edge, all the way round. */
+  .ws[data-suite] .ws-hero::after {
+    content: "";
+    position: absolute;
+    inset: 18px;
+    z-index: 1;
+    border: 1px solid var(--hero-line);
+    outline: 1px solid color-mix(in srgb, var(--hero-line) 42%, transparent);
+    outline-offset: -7px;
+    pointer-events: none;
+  }
+
+  .ws[data-suite] .ws-hero[data-layout="plate"] {
+    text-align: center;
+  }
+
+  .ws[data-suite] .ws-hero[data-layout="plate"] .ws-hero-actions.ws-hero-actions {
+    justify-content: center;
+  }
+
+  .ws[data-suite] .ws-hero[data-layout="plate"] .ws-names {
+    --names-max: clamp(4rem, 7.6vw, 7.5rem);
+  }
+}
+
+/* A phone held sideways: beside each other, or the names are under the fold. */
+@media (max-width: 899.98px) and (max-height: 500px) and (orientation: landscape) {
+  .ws[data-suite] .ws-hero[data-layout="plate"] .ws-hero-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: center;
+    gap: 28px;
+    padding: 14px var(--pad);
+  }
+
+  .ws[data-suite] .ws-hero[data-layout="plate"] .ws-hero-words {
+    order: 1;
+    padding: 0;
+  }
+
+  .ws[data-suite] .ws-hero[data-layout="plate"] .ws-hero-photo {
+    order: 2;
+    height: clamp(200px, calc(100svh - var(--header-h) - 66px), 320px);
+    margin: 0;
+  }
+
+  .ws[data-suite] .ws-hero[data-layout="plate"] .ws-names {
+    --names-max: 2.625rem;
+  }
+
+  .ws[data-suite] .ws-hero[data-layout="plate"] .ws-hero-facts {
+    margin-top: 8px;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+
+  .ws[data-suite] .ws-hero[data-layout="plate"] .ws-hero-actions {
+    margin-top: 10px;
+  }
+
+  .ws[data-suite] .ws-btn-hero.ws-btn {
+    min-height: 44px;
+  }
+}
+
+/* --- The invitation -------------------------------------------------------- */
+
+.ws[data-suite] .ws-invite-words {
+  padding-block: 56px 64px;
+}
+
+.ws[data-suite] .ws-invite-lead {
+  margin-top: 26px;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite] .ws-invite-words {
+    padding-block: 104px 112px;
+  }
+
+  .ws[data-suite] .ws-invite-lead {
+    margin-top: 40px;
+  }
+}
+
+/* --- Headings, down the middle --------------------------------------------- */
+
+.ws[data-suite] :is(.ws-section h2, .ws-page-title h1, .ws-card h1) {
+  text-align: center;
+}
+
+/* One line with a bead on it, cut from a single block of the metal. */
+.ws[data-suite] :is(.ws-section h2, .ws-page-title h1)::after {
+  content: "";
+  display: block;
+  width: 148px;
+  height: 11px;
+  margin: 20px auto 0;
+  background: var(--gold);
+  clip-path: polygon(0 45%, 46.3% 45%, 50% 0, 53.7% 45%, 100% 45%, 100% 55%, 53.7% 55%, 50% 100%, 46.3% 55%, 0 55%);
+}
+
+.ws[data-suite] .ws-section {
+  padding-top: 72px;
+}
+
+.ws[data-suite][data-suite] .ws-section h2 {
+  --below: 28px;
+}
+
+.ws[data-suite] .ws-page-title {
+  padding-top: 18px;
+  text-align: center;
+}
+
+.ws[data-suite] .ws-page-title p {
+  margin-inline: auto;
+}
+
+.ws[data-suite] .ws-page-title + .ws-section {
+  padding-top: 36px;
+}
+
+.ws[data-suite] :is(.ws-section-action, .ws-lead) {
+  margin-inline: auto;
+  text-align: center;
+}
+
+.ws[data-suite] .ws-nothing {
+  text-align: center;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite] .ws-section {
+    padding-top: 120px;
+  }
+
+  .ws[data-suite][data-suite] .ws-section h2 {
+    --below: 48px;
+  }
+
+  .ws[data-suite] :is(.ws-section h2, .ws-page-title h1)::after {
+    width: 200px;
+    margin-top: 26px;
+  }
+
+  .ws[data-suite] .ws-page-title {
+    padding-top: 28px;
+  }
+
+  .ws[data-suite] .ws-page-title + .ws-section {
+    padding-top: 64px;
+  }
+
+  .ws[data-suite] .ws-section[data-split="true"] > .ws-wrap {
+    display: block;
+  }
+}
+
+/* Every other part of the page on a slightly deeper sheet, edged in gold. */
+.ws[data-suite] .ws-section:is([data-section="story"], [data-section="travel"], [data-section="gifts"]) {
+  margin-top: 72px;
+  padding-bottom: 72px;
+  background: var(--tint);
+  border-block: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+}
+
+/* On its own page there is nothing for it to be set against. */
+.ws[data-suite] .ws-page-title + .ws-section[data-section] {
+  margin-top: 0;
+  padding-bottom: 0;
+  background: none;
+  border: 0;
+}
+
+.ws[data-suite] :is(.ws-reply, .ws-footer) {
+  margin-top: 72px;
+}
+
+.ws[data-suite] .ws-section[data-section="gifts"] + .ws-reply,
+.ws[data-suite] :has(> .ws-reply:last-child) + .ws-footer {
+  margin-top: 0;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite] .ws-section:is([data-section="story"], [data-section="travel"], [data-section="gifts"]) {
+    margin-top: 120px;
+    padding-block: 112px;
+  }
+
+  .ws[data-suite] .ws-page-title + .ws-section[data-section] {
+    margin-top: 0;
+    padding-block: 64px 0;
+  }
+
+  .ws[data-suite] :is(.ws-reply, .ws-footer) {
+    margin-top: 120px;
+  }
+}
+
+/* --- Photographs, mounted --------------------------------------------------- */
+
+/* A border for the mat and an outline for the line: the picture moves inside
+   its frame, and this way it is clipped at the mat and never over it. */
+.ws[data-suite] :is(.ws-event-image, .ws-chapter-image, .ws-film, .ws-wall li, .ws-memories-media) {
+  border: var(--mat) solid var(--surface);
+  outline: 1px solid var(--gold);
+}
+
+.ws[data-suite] .ws-section[data-section="story"] .ws-chapter-image {
+  border-color: var(--background);
+}
+
+.ws[data-suite] .ws-wall {
+  gap: 10px;
+}
+
+.ws[data-suite] .ws-wall li {
+  border-width: 5px;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite] .ws-wall {
+    gap: 18px;
+  }
+
+  .ws[data-suite] .ws-wall li {
+    border-width: 9px;
+  }
+}
+
+/* --- The celebrations ------------------------------------------------------- */
+
+.ws[data-suite] .ws-fest-day h3 {
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: 28px;
+  padding-top: 22px;
+  text-align: center;
+  font-size: clamp(1.875rem, 1.6rem + 1.1vw, 2.5rem);
+}
+
+.ws[data-suite] .ws-fest-day + .ws-fest-day {
+  margin-top: 56px;
+}
+
+.ws[data-suite] .ws-fest-events {
+  gap: 52px;
+}
+
+.ws[data-suite] .ws-event-image {
+  margin-bottom: 24px;
+}
+
+.ws[data-suite][data-festivities] .ws-fest-events .ws-event-image {
+  aspect-ratio: 5 / 4;
+}
+
+/* The wedding day: the one the others lead to. */
+.ws[data-suite] .ws-fest-grand {
+  position: relative;
+  padding-block: 64px 72px;
+}
+
+.ws[data-suite] .ws-fest-grand::after {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border: 1px solid color-mix(in srgb, var(--gold) 58%, transparent);
+  pointer-events: none;
+}
+
+.ws[data-suite] .ws-fest-grand h3 {
+  margin-block: 14px 36px;
+  padding-top: 0;
+  border-top: 0;
+  font-size: clamp(2.75rem, 2rem + 3.2vw, 5rem);
+  line-height: 1.05;
+}
+
+.ws[data-suite] .ws-fest-grand h3::before {
+  display: none;
+}
+
+.ws[data-suite] .ws-fest-grand h3 small {
+  margin-top: 6px;
+  font-size: 1.125rem;
+  color: var(--accent-line);
+}
+
+.ws[data-suite] .ws-fest-grand + .ws-wrap .ws-section-action {
+  margin-top: 28px;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite] .ws-fest-day + .ws-fest-day {
+    margin-top: 96px;
+  }
+
+  .ws[data-suite] .ws-fest-day h3 {
+    margin-bottom: 44px;
+    padding-top: 30px;
+  }
+
+  .ws[data-suite] .ws-fest-grand {
+    padding-block: 104px 120px;
+  }
+
+  .ws[data-suite] .ws-fest-grand::after {
+    inset: 20px;
+  }
+
+  .ws[data-suite] .ws-fest-grand h3 {
+    margin-block: 24px 64px;
+    padding-top: 0;
+  }
+
+  .ws[data-suite] .ws-fest-grand + .ws-wrap .ws-section-action {
+    margin-top: 40px;
+  }
+
+  /* Level, the way a formal card is set. */
+  .ws[data-suite][data-festivities="pair"] .ws-fest-events:not([data-count="1"]) .ws-event:nth-child(even) {
+    margin-top: 0;
+  }
+
+  .ws[data-suite][data-festivities="pair"] .ws-fest-events:not([data-count="1"]) {
+    gap: 80px clamp(40px, 5vw, 80px);
+  }
+
+  .ws[data-suite][data-festivities="pair"] .ws-fest-events[data-count="1"] .ws-event-image {
+    margin-bottom: 0;
+    aspect-ratio: 5 / 4;
+  }
+
+  /* An odd one at the end stands in the middle of its row. */
+  .ws[data-suite][data-festivities="pair"] .ws-fest-events:not([data-count="1"]) .ws-event:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    width: calc(50% - clamp(20px, 2.5vw, 40px));
+    margin-inline: auto;
+  }
+}
+
+/* --- The schedule ------------------------------------------------------------ */
+
+@media (min-width: 900px) {
+  .ws[data-suite] .ws-section[data-section="schedule"] .ws-section-body {
+    max-width: 980px;
+    margin-inline: auto;
+  }
+}
+
+.ws[data-suite] .ws-day {
+  border-top-color: var(--gold);
+}
+
+/* --- Story -------------------------------------------------------------------- */
+
+.ws[data-suite] .ws-chapters {
+  gap: 48px;
+}
+
+.ws[data-suite] .ws-chapters:not(.ws-chapters-long) {
+  text-align: center;
+}
+
+.ws[data-suite] .ws-chapters:not(.ws-chapters-long) .ws-chapter-text > p:last-child {
+  max-width: 40ch;
+  margin-inline: auto;
+}
+
+.ws[data-suite] .ws-chapters .ws-kicker {
+  color: var(--primary-text);
+}
+
+@media (max-width: 899.98px) {
+  .ws[data-suite] .ws-chapters li:nth-child(n) .ws-chapter-image {
+    aspect-ratio: 5 / 4;
+    margin-inline: 0;
+  }
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite][data-suite] .ws-chapters:not(.ws-chapters-long) {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 56px clamp(28px, 3.4vw, 52px);
+  }
+
+  .ws[data-suite][data-suite] .ws-chapters:not(.ws-chapters-long)[data-count="1"] {
+    max-width: 640px;
+    margin-inline: auto;
+  }
+
+  .ws[data-suite][data-suite] .ws-chapters:not(.ws-chapters-long) > li:nth-child(n) {
+    grid-column: auto;
+    margin-top: 0;
+  }
+
+  .ws[data-suite][data-suite] .ws-chapters:not(.ws-chapters-long) > li:nth-child(n) > div:has(.ws-chapter-image) {
+    display: block;
+  }
+
+  .ws[data-suite][data-suite] .ws-chapters:not(.ws-chapters-long) > li:nth-child(n) .ws-chapter-image {
+    aspect-ratio: 4 / 5;
+    margin-bottom: 28px;
+  }
+
+  .ws[data-suite] .ws-chapters-long {
+    gap: 96px;
+  }
+
+  .ws[data-suite] .ws-chapters-long li > div:has(.ws-chapter-image) {
+    align-items: center;
+  }
+}
+
+/* --- What to wear -------------------------------------------------------------- */
+
+.ws[data-suite] .ws-dress > li {
+  padding-top: 0;
+  border-top: 0;
+  text-align: center;
+}
+
+.ws[data-suite] .ws-dress > li > p:last-child {
+  max-width: 40ch;
+  margin-inline: auto;
+}
+
+/* Cut from the cloth, each under the edge of the next. */
+.ws[data-suite] .ws-swatches {
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.ws[data-suite] .ws-swatches li {
+  width: 46px;
+  height: 46px;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--text) 16%, transparent),
+    0 0 0 3px var(--background),
+    0 0 0 4px var(--gold);
+}
+
+.ws[data-suite] .ws-swatches li + li {
+  margin-left: -4px;
+}
+
+/* --- Travel, questions, gifts ---------------------------------------------------- */
+
+.ws[data-suite] .ws-rows > div {
+  border-top-color: var(--gold);
+}
+
+.ws[data-suite] .ws-section[data-section="questions"] .ws-section-body {
+  max-width: 820px;
+  margin-inline: auto;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite] .ws-rows {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 52px clamp(32px, 4vw, 60px);
+  }
+
+  .ws[data-suite] .ws-rows > div {
+    display: block;
+    padding-block: 24px 0;
+  }
+
+  .ws[data-suite] .ws-rows dd {
+    margin-top: 10px;
+  }
+
+  .ws[data-suite] .ws-gifts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+    margin-top: 40px;
+  }
+
+  .ws[data-suite] .ws-gifts li,
+  .ws[data-suite] .ws-gifts li:last-child {
+    border: 1px solid var(--gold);
+    background: var(--surface);
+  }
+
+  .ws[data-suite] .ws-gifts a {
+    height: 100%;
+    padding: 34px 56px 34px 32px;
+  }
+
+  .ws[data-suite] .ws-gifts svg {
+    right: 24px;
+    top: 40px;
+  }
+}
+
+/* --- The reply card, and every other form ------------------------------------------ */
+
+.ws-card-page {
+  padding-block: 20px 0;
+}
+
+.ws-card,
+.ws[data-suite] .ws-section > .ws-wrap > :is(.ws-form, .ws-done) {
+  position: relative;
+  max-width: 760px;
+  margin-inline: auto;
+  padding: 40px 24px 36px;
+  background: var(--surface);
+  border: 1px solid var(--accent-line);
+  outline: 1px solid color-mix(in srgb, var(--accent-line) 45%, transparent);
+  outline-offset: -7px;
+}
+
+.ws-card header {
+  margin-bottom: 34px;
+  text-align: center;
+}
+
+.ws-card-names {
+  margin-top: 16px;
+  font-family: var(--font-heading-face), Georgia, serif;
+  font-size: clamp(1.875rem, 1.5rem + 1.8vw, 2.875rem);
+  font-weight: 500;
+  line-height: 1.12;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.ws-card-names small {
+  font-size: 0.66em;
+  color: var(--primary-text);
+}
+
+.ws-card-facts {
+  margin-top: 10px;
+  color: var(--muted);
+}
+
+.ws-card-facts span {
+  display: block;
+}
+
+.ws-card h1 {
+  margin-top: 26px;
+  padding-top: 26px;
+  border-top: 1px solid var(--accent-line);
+  font-size: clamp(2.25rem, 1.8rem + 2vw, 3.5rem);
+  line-height: 1.06;
+}
+
+.ws-card .ws-form {
+  max-width: none;
+}
+
+.ws-card .ws-form > div:last-child {
+  text-align: center;
+}
+
+.ws-card .ws-form button[type="submit"] {
+  width: 100%;
+}
+
+.ws-card :is(.ws-done, .ws-lead) {
+  margin-inline: auto;
+  text-align: center;
+}
+
+@media (min-width: 900px) {
+  .ws-card-page {
+    padding-block: 72px 0;
+  }
+
+  .ws-card,
+  .ws[data-suite] .ws-section > .ws-wrap > :is(.ws-form, .ws-done) {
+    padding: 64px 80px;
+  }
+
+  .ws-card header {
+    margin-bottom: 44px;
+  }
+
+  .ws-card .ws-form button[type="submit"] {
+    width: auto;
+    min-width: 260px;
+    min-height: 56px;
+  }
+}
+
+.ws[data-suite] .ws-notes {
+  margin-inline: auto;
+  text-align: center;
+}
+
+.ws[data-suite] .ws-notes blockquote {
+  font-family: var(--font-heading-face), Georgia, serif;
+  font-size: 1.5rem;
+  line-height: 1.35;
+}
+
+/* --- The last screen, and the foot -------------------------------------------------- */
+
+.ws[data-suite] .ws-reply::after {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  z-index: -1;
+  border: 1px solid color-mix(in srgb, var(--gold) 72%, transparent);
+  pointer-events: none;
+}
+
+.ws[data-suite] .ws-footer {
+  text-align: center;
+}
+
+.ws[data-suite] .ws-footer .ws-crest {
+  margin-bottom: 20px;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite] .ws-reply::after {
+    inset: 20px;
+  }
+
+  .ws[data-suite] .ws-footer > .ws-wrap {
+    display: block;
+  }
+
+  .ws[data-suite] .ws-footer ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 32px;
+    margin-top: 32px;
+  }
+}
+
+@media print {
+  .ws-crest,
+  .ws[data-suite] .ws-fest-grand::after {
+    display: none;
+  }
+}

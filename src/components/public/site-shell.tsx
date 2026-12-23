@@ -1,14 +1,18 @@
 import type { Route } from "next";
 import Link from "next/link";
 
+import { Arrivals } from "@/components/public/arrivals";
+import { Crest } from "@/components/public/crest";
 import { ShapeClip } from "@/components/public/hero-shapes";
 import { SiteActivityTracker } from "@/components/public/site-activity-tracker";
+import { SiteGround } from "@/components/public/site-ground";
 import { GuestBar, SiteHeader } from "@/components/public/site-header";
 import { isDarkColor } from "@/lib/color";
 import { motionFor } from "@/lib/template-motion";
 import { findTemplateByKey } from "@/lib/template-registry";
 import { formatFullDay, formatShortDay } from "@/lib/wedding-format";
 import { guestPages, visibleSections } from "@/lib/wedding-sections";
+import { suiteFor } from "@/lib/wedding-suite";
 import { siteStyle } from "@/lib/wedding-theme";
 import type { SiteSnapshot } from "@/types";
 
@@ -39,6 +43,9 @@ export function SiteShell({
   const show = visibleSections(snapshot);
   const isDemo = site.slug === "kammonbeginnings";
   const isRsvpPage = activeHref === `${base}/rsvp`;
+  const suite = suiteFor(snapshot);
+  // The first page and the reply card carry the monogram themselves.
+  const isInnerPage = Boolean(activeHref?.startsWith(`${base}/`)) && !isRsvpPage;
 
   return (
     <div
@@ -56,6 +63,7 @@ export function SiteShell({
       data-embedded={embedded}
       data-festivities={template.body.festivities}
       data-unveil={motionFor(template.key).unveil}
+      data-suite={template.body.suite}
     >
       {template.hero.shape ? <ShapeClip shape={template.hero.shape} /> : null}
       {embedded ? null : (
@@ -64,6 +72,8 @@ export function SiteShell({
         </a>
       )}
       {embedded ? null : <SiteActivityTracker slug={site.slug} />}
+      {embedded ? null : <SiteGround ground={theme.backgroundColor} line={theme.accentColor} />}
+      <Arrivals />
       {isDemo && !embedded ? (
         <p className="ws-demo">
           This is a sample wedding. <Link href="/register">Make your own</Link>
@@ -85,10 +95,22 @@ export function SiteShell({
       ) : null}
 
       {/* A page has one <main>. Embedded, the page around this one has it. */}
-      {embedded ? <div id="content">{children}</div> : <main id="content">{children}</main>}
+      {embedded ? (
+        <div id="content">{children}</div>
+      ) : (
+        <main id="content">
+          {suite && isInnerPage ? (
+            <div className="ws-wrap ws-crest-row">
+              <Crest initials={suite.initials} />
+            </div>
+          ) : null}
+          {children}
+        </main>
+      )}
 
       <footer className="ws-footer ws-deep">
         <div className="ws-wrap">
+          {suite ? <Crest initials={suite.initials} /> : null}
           <p className="ws-footer-names">{site.coupleNames}</p>
           <p>{formatFullDay(site.weddingDate)}</p>
           {site.locationSummary ? <p>{site.locationSummary}</p> : null}

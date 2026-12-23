@@ -4,8 +4,9 @@
 
      1. the opening    a door, an envelope, a moon gate, opened once
      2. the air        petals and light over the first photograph (canvas)
-     3. the page       photographs uncovered, lines drawn and words inked in as a
-                       guest scrolls to them
+     3. the page       photographs uncovered, lines drawn and words inked in when
+                       a guest reaches them, each once and to the end
+                       (components/public/arrivals.tsx)
 
    Everything is inside "no-preference", and every keyframe runs TO the finished
    page. So a guest who asked for less motion, or whose browser knows none of
@@ -1009,6 +1010,16 @@
 
 /* --- 3. Down the page ------------------------------------------------------ */
 
+/* Two kinds of movement, kept apart.
+
+   What ARRIVES runs on its own clock, once, from the moment it is reached.
+   Nothing a guest reads or looks at may depend on where the page happens to be
+   standing: tied to the scroll, a heading stayed half written and a photograph
+   half uncovered for as long as somebody paused there.
+
+   What DRIFTS (the picture inside its frame) follows the scroll, because every
+   position of it is a finished one. */
+
 /* The shape each design uncovers its photographs in: from, and to all of it. */
 .ws {
   --veil-from: inset(9% 9% 9% 9%);
@@ -1075,32 +1086,6 @@
       }
     }
 
-    .ws-event-image,
-    .ws-chapter-image,
-    .ws-invite-photo,
-    .ws-wall li {
-      animation: ws-unveil linear both;
-      animation-timeline: view();
-      animation-range: entry 12% cover 46%;
-    }
-
-    .ws-wall li:nth-child(3n + 2) {
-      animation-range: entry 20% cover 50%;
-    }
-
-    .ws-wall li:nth-child(3n) {
-      animation-range: entry 28% cover 54%;
-    }
-
-    @keyframes ws-unveil {
-      from {
-        clip-path: var(--veil-from);
-      }
-      to {
-        clip-path: var(--veil-to);
-      }
-    }
-
     /* And the picture inside comes to rest while it is uncovered. */
     .ws-event .ws-drift,
     .ws-invite .ws-drift,
@@ -1120,74 +1105,97 @@
         transform: scale(1);
       }
     }
+  }
+}
 
-    /* Headings are written the way the names were. */
-    .ws-section h2,
-    .ws-event h4,
-    .ws-reply h2 {
-      animation: ws-write linear both;
-      animation-timeline: view();
-      animation-range: entry 10% cover 34%;
-    }
+@media (prefers-reduced-motion: no-preference) {
+  /* Marked "wait" by the script, below the screen and nowhere else, and "go"
+     when it is reached. Backwards only: once over, nothing is left on it. */
+  .ws :is(.ws-event-image, .ws-chapter-image, .ws-invite-photo, .ws-wall li)[data-arrive] {
+    animation: ws-unveil 1.3s cubic-bezier(0.3, 0.6, 0.2, 1) backwards;
+  }
 
-    /* The invitation is inked in a word at a time. */
-    .ws-invite-lead {
-      view-timeline: --ws-lead block;
-    }
+  .ws .ws-wall li[data-arrive]:nth-child(3n + 2) {
+    animation-delay: 0.12s;
+  }
 
-    .ws-ink {
-      animation: ws-ink linear both;
-      animation-timeline: --ws-lead;
-      animation-range: cover calc(8% + var(--at) * 26%) cover calc(20% + var(--at) * 26%);
-    }
+  .ws .ws-wall li[data-arrive]:nth-child(3n) {
+    animation-delay: 0.24s;
+  }
 
-    @keyframes ws-ink {
-      from {
-        opacity: 0.14;
-      }
-    }
+  .ws [data-arrive="wait"]:is(.ws-event-image, .ws-chapter-image, .ws-invite-photo, .ws-wall li) {
+    animation-play-state: paused;
+  }
 
-    /* The hairline over each day is drawn across the page. */
-    .ws-fest-day h3 {
-      position: relative;
-      border-top-color: transparent;
+  @keyframes ws-unveil {
+    from {
+      clip-path: var(--veil-from);
     }
+    to {
+      clip-path: var(--veil-to);
+    }
+  }
 
-    .ws-fest-day h3::before {
-      content: "";
-      position: absolute;
-      inset: -1px 0 auto;
-      height: 1px;
-      background: var(--accent-line);
-      transform-origin: 0 50%;
-      animation: ws-stretch linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 42%;
-    }
+  /* Headings are written the way the names were. */
+  .ws :is(.ws-section h2, .ws-event h4, .ws-reply h2)[data-arrive] {
+    animation: ws-write 1.25s cubic-bezier(0.45, 0, 0.25, 1) backwards;
+  }
 
-    /* Dress colours land one after another, like threads laid on a table. */
-    .ws-swatches li {
-      animation: ws-land linear both;
-      animation-timeline: view();
-    }
+  /* The invitation is inked in a word at a time. */
+  .ws .ws-invite-lead[data-arrive] .ws-ink {
+    animation: ws-ink 0.8s calc(var(--at) * 1.3s) ease-out backwards;
+  }
 
-    .ws-swatches li:nth-child(1) {
-      animation-range: entry 0% cover 14%;
+  @keyframes ws-ink {
+    from {
+      opacity: 0.12;
     }
+  }
 
-    .ws-swatches li:nth-child(2) {
-      animation-range: entry 40% cover 19%;
-    }
+  /* The hairline over each day is drawn across the page. */
+  .ws .ws-fest-day h3[data-arrive] {
+    position: relative;
+    border-top-color: transparent;
+  }
 
-    .ws-swatches li:nth-child(n + 3) {
-      animation-range: entry 80% cover 24%;
-    }
+  .ws .ws-fest-day h3[data-arrive]::before {
+    content: "";
+    position: absolute;
+    inset: -1px 0 auto;
+    height: 1px;
+    background: var(--accent-line);
+    transform-origin: var(--line-from, 0) 50%;
+    animation: ws-stretch 1.5s cubic-bezier(0.5, 0, 0.2, 1) backwards;
+  }
 
-    @keyframes ws-land {
-      from {
-        transform: translateY(-14px) scale(0);
-      }
+  /* Dress colours land one after another, like threads laid on a table. */
+  .ws .ws-swatches[data-arrive] li {
+    animation: ws-land 0.55s cubic-bezier(0.2, 0.8, 0.3, 1.15) backwards;
+  }
+
+  .ws .ws-swatches[data-arrive] li:nth-child(2) {
+    animation-delay: 0.12s;
+  }
+
+  .ws .ws-swatches[data-arrive] li:nth-child(n + 3) {
+    animation-delay: 0.24s;
+  }
+
+  @keyframes ws-land {
+    from {
+      transform: translateY(-14px) scale(0);
     }
+  }
+
+  /* Last, so that it wins over every shorthand above. */
+  .ws .ws-section h2[data-arrive="wait"],
+  .ws .ws-event h4[data-arrive="wait"],
+  .ws .ws-reply h2[data-arrive="wait"],
+  .ws .ws-invite-lead[data-arrive="wait"] .ws-ink,
+  .ws .ws-fest-day h3[data-arrive="wait"]::before,
+  .ws .ws-swatches[data-arrive="wait"] li,
+  .ws .ws-swatches[data-arrive="wait"] li:nth-child(n) {
+    animation-play-state: paused;
   }
 }
 
@@ -1198,7 +1206,7 @@
     animation: none !important;
   }
 
-  .ws .ws-fest-day h3 {
+  .ws .ws-fest-day h3[data-arrive] {
     border-top-color: var(--accent-line);
   }
 }

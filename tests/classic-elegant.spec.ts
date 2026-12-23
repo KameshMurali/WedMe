@@ -1,12 +1,14 @@
-import { test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 /**
- * A survey of the Classic Elegant design, not a gate: it measures the sample
- * wedding in every engine at the window sizes guests have and prints one line
- * per finding. Read the job log. Nothing is submitted.
+ * Classic Elegant, whole: the sample wedding in every engine at the window sizes
+ * guests have. A page standing still must be a finished page, in all of them, so
+ * this stops as a reader does and looks at what is on the screen. It prints what
+ * it measures as well (SURVEY lines), because a job log is how it gets read.
+ * Nothing is ever submitted.
  */
 test.skip(!process.env.PLAYWRIGHT_EXTERNAL_SERVER, "needs a production server (PLAYWRIGHT_EXTERNAL_SERVER=1)");
-test.describe.configure({ timeout: 150_000 });
+test.describe.configure({ timeout: 200_000 });
 
 const HOME = "/dev/template-gallery/classic-elegant";
 const DEMO = "/kammonbeginnings";
@@ -81,52 +83,47 @@ for (const size of SIZES) {
     });
     say(where, "first", JSON.stringify(first));
 
-    // Walk down a third of a window at a time, stopping each time as a reader does.
-    const seen = await page.evaluate(() => {
-      (window as unknown as { __s: unknown }).__s = {};
-      return document.documentElement.scrollHeight;
-    });
-    const half = new Map<string, number>();
-    const cropped = new Map<string, number>();
-    for (let y = 0; y < seen - size.height; y += Math.round(size.height / 3)) {
+    expect(first.wide, "the page must not scroll sideways").toBe(0);
+    expect(first.body, "past its edges the page is the design's own paper").toBe(first.design);
+    expect(first.namesBottom, "both names are on the first screen").toBeLessThanOrEqual(first.window);
+
+    // Walk down, stopping each time as a reader does.
+    const seen = await page.evaluate(() => document.documentElement.scrollHeight);
+    const unfinished = new Set<string>();
+    for (let y = 0; y < seen - size.height; y += Math.round(size.height * 0.8)) {
       await settle(page, y);
+      await page.waitForTimeout(2300);
       const rest = await page.evaluate(() => {
-        const out: { half: string[]; cropped: string[] } = { half: [], cropped: [] };
-        const inView = (r: DOMRect) => r.top >= 60 && r.bottom <= innerHeight - 60 && r.height > 0;
-        for (const el of document.querySelectorAll<HTMLElement>(".ws h2, .ws h4")) {
-          if (!inView(el.getBoundingClientRect())) continue;
-          const moving = el.getAnimations().find((a) => (a as CSSAnimation).animationName === "ws-write");
-          const progress = moving?.effect?.getComputedTiming().progress;
-          if (progress != null && progress < 0.8) out.half.push(el.innerText.split("\n")[0].slice(0, 24));
-        }
-        for (const el of document.querySelectorAll<HTMLElement>(".ws-event-image, .ws-chapter-image, .ws-invite-photo, .ws-wall li")) {
+        const names = /^ws-(write|unveil|ink|stretch|land)$/;
+        const inView = (el: Element) => {
           const r = el.getBoundingClientRect();
-          if (r.top < 0 || r.bottom > innerHeight) continue;
-          const moving = el.getAnimations().find((a) => (a as CSSAnimation).animationName === "ws-unveil");
-          const progress = moving?.effect?.getComputedTiming().progress;
-          if (progress != null && progress < 0.9) out.cropped.push(el.className.split(" ")[0] || "wall-photo");
-        }
-        return out;
+          return r.height > 0 && r.top < innerHeight * 0.88 && r.bottom > 0;
+        };
+        const waiting = [...document.querySelectorAll<HTMLElement>('[data-arrive="wait"]')].filter(inView);
+        const moving = document
+          .getAnimations()
+          .filter((a) => names.test((a as CSSAnimation).animationName ?? "") && a.playState !== "finished")
+          .map((a) => (a.effect as KeyframeEffect).target)
+          .filter((el): el is HTMLElement => Boolean(el) && inView(el!));
+        return [...waiting, ...moving].map((el) => `${el.tagName}.${el.className} ${el.innerText?.slice(0, 20) ?? ""}`.trim());
       });
-      rest.half.forEach((h) => half.set(h, (half.get(h) ?? 0) + 1));
-      rest.cropped.forEach((h) => cropped.set(h, (cropped.get(h) ?? 0) + 1));
+      rest.forEach((what) => unfinished.add(what));
     }
-    say(where, "half-drawn headings at rest", JSON.stringify([...half]));
-    say(where, "photos fully in view but still cropped", JSON.stringify([...cropped]));
+    say(where, "unfinished at rest", JSON.stringify([...unfinished]));
+    expect([...unfinished], "a page standing still is finished").toEqual([]);
 
     const end = await page.evaluate(() => {
-      // A mask paints inside the box only where `no-clip` is not understood, and
-      // its picture is never taller than the box: letters below it are lost.
+      // A mask or a clip stops at the box, so the box has to hold the tails.
       const ctx = document.createElement("canvas").getContext("2d")!;
-      const clipped = [...document.querySelectorAll<HTMLElement>(".ws h1 span, .ws h1, .ws h2, .ws h4")].flatMap((el) => {
+      const clipped = [...document.querySelectorAll<HTMLElement>(".ws h1, .ws h2, .ws h4")].flatMap((el) => {
         const s = getComputedStyle(el);
-        const masked = (s.maskImage || s.webkitMaskImage || "none") !== "none";
         const text = el.innerText.split("\n")[0];
-        if (!masked || !/[gjpqy]/.test(text)) return [];
+        if (!el.closest(".ws-section, .ws-reply, .ws-hero") || !/[gjpqy]/.test(text) || el.closest(".ws-times")) return [];
         ctx.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
         const m = ctx.measureText(text);
         const line = parseFloat(s.lineHeight);
-        const over = m.actualBoundingBoxDescent - (m.fontBoundingBoxDescent - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent - line) / 2);
+        const room = m.fontBoundingBoxDescent - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent - line) / 2;
+        const over = m.actualBoundingBoxDescent - room - parseFloat(s.paddingBottom);
         return over > 0.5 ? [`${text.slice(0, 20)} -${over.toFixed(1)}px`] : [];
       });
       const pics = [...document.querySelectorAll<HTMLImageElement>(".ws img")];
@@ -157,6 +154,10 @@ for (const size of SIZES) {
     });
     for (const [key, value] of Object.entries(end)) say(where, key, JSON.stringify(value));
     say(where, "script errors", JSON.stringify([...new Set(faults)]));
+    expect(end.clipped, "no heading loses the tails of its letters").toEqual([]);
+    expect(end.broken).toBe(0);
+    expect(end.repeated.filter(([, times]) => times > 2), "no photograph three times on one page").toEqual([]);
+    if (browserName !== "webkit") expect(faults).toEqual([]);
   });
 }
 
@@ -172,14 +173,11 @@ for (const size of [SIZES[1], SIZES[5]]) {
       await page.waitForTimeout(700);
       const at = await page.evaluate(() => ({
         wide: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        halfOnArrival: [...document.querySelectorAll<HTMLElement>(".ws h2, .ws h4")].filter((el) => {
-          const r = el.getBoundingClientRect();
-          const p = el.getAnimations().find((a) => (a as CSSAnimation).animationName === "ws-write")?.effect?.getComputedTiming().progress;
-          return r.top > 0 && r.bottom < innerHeight && p != null && p < 0.8;
-        }).map((el) => el.innerText.slice(0, 20)),
+        ground: getComputedStyle(document.body).backgroundColor === getComputedStyle(document.querySelector(".ws")!).backgroundColor,
         gapUnderFooter: Math.round(document.documentElement.scrollHeight - (document.querySelector(".ws-footer")!.getBoundingClientRect().bottom + scrollY)),
       }));
       say(where, path || "/", reply?.status(), JSON.stringify(at));
+      expect(at, path).toEqual({ wide: 0, ground: true, gapUnderFooter: 0 });
     }
     say(where, "script errors", JSON.stringify([...new Set(faults)]));
   });
@@ -192,6 +190,7 @@ for (const size of [SIZES[1], SIZES[5]]) {
         say(where, "press", name, JSON.stringify(await step()));
       } catch (error) {
         say(where, "press", name, "FAILED", String(error).split("\n")[0].slice(0, 160));
+        expect.soft(null, `${name}: ${String(error)}`).toBe("working");
       }
     };
     page.setDefaultTimeout(9000);

@@ -72,6 +72,15 @@
   font-family: var(--font-marcellus), Georgia, serif;
 }
 
+/* These are set tighter than their own letters, and a mask or a clip stops at the
+   box: without this much room under the line the tails of g, y and p are cut off
+   while a heading is being written. Taken back again from the margin below. */
+.ws :is(h1, h2, .ws-event h4) {
+  --tail: 0.24em;
+  padding-bottom: var(--tail);
+  margin-bottom: calc(var(--below, 0px) - var(--tail));
+}
+
 .ws h2 {
   font-size: var(--type-h2);
   line-height: 1.06;
@@ -1216,8 +1225,8 @@
   scroll-margin-top: var(--header-h);
 }
 
-.ws-section h2 {
-  margin-bottom: 36px;
+.ws .ws-section h2 {
+  --below: 36px;
 }
 
 .ws-section-action {
@@ -1259,8 +1268,8 @@
     padding-block: 168px 0;
   }
 
-  .ws-section h2 {
-    margin-bottom: 64px;
+  .ws .ws-section h2 {
+    --below: 64px;
   }
 
   .ws-section[data-split="true"] > .ws-wrap {
@@ -2111,8 +2120,8 @@
   );
 }
 
-.ws-reply h2 {
-  margin-bottom: 32px;
+.ws .ws-reply h2 {
+  --below: 32px;
   font-size: clamp(3rem, 2.1rem + 4.2vw, 6rem);
   line-height: 1;
 }
@@ -2200,8 +2209,8 @@
     min-height: min(92svh, 860px);
   }
 
-  .ws-reply h2 {
-    margin-bottom: 44px;
+  .ws .ws-reply h2 {
+    --below: 44px;
   }
 
   .ws-reply .ws-btn {
@@ -2470,8 +2479,8 @@
   max-width: 640px;
 }
 
-.ws-done h2 {
-  margin-bottom: 12px;
+.ws .ws-done h2 {
+  --below: 12px;
 }
 
 .ws-done > * + p {
@@ -2568,5 +2577,35 @@
   .ws-event-actions,
   .ws-reply {
     display: none;
+  }
+}
+
+/* Between two pages. It stands outside .ws: there is no wedding on the screen
+   yet to take a colour from, only what the last page left (site-ground.tsx). */
+.ws-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  background: var(--site-ground, #fdf8f3);
+}
+
+.ws-loading > span {
+  width: 72px;
+  height: 1px;
+  background: var(--site-line, #b88c4a);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ws-loading > span {
+    animation: ws-loading 1.5s ease-in-out infinite alternate;
+  }
+
+  @keyframes ws-loading {
+    from {
+      transform: scaleX(0.15);
+      opacity: 0.4;
+    }
   }
 }
