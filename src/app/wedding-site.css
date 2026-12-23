@@ -725,6 +725,10 @@
   clip-path: ellipse(120% 100% at 50% 0);
 }
 
+.ws-hero[data-edge="curve"] .ws-film-toggle {
+  bottom: 13%;
+}
+
 .ws-hero[data-edge="inset"] .ws-hero-photo {
   height: calc(var(--photo-h) - 24px);
   margin: 20px var(--pad) 0;
