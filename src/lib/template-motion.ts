@@ -131,12 +131,12 @@ export const LIVING_SCENES: Record<string, LivingScene> = {
     fire: 0.8,
   },
   "/templates/hero/temple-gold.webp": {
-    water: { zone: [0, 0.52, 1, 1], amount: 0.0042, under: [0.5, 0.56] },
+    water: { zone: [0, 0.52, 1, 1], amount: 0.006, under: [0.5, 0.56] },
     fire: 0.85,
   },
   "/templates/hero/marigold-festive-arch.webp": { fire: 1 },
   "/templates/hero/marigold-festive.webp": { fire: 1 },
-  "/templates/hero/emerald-pearl-arch.webp": { water: { zone: [0, 0.53, 1, 1], amount: 0.007 }, fire: 0.6 },
+  "/templates/hero/emerald-pearl-arch.webp": { water: { zone: [0, 0.53, 1, 1], amount: 0.009 }, fire: 0.75 },
   "/templates/hero/emerald-pearl-wide.webp": { water: { zone: [0, 0.53, 1, 1], amount: 0.005 }, fire: 0.6 },
   "/templates/hero/chapel-ivory.webp": { cloud: 0.16, rays: 0.34 },
   "/templates/hero/crimson-gold.webp": {

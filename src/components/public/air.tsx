@@ -26,33 +26,35 @@ type Look = {
 };
 
 const LOOKS: Record<AirKind, Look> = {
-  candle: { shape: "light", colors: ["#ffd9a0"], count: 26, size: [2, 7], fall: [-9, -3], drift: 7, alpha: 0.75, twinkle: 0.7 },
-  roses: { shape: "petal", colors: ["#fff4f1", "#f7dcdc", "#efc3c8"], count: 15, size: [9, 22], fall: [20, 44], drift: 26, alpha: 0.95, twinkle: 0 },
-  dust: { shape: "light", colors: ["#fff3dd"], count: 22, size: [1.5, 5], fall: [-4, 5], drift: 6, alpha: 0.7, twinkle: 0.5 },
-  bokeh: { shape: "disc", colors: ["#ffcf8f", "#ffb765", "#ffe3bb"], count: 15, size: [10, 54], fall: [-12, -3], drift: 9, alpha: 0.3, twinkle: 0.45 },
-  marigold: { shape: "slim", colors: ["#f08a1d", "#f6a62c", "#d9650f"], count: 17, size: [7, 16], fall: [26, 52], drift: 22, alpha: 0.95, twinkle: 0 },
-  sparks: { shape: "light", colors: ["#ffb04a", "#ffd58a"], count: 32, size: [2, 8], fall: [-34, -10], drift: 14, alpha: 0.9, twinkle: 1.7 },
-  gold: { shape: "light", colors: ["#ffcf7a", "#ffe6b0"], count: 28, size: [2, 7], fall: [4, 14], drift: 10, alpha: 0.85, twinkle: 1.3 },
-  fireflies: { shape: "light", colors: ["#ffe3a0", "#f4f0d8"], count: 20, size: [3, 9], fall: [-7, 7], drift: 20, alpha: 0.95, twinkle: 0.9 },
-  sunbeam: { shape: "light", colors: ["#ffffff", "#fff6e2"], count: 34, size: [1.5, 6], fall: [-5, 6], drift: 8, alpha: 0.85, twinkle: 0.6 },
-  embers: { shape: "light", colors: ["#ffb35c", "#ff8a4a", "#ffd9a0"], count: 26, size: [2, 8], fall: [-28, -8], drift: 14, alpha: 0.85, twinkle: 1.4 },
-  stars: { shape: "star", colors: ["#ffffff", "#ffeecb"], count: 30, size: [1, 3], fall: [0, 0], drift: 0, alpha: 0.95, twinkle: 1.1, band: [0, 0.3] },
-  jasmine: { shape: "petal", colors: ["#ffffff", "#fdf6ec", "#f6e6e2"], count: 13, size: [6, 14], fall: [16, 34], drift: 20, alpha: 0.95, twinkle: 0 },
-  bougainvillea: { shape: "petal", colors: ["#d4257c", "#e85a9d", "#b5165f"], count: 13, size: [8, 18], fall: [14, 30], drift: 58, alpha: 0.92, twinkle: 0 },
-  pollen: { shape: "light", colors: ["#fff0c0", "#ffe08e"], count: 30, size: [2, 7], fall: [-6, 5], drift: 18, alpha: 0.85, twinkle: 0.6 },
-  dusk: { shape: "light", colors: ["#ffdf9c", "#ffc46b"], count: 20, size: [3, 9], fall: [-8, 6], drift: 18, alpha: 0.95, twinkle: 1 },
-  glints: { shape: "glint", colors: ["#ffffff"], count: 14, size: [6, 18], fall: [0, 0], drift: 0, alpha: 0.95, twinkle: 0.9, band: [0.38, 0.62] },
+  candle: { shape: "light", colors: ["#ffd9a0"], count: 26, size: [2.5, 11], fall: [-9, -3], drift: 7, alpha: 0.75, twinkle: 0.7 },
+  roses: { shape: "petal", colors: ["#fff4f1", "#f7dcdc", "#efc3c8"], count: 20, size: [15, 46], fall: [20, 44], drift: 26, alpha: 0.95, twinkle: 0 },
+  dust: { shape: "light", colors: ["#fff3dd"], count: 22, size: [2, 8], fall: [-4, 5], drift: 6, alpha: 0.7, twinkle: 0.5 },
+  bokeh: { shape: "disc", colors: ["#ffcf8f", "#ffb765", "#ffe3bb"], count: 18, size: [16, 84], fall: [-12, -3], drift: 9, alpha: 0.3, twinkle: 0.45 },
+  marigold: { shape: "slim", colors: ["#f08a1d", "#f6a62c", "#d9650f"], count: 22, size: [13, 34], fall: [26, 52], drift: 22, alpha: 0.95, twinkle: 0 },
+  sparks: { shape: "light", colors: ["#ffb04a", "#ffd58a"], count: 40, size: [3, 13], fall: [-34, -10], drift: 14, alpha: 0.9, twinkle: 1.7 },
+  gold: { shape: "light", colors: ["#ffcf7a", "#ffe6b0"], count: 28, size: [3, 12], fall: [4, 14], drift: 10, alpha: 0.85, twinkle: 1.3 },
+  fireflies: { shape: "light", colors: ["#ffe3a0", "#f4f0d8"], count: 20, size: [4, 14], fall: [-7, 7], drift: 20, alpha: 0.95, twinkle: 0.9 },
+  sunbeam: { shape: "light", colors: ["#ffffff", "#fff6e2"], count: 34, size: [2, 10], fall: [-5, 6], drift: 8, alpha: 0.85, twinkle: 0.6 },
+  embers: { shape: "light", colors: ["#ffb35c", "#ff8a4a", "#ffd9a0"], count: 26, size: [3, 13], fall: [-28, -8], drift: 14, alpha: 0.85, twinkle: 1.4 },
+  stars: { shape: "star", colors: ["#ffffff", "#ffeecb"], count: 30, size: [1.4, 4.5], fall: [0, 0], drift: 0, alpha: 0.95, twinkle: 1.1, band: [0, 0.3] },
+  jasmine: { shape: "petal", colors: ["#ffffff", "#fdf6ec", "#f6e6e2"], count: 17, size: [11, 30], fall: [16, 34], drift: 20, alpha: 0.95, twinkle: 0 },
+  bougainvillea: { shape: "petal", colors: ["#d4257c", "#e85a9d", "#b5165f"], count: 18, size: [15, 40], fall: [14, 30], drift: 58, alpha: 0.92, twinkle: 0 },
+  pollen: { shape: "light", colors: ["#fff0c0", "#ffe08e"], count: 30, size: [3, 12], fall: [-6, 5], drift: 18, alpha: 0.85, twinkle: 0.6 },
+  dusk: { shape: "light", colors: ["#ffdf9c", "#ffc46b"], count: 20, size: [4, 14], fall: [-8, 6], drift: 18, alpha: 0.95, twinkle: 1 },
+  glints: { shape: "glint", colors: ["#ffffff"], count: 14, size: [9, 28], fall: [0, 0], drift: 0, alpha: 0.95, twinkle: 0.9, band: [0.38, 0.62] },
 };
 
 const SPRITE = 96;
 
 function sprite(shape: Look["shape"], color: string, soft: number) {
   const canvas = document.createElement("canvas");
-  canvas.width = SPRITE;
-  canvas.height = SPRITE;
+  // Drawn at twice the size, so a petal close to the lens is still a petal.
+  canvas.width = SPRITE * 2;
+  canvas.height = SPRITE * 2;
   const c = canvas.getContext("2d");
   if (!c) return canvas;
   const mid = SPRITE / 2;
+  c.scale(2, 2);
   c.translate(mid, mid);
   if (soft) c.filter = `blur(${soft}px)`;
 
@@ -141,7 +143,7 @@ export function Air({ kind }: { kind: AirKind }) {
 
     const pictures = look.colors.map((color) => ({
       crisp: sprite(look.shape, color, 0),
-      soft: sprite(look.shape, color, falling ? 5 : 0),
+      soft: sprite(look.shape, color, falling ? 6 : 0),
     }));
 
     let width = 0;
