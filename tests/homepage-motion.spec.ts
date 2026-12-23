@@ -13,6 +13,23 @@ import { expect, test, type Page } from "@playwright/test";
  */
 test.skip(!process.env.PLAYWRIGHT_EXTERNAL_SERVER, "needs a production server (PLAYWRIGHT_EXTERNAL_SERVER=1)");
 
+// The site tells browsers to upgrade every request to HTTPS. Chromium and
+// Firefox make an exception for 127.0.0.1 and WebKit does not, so against this
+// plain-HTTP test server Safari's engine would load no styles and no scripts.
+// Only that one directive is dropped, only here, only for WebKit.
+test.beforeEach(async ({ page, browserName }) => {
+  if (browserName !== "webkit") return;
+  await page.route(
+    (url) => url.pathname === "/",
+    async (route) => {
+      const response = await route.fetch();
+      const headers = response.headers();
+      headers["content-security-policy"] = headers["content-security-policy"].replace(/;?\s*upgrade-insecure-requests/, "");
+      await route.fulfill({ response, headers });
+    },
+  );
+});
+
 const WINDOWS = [
   { label: "MacBook", width: 1440, height: 800 },
   { label: "Windows laptop at 150% scaling", width: 1280, height: 585 },
