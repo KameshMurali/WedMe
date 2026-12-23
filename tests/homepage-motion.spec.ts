@@ -76,13 +76,14 @@ for (const size of WINDOWS) {
   test(`the guest cards pile up, and each can be read first @ ${size.label}`, async ({ page }) => {
     await open(page, size);
 
-    const deck = await page.locator(".guest-deck").evaluate((el) => {
-      const box = el.getBoundingClientRect();
+    // Where the last card has just come to rest, with the runway still below it.
+    const rest = await page.locator(".guest-deck").evaluate((el) => {
       const runway = el.querySelector(".guest-deck-runway")!.getBoundingClientRect().height;
-      return { bottom: box.bottom + window.scrollY - runway };
+      const last = [...el.querySelectorAll<HTMLElement>(".guest-deck-card")].at(-1)!;
+      const naturalTop = el.getBoundingClientRect().bottom + window.scrollY - runway - last.offsetHeight;
+      return naturalTop - parseFloat(getComputedStyle(last).top);
     });
-    // The last card has just come to rest and the runway is still below it.
-    await scrollTo(page, deck.bottom - size.height + 40);
+    await scrollTo(page, rest + 20);
 
     const cards = await page
       .locator(".guest-deck-card")
@@ -99,7 +100,8 @@ for (const size of WINDOWS) {
 test("the progress line follows the scroll", async ({ page }) => {
   await open(page, WINDOWS[1]);
   const line = page.locator(".scroll-progress-hairline");
-  await expect(line).toBeVisible();
+  // Not toBeVisible: at the top of the page it is rightly zero wide.
+  await expect(line).toHaveCSS("display", "block");
   const half = await page.evaluate(() => (document.documentElement.scrollHeight - window.innerHeight) / 2);
   await scrollTo(page, half);
   const share = await line.evaluate((el) => el.getBoundingClientRect().width / document.documentElement.clientWidth);
