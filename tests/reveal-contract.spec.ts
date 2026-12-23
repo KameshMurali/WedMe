@@ -702,6 +702,9 @@ test.describe("the motion contract, read off the source", () => {
     const css = readFileSync(GLOBALS_CSS, "utf8");
     const supports = atRuleSpans(css, "@supports (animation-timeline: view())");
     const noPreference = atRuleSpans(css, "@media (prefers-reduced-motion: no-preference)");
+    // The other way a timeline is driven: by home-scroll-motion.tsx, in the
+    // browsers that fail the @supports above. It has to say so in its selector.
+    const scripted = atRuleSpans(css, "@supports not (animation-timeline: view())");
     expect(supports.length, "globals.css should still gate scroll-driven motion").toBeGreaterThan(0);
 
     // `(?<!\()` skips the @supports condition itself, which contains the same
@@ -725,7 +728,10 @@ test.describe("the motion contract, read off the source", () => {
     const hairlineRules = [...css.matchAll(/(:where\()?\.scroll-progress-hairline\)?\s*\{/g)].map((m) => ({
       index: m.index!,
       line: lineOf(css, m.index!),
-      gated: inside(m.index!, supports) && inside(m.index!, noPreference),
+      gated:
+        inside(m.index!, noPreference) &&
+        (inside(m.index!, supports) ||
+          (inside(m.index!, scripted) && css.slice(0, m.index!).endsWith("html[data-scroll-script] "))),
       zeroSpecificity: Boolean(m[1]),
       body: css.slice(m.index!, css.indexOf("}", m.index!)),
     }));
