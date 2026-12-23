@@ -60,10 +60,12 @@ for (const size of WINDOWS) {
           top: Math.min(...boxes.map((b) => b.top)),
           bottom: Math.max(...[...step.querySelectorAll("p, dd, img")].map((el) => el.getBoundingClientRect().bottom)),
           opacity: getComputedStyle(step).opacity,
+          photo: step.querySelector("img")!.getBoundingClientRect().height,
         };
       }, slide);
 
       expect(seen.opacity).toBe("1");
+      if (size.height >= 560) expect(seen.photo, "the photograph belongs on every screen with room").toBeGreaterThan(75);
       expect(seen.stage.top, "the stage is on screen").toBeGreaterThanOrEqual(-1);
       expect(seen.stage.bottom).toBeLessThanOrEqual(size.height + 1);
       expect(seen.top, `slide ${slide + 1} is cut off at the top`).toBeGreaterThanOrEqual(seen.stage.top);

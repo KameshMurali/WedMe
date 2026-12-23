@@ -1561,7 +1561,9 @@ input[type="time"]::-webkit-inner-spin-button {
         mask-image: linear-gradient(180deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
       }
 
-      .ceremony-field {
+      /* Two classes, because the component sizes this with lg: and xl:
+         utilities and Tailwind prints those after everything in this file. */
+      .ceremony-stage .ceremony-field {
         height: 11rem;
         margin-top: 1.25rem;
       }
@@ -1617,13 +1619,10 @@ input[type="time"]::-webkit-inner-spin-button {
           mask-image: linear-gradient(180deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
         }
 
-        /* The colour plane becomes a signature band: 104px (80px plus its
-           margin) down to 20px. The colour itself is not lost — EDIT 3 extends
-           the page wash to this band, so the whole page carries the ceremony's
-           hex on the same eight beats, for zero height. The drift animation is
-           pointless at 10px (1.4px of travel) and the 60px shadow becomes a
-           glow around a hairline, so both go. */
-        .ceremony-field {
+        /* The smallest phones trade the photograph for a band of the
+           ceremony's colour, 20px instead of 104. Anything from 560px tall has
+           the room and gets the picture back, below. */
+        .ceremony-stage .ceremony-field {
           height: 10px;
           margin-top: 10px;
           border-radius: 999px;
@@ -1631,11 +1630,27 @@ input[type="time"]::-webkit-inner-spin-button {
         }
 
         /* A photograph 10px tall is noise, and its glaze would only dull the
-           band. The pill goes back to being pure colour, which is the one
-           thing it is still carrying at this height. */
+           band. */
         .ceremony-field img,
         .ceremony-field::after {
           display: none;
+        }
+
+        /* The photograph takes whatever the words leave. 420px is the tallest
+           ceremony's copy, the stage chrome and the two margins, measured at
+           360px wide; 90svh is the slide inside its edge fades. An iPhone in
+           Safari gets about 175px of picture, a small Android about 85px. */
+        @media (min-height: 560px) {
+          .ceremony-stage .ceremony-field {
+            height: min(calc(90svh - 420px), 15rem);
+            margin-top: 14px;
+            border-radius: var(--radius);
+          }
+
+          .ceremony-field img,
+          .ceremony-field::after {
+            display: block;
+          }
         }
 
         /* Day word and slot label onto one baseline row — worth ~32px for
