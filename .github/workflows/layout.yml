@@ -153,6 +153,7 @@ jobs:
           npx next start -p 4100 &
           for attempt in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:4100/ && break; sleep 1; done
           npx playwright test homepage-motion --project=${{ matrix.browser }}
+          npx playwright test classic-elegant --project=${{ matrix.browser }} --reporter=line --retries=0
 
       - name: Upload report on failure
         if: failure()

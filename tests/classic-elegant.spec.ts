@@ -1,0 +1,244 @@
+import { test, type Page } from "@playwright/test";
+
+/**
+ * A survey of the Classic Elegant design, not a gate: it measures the sample
+ * wedding in every engine at the window sizes guests have and prints one line
+ * per finding. Read the job log. Nothing is submitted.
+ */
+test.skip(!process.env.PLAYWRIGHT_EXTERNAL_SERVER, "needs a production server (PLAYWRIGHT_EXTERNAL_SERVER=1)");
+test.describe.configure({ timeout: 150_000 });
+
+const HOME = "/dev/template-gallery/classic-elegant";
+const DEMO = "/kammonbeginnings";
+const PAGES = ["", "/events", "/schedule", "/story", "/experience", "/gallery", "/registry", "/wishes", "/memories", "/rsvp"];
+
+const SIZES = [
+  { label: "small-android", width: 360, height: 640 },
+  { label: "iphone", width: 390, height: 664 },
+  { label: "iphone-max", width: 430, height: 745 },
+  { label: "phone-sideways", width: 844, height: 390 },
+  { label: "tablet", width: 820, height: 1106 },
+  { label: "windows-150", width: 1280, height: 585 },
+  { label: "macbook", width: 1440, height: 800 },
+  { label: "wide", width: 1920, height: 950 },
+] as const;
+
+// WebKit upgrades this plain-HTTP test server to HTTPS and then finds nothing
+// there, so that one directive is dropped for it (see homepage-motion.spec.ts).
+test.beforeEach(async ({ page, browserName }) => {
+  if (browserName !== "webkit") return;
+  await page.route(
+    (url) => url.pathname === HOME || url.pathname.startsWith(DEMO),
+    async (route) => {
+      if (route.request().resourceType() !== "document") return route.continue();
+      const response = await route.fetch();
+      const headers = response.headers();
+      const csp = headers["content-security-policy"];
+      if (csp) headers["content-security-policy"] = csp.replace(/;?\s*upgrade-insecure-requests/, "");
+      await route.fulfill({ response, headers });
+    },
+  );
+});
+
+const say = (...parts: unknown[]) => console.log(["SURVEY", ...parts].join(" | "));
+
+async function settle(page: Page, y: number) {
+  await page.evaluate(async (top) => {
+    window.scrollTo({ top, behavior: "instant" });
+    await new Promise((done) => setTimeout(done, 160));
+  }, y);
+}
+
+for (const size of SIZES) {
+  test(`home @ ${size.label}`, async ({ page, browserName }) => {
+    const where = `${browserName} ${size.label}`;
+    const faults: string[] = [];
+    page.on("pageerror", (error) => faults.push(error.message.slice(0, 120)));
+    await page.setViewportSize({ width: size.width, height: size.height });
+    await page.goto(HOME, { waitUntil: "load" });
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(6000);
+
+    const first = await page.evaluate(() => {
+      const bottom = (s: string) => Math.round(document.querySelector(s)?.getBoundingClientRect().bottom ?? -1);
+      const bar = [...document.querySelectorAll<HTMLElement>("body *")].find((el) => getComputedStyle(el).position === "fixed" && el.innerText?.includes("RSVP"));
+      const hero = document.querySelector<HTMLElement>(".ws-hero")!;
+      return {
+        timelines: CSS.supports("animation-timeline: view()"),
+        pageHeight: document.documentElement.scrollHeight,
+        screens: +(document.documentElement.scrollHeight / innerHeight).toFixed(1),
+        wide: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        root: getComputedStyle(document.documentElement).backgroundColor,
+        body: getComputedStyle(document.body).backgroundColor,
+        design: getComputedStyle(document.querySelector(".ws")!).backgroundColor,
+        photoBottom: bottom(".ws-hero-photo"),
+        namesBottom: bottom(".ws-hero h1"),
+        replyBottom: Math.round([...hero.querySelectorAll("a")].find((a) => a.textContent?.trim() === "RSVP")?.getBoundingClientRect().bottom ?? -1),
+        window: innerHeight,
+        opacity: getComputedStyle(hero.querySelector("h1")!).opacity,
+        bar: bar ? Math.round(bar.getBoundingClientRect().height) : 0,
+      };
+    });
+    say(where, "first", JSON.stringify(first));
+
+    // Walk down a third of a window at a time, stopping each time as a reader does.
+    const seen = await page.evaluate(() => {
+      (window as unknown as { __s: unknown }).__s = {};
+      return document.documentElement.scrollHeight;
+    });
+    const half = new Map<string, number>();
+    const cropped = new Map<string, number>();
+    for (let y = 0; y < seen - size.height; y += Math.round(size.height / 3)) {
+      await settle(page, y);
+      const rest = await page.evaluate(() => {
+        const out: { half: string[]; cropped: string[] } = { half: [], cropped: [] };
+        const inView = (r: DOMRect) => r.top >= 60 && r.bottom <= innerHeight - 60 && r.height > 0;
+        for (const el of document.querySelectorAll<HTMLElement>(".ws h2, .ws h4")) {
+          if (!inView(el.getBoundingClientRect())) continue;
+          const moving = el.getAnimations().find((a) => (a as CSSAnimation).animationName === "ws-write");
+          const progress = moving?.effect?.getComputedTiming().progress;
+          if (progress != null && progress < 0.8) out.half.push(el.innerText.split("\n")[0].slice(0, 24));
+        }
+        for (const el of document.querySelectorAll<HTMLElement>(".ws-event-image, .ws-chapter-image, .ws-invite-photo, .ws-wall li")) {
+          const r = el.getBoundingClientRect();
+          if (r.top < 0 || r.bottom > innerHeight) continue;
+          const moving = el.getAnimations().find((a) => (a as CSSAnimation).animationName === "ws-unveil");
+          const progress = moving?.effect?.getComputedTiming().progress;
+          if (progress != null && progress < 0.9) out.cropped.push(el.className.split(" ")[0] || "wall-photo");
+        }
+        return out;
+      });
+      rest.half.forEach((h) => half.set(h, (half.get(h) ?? 0) + 1));
+      rest.cropped.forEach((h) => cropped.set(h, (cropped.get(h) ?? 0) + 1));
+    }
+    say(where, "half-drawn headings at rest", JSON.stringify([...half]));
+    say(where, "photos fully in view but still cropped", JSON.stringify([...cropped]));
+
+    const end = await page.evaluate(() => {
+      // A mask paints inside the box only where `no-clip` is not understood, and
+      // its picture is never taller than the box: letters below it are lost.
+      const ctx = document.createElement("canvas").getContext("2d")!;
+      const clipped = [...document.querySelectorAll<HTMLElement>(".ws h1 span, .ws h1, .ws h2, .ws h4")].flatMap((el) => {
+        const s = getComputedStyle(el);
+        const masked = (s.maskImage || s.webkitMaskImage || "none") !== "none";
+        const text = el.innerText.split("\n")[0];
+        if (!masked || !/[gjpqy]/.test(text)) return [];
+        ctx.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+        const m = ctx.measureText(text);
+        const line = parseFloat(s.lineHeight);
+        const over = m.actualBoundingBoxDescent - (m.fontBoundingBoxDescent - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent - line) / 2);
+        return over > 0.5 ? [`${text.slice(0, 20)} -${over.toFixed(1)}px`] : [];
+      });
+      const pics = [...document.querySelectorAll<HTMLImageElement>(".ws img")];
+      const names = pics.map((i) => decodeURIComponent(i.currentSrc || i.src).replace(/.*url=/, "").replace(/&.*/, "").split("/").pop() ?? "");
+      const count: Record<string, number> = {};
+      names.forEach((n) => (count[n] = (count[n] ?? 0) + 1));
+      const small = [...document.querySelectorAll<HTMLElement>(".ws a, .ws button, .ws summary")].filter((el) => {
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0 && r.height < 40 && !el.closest("p");
+      }).map((el) => `${(el.innerText || el.getAttribute("aria-label") || "").trim().slice(0, 18)}:${Math.round(el.getBoundingClientRect().height)}`);
+      const tiny = [...new Set([...document.querySelectorAll<HTMLElement>(".ws *")].filter((el) => el.children.length === 0 && el.innerText?.trim() && parseFloat(getComputedStyle(el).fontSize) < 13).map((el) => el.innerText.trim().slice(0, 18)))];
+      const sections = [...document.querySelectorAll<HTMLElement>(".ws main > *")].map((el) => {
+        const h = el.querySelector("h2, h1")?.textContent?.slice(0, 16) ?? el.className.slice(0, 16);
+        return `${h}:${(el.getBoundingClientRect().height / innerHeight).toFixed(1)}`;
+      });
+      const grounds = [...new Set([...document.querySelectorAll<HTMLElement>(".ws main > *")].map((el) => getComputedStyle(el).backgroundColor + (getComputedStyle(el).backgroundImage !== "none" ? "+img" : "")))];
+      return {
+        clipped,
+        broken: pics.filter((i) => i.complete && i.naturalWidth === 0).length,
+        unloaded: pics.filter((i) => !i.complete).length,
+        soft: pics.filter((i) => i.naturalWidth > 0 && i.clientWidth > i.naturalWidth * 1.15).map((i) => `${i.clientWidth}>${i.naturalWidth}`),
+        repeated: Object.entries(count).filter(([, n]) => n > 1),
+        small: [...new Set(small)].slice(0, 14),
+        tiny: tiny.slice(0, 8),
+        sections,
+        grounds,
+      };
+    });
+    for (const [key, value] of Object.entries(end)) say(where, key, JSON.stringify(value));
+    say(where, "script errors", JSON.stringify([...new Set(faults)]));
+  });
+}
+
+for (const size of [SIZES[1], SIZES[5]]) {
+  test(`every page @ ${size.label}`, async ({ page, browserName }) => {
+    const where = `${browserName} ${size.label}`;
+    const faults: string[] = [];
+    page.on("pageerror", (error) => faults.push(error.message.slice(0, 120)));
+    await page.setViewportSize({ width: size.width, height: size.height });
+    for (const path of PAGES) {
+      const reply = await page.goto(DEMO + path, { waitUntil: "load" });
+      await page.locator(".ws h1").first().waitFor({ timeout: 20_000 });
+      await page.waitForTimeout(700);
+      const at = await page.evaluate(() => ({
+        wide: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        halfOnArrival: [...document.querySelectorAll<HTMLElement>(".ws h2, .ws h4")].filter((el) => {
+          const r = el.getBoundingClientRect();
+          const p = el.getAnimations().find((a) => (a as CSSAnimation).animationName === "ws-write")?.effect?.getComputedTiming().progress;
+          return r.top > 0 && r.bottom < innerHeight && p != null && p < 0.8;
+        }).map((el) => el.innerText.slice(0, 20)),
+        gapUnderFooter: Math.round(document.documentElement.scrollHeight - (document.querySelector(".ws-footer")!.getBoundingClientRect().bottom + scrollY)),
+      }));
+      say(where, path || "/", reply?.status(), JSON.stringify(at));
+    }
+    say(where, "script errors", JSON.stringify([...new Set(faults)]));
+  });
+
+  test(`what guests press @ ${size.label}`, async ({ page, browserName }) => {
+    const where = `${browserName} ${size.label}`;
+    await page.setViewportSize({ width: size.width, height: size.height });
+    const attempt = async (name: string, step: () => Promise<unknown>) => {
+      try {
+        say(where, "press", name, JSON.stringify(await step()));
+      } catch (error) {
+        say(where, "press", name, "FAILED", String(error).split("\n")[0].slice(0, 160));
+      }
+    };
+    page.setDefaultTimeout(9000);
+
+    await attempt("opening", async () => {
+      const start = Date.now();
+      await page.goto(DEMO, { waitUntil: "commit" });
+      await page.locator(".ws-opening").waitFor({ state: "attached" });
+      await page.locator(".ws-opening").waitFor({ state: "hidden", timeout: 15_000 });
+      return `clear after ${Date.now() - start}ms`;
+    });
+    await attempt("menu", async () => {
+      const name = size.width < 1000 ? "Menu" : "More";
+      await page.locator("header summary, .ws-header summary").filter({ hasText: name }).first().click();
+      const shown = page.locator(".ws details[open] a").first();
+      await shown.waitFor();
+      return page.locator(".ws details[open] a").allInnerTexts();
+    });
+    await page.keyboard.press("Escape");
+    await attempt("calendar", async () => {
+      await page.goto(DEMO + "/events");
+      await page.locator("summary", { hasText: "Add to calendar" }).first().click();
+      return page.locator(".ws-event-actions details[open] a").allInnerTexts();
+    });
+    await attempt("question", async () => {
+      await page.goto(HOME);
+      await page.waitForTimeout(5000);
+      const q = page.locator("summary", { hasText: "Can I attend only" });
+      await q.click();
+      return q.locator("xpath=..").evaluate((el) => (el as HTMLDetailsElement).open);
+    });
+    await attempt("photo", async () => {
+      await page.goto(DEMO + "/gallery");
+      await page.locator(".ws-wall button").first().click();
+      const box = page.locator("dialog[open], [role=dialog]").first();
+      await box.waitFor();
+      const r = await box.boundingBox();
+      await page.keyboard.press("Escape");
+      await box.waitFor({ state: "hidden" });
+      return r && { width: Math.round(r.width), height: Math.round(r.height), closes: true };
+    });
+    await attempt("reply form", async () => {
+      await page.goto(DEMO + "/rsvp");
+      await page.getByText("Yes, I'll be there").click();
+      await page.waitForTimeout(600);
+      const labels = await page.locator("main label, main legend").allInnerTexts();
+      return { labels: labels.map((l) => l.replace(/\s+/g, " ").slice(0, 34)), font: await page.locator("main input[type=text], main input:not([type])").first().evaluate((el) => getComputedStyle(el).fontSize) };
+    });
+  });
+}

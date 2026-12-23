@@ -29,8 +29,8 @@ export default defineConfig({
   // the stand-in for older iPhones as well.
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
-    { name: "firefox", testMatch: /homepage-motion/, use: { ...devices["Desktop Firefox"] } },
-    { name: "webkit", testMatch: /homepage-motion/, use: { ...devices["Desktop Safari"] } },
+    { name: "firefox", testMatch: /homepage-motion|classic-elegant/, use: { ...devices["Desktop Firefox"] } },
+    { name: "webkit", testMatch: /homepage-motion|classic-elegant/, use: { ...devices["Desktop Safari"] } },
   ],
 
   webServer: EXTERNAL_SERVER ? undefined : {
