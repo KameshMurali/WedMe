@@ -23,7 +23,15 @@ export default defineConfig({
     trace: "on-first-retry",
   },
 
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  // The homepage's motion is the one thing here that has shipped working in one
+  // browser and still in another, so that one file runs in all three engines.
+  // The Firefox this Playwright carries has no scroll timelines, which makes it
+  // the stand-in for older iPhones as well.
+  projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    { name: "firefox", testMatch: /homepage-motion/, use: { ...devices["Desktop Firefox"] } },
+    { name: "webkit", testMatch: /homepage-motion/, use: { ...devices["Desktop Safari"] } },
+  ],
 
   webServer: EXTERNAL_SERVER ? undefined : {
     // `next dev`, NOT `npm run build && next start`: the build script begins

@@ -21,6 +21,7 @@ import { CeremonySequence } from "@/components/marketing/ceremony-sequence";
 import { GuestStack } from "@/components/marketing/guest-stack";
 import { HeroOverlay } from "@/components/marketing/hero-overlay";
 import { HeroVideoLayer } from "@/components/marketing/hero-video-layer";
+import { HomeScrollMotion } from "@/components/marketing/home-scroll-motion";
 import { MarketingFooter } from "@/components/marketing/marketing-footer";
 import { OrnamentDivider } from "@/components/marketing/ornament-divider";
 import { RiteRouter } from "@/components/marketing/rite-router";
@@ -234,6 +235,7 @@ export default async function HomePage() {
     <JsonLd data={softwareSchema} />
     <JsonLd data={faqSchema} />
     <ScrollProgressBar />
+    <HomeScrollMotion />
     {/* page-wash paints a fixed, warm field behind everything, tinted by the
         ceremony currently on the stage and drained to neutral at the commit
         boundary. See globals.css — it is deliberately the hero's WARMTH rather

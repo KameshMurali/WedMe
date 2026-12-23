@@ -1376,8 +1376,8 @@ input[type="time"]::-webkit-inner-spin-button {
    through (src/components/marketing/ceremony-sequence.tsx).
 
    Base styles first, and they describe the PLAIN VERTICAL SEQUENCE: that is
-   what phones, Firefox and anyone who asked for reduced motion get, and it is
-   the finished, readable state. The pinned stage is added later, inside the
+   what very small windows and anyone who asked for reduced motion get, and it
+   is the finished, readable state. The pinned stage is added later, inside the
    motion gate, and the layout that makes it work is declared in the SAME block
    as the animation that drives it — deliberately inseparable. A conveyor's last
    keyframe cannot be its resting state (it ends seven slots up), so the house
@@ -1461,38 +1461,36 @@ input[type="time"]::-webkit-inner-spin-button {
   background: linear-gradient(90deg, var(--primary), var(--accent));
 }
 
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    /* Phone and tablet: one entrance each, as asked. A pinned stage at 390px is
-       miserable — the two columns collapse, the copy is cramped, and the pin
-       fights the thumb for the whole section. Same DOM, same text, read as a
-       list instead. */
-    .ceremony-step {
-      animation: ceremony-step-enter linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 30%;
-    }
+/* THE LAYOUT IS NOT BEHIND @supports, only the timelines are. The stage has to
+   exist in two kinds of browser: the ones that drive it from CSS (the @supports
+   block after this one) and the ones that cannot, where
+   home-scroll-motion.tsx drives the same keyframes. A browser with neither is
+   put back to the plain list by the `@supports not` block further down.
 
-    /* min-height as well as min-width: a 1024x500 landscape tablet would get a
-       500px stage holding a two-column slide, which is the cramped failure the
-       mobile fallback exists to avoid. It takes the list instead. */
-    /* Two bands share this block verbatim rather than duplicating it. The
+   THE HEIGHT FLOORS ARE LAPTOP NUMBERS. This asked for 620px, which every
+   MacBook clears and a great many Windows laptops do not: 1920x1080 at the
+   default 150% scaling leaves Chrome about 1280x585, and 1366x768 about
+   1366x620. Those visitors were handed eight stacked ceremonies and no
+   carousel. The short-screen rules below make the slide fit instead. */
+  @media (prefers-reduced-motion: no-preference) {
+    /* Three bands share this block verbatim rather than duplicating it. The
        .ceremony-step resets and .ceremony-list { gap: 0 } are what keep the
        holds landing on slide boundaries, and a hand-copied second set would
        desynchronise every hold after the first the moment one copy was edited.
 
-       The 360px floor is measured, not chosen: with the phone compressions
-       applied the tallest ceremony is 383px against a 406px slide at a
-       pessimistic in-app viewport, and at 320 it clips. The 767px ceiling keeps
-       tablets on the plain list exactly as before. min-height excludes
-       landscape phones and short devices, whose viewport cannot carry a
-       ceremony at readable density. */
-    @media (min-width: 1024px) and (min-height: 620px),
-           (min-width: 360px) and (max-width: 767px) and (min-height: 620px) {
+       The floors are measured, not chosen: with the phone compressions applied
+       the tallest ceremony is 383px, which a 500px window carries and a 320px
+       wide one clips. An upright tablet's narrower column wraps further, hence
+       its own, higher floor. What is left out is phones held sideways. This
+       query is repeated wherever the stage is; change every copy together. */
+    @media (min-width: 1024px) and (min-height: 460px),
+           (min-width: 768px) and (max-width: 1023px) and (min-height: 560px),
+           (min-width: 360px) and (max-width: 767px) and (min-height: 500px) {
       .ceremony-track {
-        view-timeline-name: --ceremony-track;
-        view-timeline-axis: block;
-        min-height: 280svh;
+        /* The stage, plus 1780px to scroll through it: about 220px a ceremony
+           on every screen. As 280svh it was a share of the window, so a short
+           laptop raced through eight ceremonies in half the distance. */
+        min-height: calc(min(100svh, 46rem) + 1780px);
       }
 
       /* svh, not vh: vh is the LARGE viewport on mobile, so a vh-sized sticky
@@ -1532,9 +1530,6 @@ input[type="time"]::-webkit-inner-spin-button {
         inset: 0;
         grid-auto-rows: 100%;
         gap: 0;
-        animation: ceremony-conveyor linear both;
-        animation-timeline: --ceremony-track;
-        animation-range: contain 0% contain 100%;
       }
 
       /* The per-item entrance is replaced, not layered: the conveyor is now
@@ -1545,26 +1540,44 @@ input[type="time"]::-webkit-inner-spin-button {
         align-content: center;
         border-top-width: 0;
         padding-top: 0;
-        animation: none;
-      }
-
-      /* The colour fields drift against the conveyor, so the left of the stage
-         has depth rather than sliding as one flat sheet. One rule for all eight:
-         they share the range, which is what makes the offset read as parallax. */
-      .ceremony-field {
-        animation: ceremony-field-drift linear both;
-        animation-timeline: --ceremony-track;
-        animation-range: contain 0% contain 100%;
       }
 
       .ceremony-rail {
         display: block;
       }
+    }
 
-      .ceremony-rail-fill {
-        animation: ceremony-rail-fill linear both;
-        animation-timeline: --ceremony-track;
-        animation-range: contain 0% contain 100%;
+    /* ----- Short laptop: the same two columns with the air let out of them.
+       114px of stage chrome comes down to 46px, the photograph gives up a
+       third of its height and the edge fade narrows, so the tallest ceremony
+       still clears the fade at 460px. */
+    @media (min-width: 768px) and (max-height: 700px) {
+      .ceremony-stage {
+        gap: 0.75rem;
+        padding-block: 1rem;
+      }
+
+      .ceremony-viewport {
+        mask-image: linear-gradient(180deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+      }
+
+      .ceremony-field {
+        height: 11rem;
+        margin-top: 1.25rem;
+      }
+
+      .ceremony-copy > h3 {
+        margin-top: 0.5rem;
+      }
+
+      .ceremony-copy > h3 ~ p {
+        margin-top: 0.625rem;
+        line-height: 1.6;
+      }
+
+      .ceremony-details {
+        margin-top: 1rem;
+        row-gap: 0.625rem;
       }
     }
 
@@ -1573,7 +1586,7 @@ input[type="time"]::-webkit-inner-spin-button {
          390, 358px at 430 — 55% and 51% of the slide, against the 73% the
          shipped desktop pin measures at 1280x900. The phone stage is LESS
          dense than the desktop one, and no word of copy was cut to get there. */
-      @media (min-width: 360px) and (max-width: 767px) and (min-height: 620px) {
+      @media (min-width: 360px) and (max-width: 767px) and (min-height: 500px) {
         /* 500svh, not the 280svh desktop uses. At 280svh a phone gets only
            ~149px of scroll per ceremony against the 223px measured on desktop,
            and a thumb flick carries several hundred pixels — one flick would
@@ -1615,7 +1628,6 @@ input[type="time"]::-webkit-inner-spin-button {
           margin-top: 10px;
           border-radius: 999px;
           box-shadow: none;
-          animation: none;
         }
 
         /* A photograph 10px tall is noise, and its glaze would only dull the
@@ -1714,6 +1726,158 @@ input[type="time"]::-webkit-inner-spin-button {
           line-height: 20px;
         }
       }
+  }
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Where the stage does not fit, one entrance each on a plain list. */
+    .ceremony-step {
+      animation: ceremony-step-enter linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+
+    @media (min-width: 1024px) and (min-height: 460px),
+           (min-width: 768px) and (max-width: 1023px) and (min-height: 560px),
+           (min-width: 360px) and (max-width: 767px) and (min-height: 500px) {
+      .ceremony-track {
+        view-timeline-name: --ceremony-track;
+        view-timeline-axis: block;
+      }
+
+      .ceremony-list {
+        animation: ceremony-conveyor linear both;
+        animation-timeline: --ceremony-track;
+        animation-range: contain 0% contain 100%;
+      }
+
+      /* The entrance is replaced, not layered: the conveyor is what moves
+         these now. */
+      .ceremony-step {
+        animation: none;
+      }
+
+      .ceremony-rail-fill {
+        animation: ceremony-rail-fill linear both;
+        animation-timeline: --ceremony-track;
+        animation-range: contain 0% contain 100%;
+      }
+    }
+
+    /* The photographs drift against the conveyor, so the left of the stage has
+       depth rather than sliding as one flat sheet. Not on a phone, where the
+       field is a 10px band. */
+    @media (min-width: 1024px) and (min-height: 460px),
+           (min-width: 768px) and (max-width: 1023px) and (min-height: 560px) {
+      .ceremony-field {
+        animation: ceremony-field-drift linear both;
+        animation-timeline: --ceremony-track;
+        animation-range: contain 0% contain 100%;
+      }
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Browsers without scroll timelines: iPhones and iPads before iOS 26, Safari
+   before 26, Firefox before 159. home-scroll-motion.tsx sets data-scroll-script
+   on <html> there and writes --p, 0 to 1, on each moving element. Every
+   animation is the same @keyframes the timelines use, held paused, with a
+   negative delay of --p seconds standing in for the scroll position. One set of
+   keyframes, two ways of driving them.
+   --------------------------------------------------------------------------- */
+@supports not (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @media (min-width: 1024px) and (min-height: 460px),
+           (min-width: 768px) and (max-width: 1023px) and (min-height: 560px),
+           (min-width: 360px) and (max-width: 767px) and (min-height: 500px) {
+      /* Until the script says it is driving, the plain list. A stage with
+         nothing to move it would show the first ceremony and hide seven. */
+      html:not([data-scroll-script]) .ceremony-track {
+        min-height: 0;
+      }
+
+      html:not([data-scroll-script]) .ceremony-stage {
+        position: static;
+        display: block;
+        height: auto;
+        padding-block: 0;
+      }
+
+      html:not([data-scroll-script]) .ceremony-viewport {
+        overflow: visible;
+        mask-image: none;
+      }
+
+      html:not([data-scroll-script]) .ceremony-list {
+        position: static;
+        grid-auto-rows: auto;
+        gap: 2.5rem;
+      }
+
+      html:not([data-scroll-script]) .ceremony-rail {
+        display: none;
+      }
+
+      html[data-scroll-script] .ceremony-list {
+        animation: ceremony-conveyor 1s linear calc(var(--p, 0) * -1s) both paused;
+      }
+
+      html[data-scroll-script] .ceremony-rail-fill {
+        animation: ceremony-rail-fill 1s linear calc(var(--p, 0) * -1s) both paused;
+      }
+
+      /* On the stage the conveyor is the entrance. */
+      html[data-scroll-script] .ceremony-step[data-reveal] {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+    }
+
+    @media (min-width: 1024px) and (min-height: 460px),
+           (min-width: 768px) and (max-width: 1023px) and (min-height: 560px) {
+      html[data-scroll-script] .ceremony-field {
+        animation: ceremony-field-drift 1s linear calc(var(--p, 0) * -1s) both paused;
+      }
+    }
+
+    html[data-scroll-script] .hero-media-drift {
+      animation: hero-media-drift 1s linear calc(var(--p, 0) * -1s) both paused;
+    }
+
+    html[data-scroll-script] .hero-overture-near {
+      animation: hero-overture-near 1s linear calc(var(--p, 0) * -1s) both paused;
+    }
+
+    html[data-scroll-script] .scroll-progress-hairline {
+      display: block;
+      transform-origin: left;
+      animation: scroll-progress 1s linear calc(var(--p, 0) * -1s) both paused;
+    }
+
+    html[data-scroll-script] .guest-deck-card {
+      animation: guest-deck-recede 1s linear calc(var(--p, 0) * -1s) both paused;
+    }
+
+    /* Entrances run once on a clock here, not on the scroll position. The
+       waiting state is only ever set by the script, on elements still below
+       the fold, so without it everything is simply visible. */
+    html[data-scroll-script] [data-reveal] {
+      transition:
+        opacity 0.7s var(--ease-settle) calc(var(--i, 0) * 90ms),
+        transform 0.7s var(--ease-settle) calc(var(--i, 0) * 90ms);
+    }
+
+    html[data-scroll-script] [data-reveal="wait"] {
+      opacity: 0;
+      transform: translateY(26px);
+    }
+
+    /* The script sets the tint once per ceremony; this carries it across. */
+    html[data-scroll-script] .page-wash {
+      transition: --wash-tint 0.9s linear;
+    }
   }
 }
 
@@ -1817,30 +1981,74 @@ input[type="time"]::-webkit-inner-spin-button {
    animation at partial progress. The wrapper never pins, so it is the only
    honest source here. Same reason the deck cards do not take .scroll-reveal.
 
-   lg-only throughout: below that breakpoint the cards are a plain list, so
-   nothing covers them and nothing should look covered.
+   Every width, since a phone now gets the same pile-up. On a phone with no
+   script the cards are a plain list and the 1.8% to 3.6% recede is the only
+   trace of the deck.
    --------------------------------------------------------------------------- */
 
-@media (min-width: 1024px) {
-  /* The RESTING state, deliberately outside the @supports/@media guards below:
-     an assembled deck has its lower cards recessed, and that is the finished
-     page, not an effect. Firefox has no scroll timelines and a reduced-motion
-     visitor gets no animation; both must land here. The keyframe only ever
-     travels TO this value.
+/* Where the first card pins. Whatever clears the top of the window. */
+.guest-deck {
+  --deck-top: 1.25rem;
+}
 
-     This beats any Tailwind transform utility a caller puts on a deck card,
-     because it is a plain rule after @tailwind utilities. Deck cards therefore
-     must not carry hover:-translate-y-* the way the other marketing cards do. */
-  .guest-deck-card {
-    transform: scale(var(--recede, 1));
-    /* Scaling from the top keeps the visible sliver of each covered card
-       exactly where sticky put it; the sides inset, the stack does not drift. */
-    transform-origin: top center;
+@media (min-width: 1024px) and (min-height: 701px) {
+  .guest-deck {
+    --deck-top: 5rem;
   }
 }
 
+/* Runway, so the assembled deck holds for a beat. See guest-stack.tsx. */
+.guest-deck-runway {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .guest-deck-card {
+    position: sticky;
+  }
+
+  .guest-deck-runway {
+    display: block;
+    height: 26svh;
+  }
+}
+
+/* Below lg the cards pile up only once home-scroll-motion.tsx has measured
+   them. A phone card can be taller than the screen, and pinning one by its top
+   edge would park its last lines out of reach; with --card-h known, it pins by
+   its BOTTOM edge instead, after it has been read. Unmeasured, it is a list. */
+.guest-deck[data-deck="measured"] .guest-deck-card {
+  position: sticky;
+}
+
+.guest-deck[data-deck="measured"] .guest-deck-runway {
+  display: block;
+  height: 18svh;
+}
+
+@media (min-width: 1024px) {
+  .guest-deck[data-deck="measured"] .guest-deck-runway {
+    height: 26svh;
+  }
+}
+
+/* The RESTING state, deliberately outside the motion guards: an assembled deck
+   has its lower cards recessed, and that is the finished page, not an effect.
+   A reduced-motion visitor lands here. The keyframe only ever travels TO this
+   value.
+
+   This beats any Tailwind transform utility a caller puts on a deck card,
+   because it is a plain rule after @tailwind utilities. Deck cards therefore
+   must not carry hover:-translate-y-* the way the other marketing cards do. */
+.guest-deck-card {
+  transform: scale(var(--recede, 1));
+  /* Scaling from the top keeps the visible sliver of each covered card exactly
+     where sticky put it; the sides inset, the stack does not drift. */
+  transform-origin: top center;
+}
+
 @supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+  @media (prefers-reduced-motion: no-preference) {
     .guest-deck {
       view-timeline-name: --guest-deck;
     }
@@ -1852,9 +2060,7 @@ input[type="time"]::-webkit-inner-spin-button {
        depends on the viewport height and on how far the copy wraps, which CSS
        cannot know. That is affordable because the travel is ~3.6% of scale at
        most: mistimed by a few percent it is invisible, and either end of the
-       range is a correct state. If a browser cannot parse the calc() in a
-       range the declaration drops and the range falls back to the full `cover`
-       span, which still completes on the resting state. */
+       range is a correct state. */
     .guest-deck-card {
       animation: guest-deck-recede linear both;
       animation-timeline: --guest-deck;
@@ -1992,20 +2198,18 @@ input[type="time"]::-webkit-inner-spin-button {
       animation-timeline: view();
       animation-range: entry calc(6% + var(--i, 0) * 4%) cover calc(30% + var(--i, 0) * 4%);
     }
+  }
+}
 
-    /* Only from lg, and only when the viewport is tall enough to hold a pinned
-       column without cramping it. A sticky heading on a short landscape tablet
-       leaves the proof tiles nowhere to travel. */
-    @media (min-width: 1024px) and (min-height: 620px) {
-      .intro-hold {
-        position: sticky;
-        top: 6rem;
-        align-self: start;
-        /* The hold must not outlive its own column or it detaches and drifts
-           over the ceremony stage below. */
-        max-height: calc(100svh - 8rem);
-      }
-    }
+/* Only from lg, and only when the viewport is tall enough to hold a pinned
+   column without cramping it. Sticky positioning needs no scroll timeline, so
+   this is not behind @supports, and the offset gives way on a short laptop so
+   the whole heading block still fits under it. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 1024px) and (min-height: 460px) {
+  .intro-hold {
+    position: sticky;
+    top: min(6rem, 8svh);
+    align-self: start;
   }
 }
 
@@ -2150,19 +2354,19 @@ input[type="time"]::-webkit-inner-spin-button {
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    /* Two bands share this block verbatim rather than duplicating it. The
+    /* Three bands share this block verbatim rather than duplicating it. The
        .ceremony-step resets and .ceremony-list { gap: 0 } are what keep the
        holds landing on slide boundaries, and a hand-copied second set would
        desynchronise every hold after the first the moment one copy was edited.
 
-       The 360px floor is measured, not chosen: with the phone compressions
-       applied the tallest ceremony is 383px against a 406px slide at a
-       pessimistic in-app viewport, and at 320 it clips. The 767px ceiling keeps
-       tablets on the plain list exactly as before. min-height excludes
-       landscape phones and short devices, whose viewport cannot carry a
-       ceremony at readable density. */
-    @media (min-width: 1024px) and (min-height: 620px),
-           (min-width: 360px) and (max-width: 767px) and (min-height: 620px) {
+       The floors are measured, not chosen: with the phone compressions applied
+       the tallest ceremony is 383px, which a 500px window carries and a 320px
+       wide one clips. An upright tablet's narrower column wraps further, hence
+       its own, higher floor. What is left out is phones held sideways. This
+       query is repeated wherever the stage is; change every copy together. */
+    @media (min-width: 1024px) and (min-height: 460px),
+           (min-width: 768px) and (max-width: 1023px) and (min-height: 560px),
+           (min-width: 360px) and (max-width: 767px) and (min-height: 500px) {
       /* Driven by the ceremony stage's own timeline, so the room changes colour
          on exactly the beat the stage swaps. The transition on .page-wash::before
          is overridden while this runs, which is correct: the keyframes already

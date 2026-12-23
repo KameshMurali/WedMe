@@ -26,29 +26,20 @@ import { useInView, useReducedMotion } from "motion/react";
 type Connection = {
   saveData?: boolean;
   effectiveType?: string;
-  downlink?: number;
-  rtt?: number;
   addEventListener?: (type: "change", listener: () => void) => void;
   removeEventListener?: (type: "change", listener: () => void) => void;
 };
 
-// effectiveType has FOUR buckets — "slow-2g", "2g", "3g", "4g" — and the first
-// version of this guard caught only the slowest two. That made it look
-// protective while being close to dead code, because genuine 2g barely exists
-// on real networks any more. Chrome derives these buckets from observed
-// latency and throughput, and "3g" means round-trips up to 1.4 SECONDS, or as
-// little as 70kbps. A measured hotel-wifi profile (1.2Mbps, 400ms RTT) reports
-// exactly that, with saveData false — so the old guard let the 692KB mobile
-// tier download anyway and the hero showed nothing for about seven seconds.
-// That is the connection most guests are actually on.
-const LIGHTWEIGHT_TYPES = new Set(["slow-2g", "2g", "3g"]);
-
-// effectiveType is a coarse bucket, so these catch a link that reports "4g"
-// while behaving badly. downlink is Mbps and rtt is ms, both deliberately
-// rounded by the browser for fingerprinting resistance. The narrow tier is
-// ~692KB ≈ 5.5Mbit, so below 1.5Mbps it cannot arrive in a sensible time.
-const MIN_DOWNLINK_MBPS = 1.5;
-const MAX_RTT_MS = 500;
+// Only an explicit ask for less data, or a link that is slow by any standard.
+//
+// This used to refuse on "3g", on downlink under 1.5Mbps and on rtt over 500ms
+// as well. Those are Chrome's own guesses, they exist only in Chromium, and
+// they are at their most pessimistic in the first moments of a page view, so
+// the film was missing on Windows and Android in exactly the browsers that
+// report them and present on the same connection in Safari. The poster stays up
+// until enough of the film has arrived to play, so a slow link costs a wait
+// nobody sees rather than a blank.
+const LIGHTWEIGHT_TYPES = new Set(["slow-2g", "2g"]);
 
 // Playback-rate drive. MIN/MAX_PLAYBACK are the range browsers actually honour
 // — outside it they throw or silently mute — so every assignment is clamped to
@@ -82,13 +73,6 @@ function prefersLightweight() {
 
   if (connection.saveData) return true;
   if (connection.effectiveType && LIGHTWEIGHT_TYPES.has(connection.effectiveType)) return true;
-
-  // downlink of exactly 0 means "unknown", not "no bandwidth", so it must not
-  // trip the guard.
-  if (typeof connection.downlink === "number" && connection.downlink > 0 && connection.downlink < MIN_DOWNLINK_MBPS) {
-    return true;
-  }
-  if (typeof connection.rtt === "number" && connection.rtt > MAX_RTT_MS) return true;
 
   return false;
 }
@@ -136,8 +120,15 @@ export function HeroVideoLayer({
       const canWebm =
         Boolean(tier.webm) &&
         video.canPlayType('video/webm; codecs="vp9"') === "probably";
+      // preload="none" is what keeps the element weightless until now, and it
+      // has to go here: with it still set, load() fetches nothing until
+      // something calls play(). When this ran late, from the retry below, the
+      // play effect had already been and gone, so `canplay` never came and the
+      // film never showed for the rest of the visit.
+      video.preload = "auto";
       video.src = canWebm && tier.webm ? tier.webm : tier.mp4;
       video.load();
+      if (video.getBoundingClientRect().bottom > 0) void video.play().catch(() => {});
       return true;
     };
 
@@ -249,13 +240,25 @@ export function HeroVideoLayer({
     const video = ref.current;
     if (!video || !video.src) return;
     if (inView) {
-      // play() rejects on some mobile browsers when their gesture heuristics
-      // are unhappy. There is nothing to recover — the poster is still there —
-      // so swallow it rather than throwing an unhandled rejection.
-      void video.play().catch(() => {});
-    } else {
-      video.pause();
+      // play() rejects when a phone will not autoplay, which on an iPhone means
+      // Low Power Mode. A touch is allowed to start it, so the first one does.
+      // Until then the poster is there.
+      const controller = new AbortController();
+      const start = () => {
+        void video.play().then(
+          () => controller.abort(),
+          () => {},
+        );
+      };
+      video.play().catch(() => {
+        if (controller.signal.aborted) return;
+        for (const type of ["touchend", "pointerup", "keydown"]) {
+          document.addEventListener(type, start, { signal: controller.signal, passive: true });
+        }
+      });
+      return () => controller.abort();
     }
+    video.pause();
   }, [inView, ready]);
 
   return (

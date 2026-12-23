@@ -26,11 +26,11 @@ import { SectionHeading } from "@/components/ui/section-heading";
 // the house rule is that the unanimated state must be the finished state. A
 // conveyor cannot satisfy that literally — its last keyframe is translated by
 // seven slots, not zero. So the rule is honoured where it actually matters:
-// the sticky stage, the clipped viewport and the fixed slot heights are all
-// declared INSIDE the same @supports + prefers-reduced-motion + min-width
-// block as the animation, and can never be separated from it. Firefox, a
-// reduced-motion visitor, and every phone get the plain vertical sequence
-// below — same DOM, same text, no motion, nothing stranded.
+// the sticky stage, the clipped viewport and the fixed slot heights only apply
+// where something is there to drive them, a scroll timeline or, in browsers
+// without one, home-scroll-motion.tsx. A reduced-motion visitor and a window too
+// small to hold a slide get the plain vertical sequence below: same DOM, same
+// text, no motion, nothing stranded.
 
 const DEMO_EVENTS_HREF = "/kammonbeginnings/events" as Route;
 const TEMPLATES_HREF = "/templates" as Route;

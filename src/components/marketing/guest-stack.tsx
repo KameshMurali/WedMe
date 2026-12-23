@@ -74,26 +74,18 @@ export function GuestStack() {
         />
       </div>
 
-      {/*
-        --deck-top is the offset the first card pins at. It is a variable rather
-        than a literal because it is really "whatever clears the top of the
-        viewport" — if this page ever grows a sticky header, that height goes
-        here once instead of into three inline tops.
-      */}
-      <div
-        className="guest-deck mt-10 lg:mx-auto lg:max-w-3xl"
-        style={{ "--deck-top": "5rem" } as React.CSSProperties}
-      >
+      {/* --deck-top, the offset the first card pins at, is set per screen size
+          on .guest-deck in globals.css. If this page ever grows a sticky
+          header, that height goes there. */}
+      <div className="guest-deck mt-10 lg:mx-auto lg:max-w-3xl">
         {steps.map((step, index) => (
           <article
             key={step.ordinal}
-            // Below lg this is a plain stacked list, on purpose. Measured at
-            // 320x568 these cards render 679/591/497px tall, so the first two
-            // are taller than the viewport: pinning one would park its closing
-            // lines permanently off screen with no way to scroll to them. The
-            // 1.15rem offsets are also too small at that width to read as a
-            // deck rather than as a rendering fault. The stack is a desktop
-            // affordance; the phone gets the same words in the same order.
+            // The deck runs at every width. Below lg it waits for
+            // home-scroll-motion.tsx to measure each card into --card-h: a
+            // phone card can be taller than the screen, and the second half of
+            // the `top` formula then pins it by its bottom edge, so its closing
+            // lines are read before the next card covers them.
             //
             // The opaque fill and [backdrop-filter:none] are not decoration.
             // .section-card is translucent, which is right for a card sitting
@@ -102,14 +94,14 @@ export function GuestStack() {
             // its contrast. With an opaque fill the blur has nothing left to
             // show, so it is pure per-frame cost on an element that stays
             // painted for the whole section.
-            className="guest-deck-card section-card mt-5 min-w-0 bg-[color:var(--surface)] p-6 [backdrop-filter:none] first:mt-0 sm:p-8 lg:mt-8 lg:sticky"
+            className="guest-deck-card section-card mt-5 min-w-0 bg-[color:var(--surface)] p-6 [backdrop-filter:none] first:mt-0 sm:p-8 lg:mt-8"
             style={
               {
                 "--i": String(index),
                 // 1.15rem is the sliver of each covered card left showing
                 // above the one that covers it, so it has to stay larger than
                 // a hairline and smaller than a line of body text.
-                top: "calc(var(--deck-top) + var(--i) * 1.15rem)",
+                top: "min(calc(var(--deck-top) + var(--i) * 1.15rem), calc(100svh - var(--card-h, 0px) - 1.25rem))",
                 // The resting scale of a COVERED card. The top card is never
                 // covered, so it never recedes. globals.css animates from 1 to
                 // this value and also applies it unanimated, so a browser
@@ -177,9 +169,10 @@ export function GuestStack() {
           edge and change no height. Real content is the only thing that extends
           the box.
 
-          lg-only, because below lg nothing pins and this would be dead space.
+          Its height is in globals.css, and it is absent wherever the cards do
+          not pin, because there it would be dead space.
         */}
-        <div className="hidden lg:block lg:h-[26svh]" />
+        <div className="guest-deck-runway" />
       </div>
     </section>
   );

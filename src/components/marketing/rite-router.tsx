@@ -206,8 +206,10 @@ export function RiteRouter() {
   // the moment it is no longer needed. The test is deliberately the band being
   // fully ABOVE the viewport rather than the observer's 12%: a band merely
   // peeking in is the observer's business, and duplicating that number here
-  // would give it two places to drift. Browsers without `scrollend` keep
-  // exactly today's behaviour.
+  // would give it two places to drift.
+  //
+  // Safari only gained `scrollend` in 26.2, so older iPhones and Macs get the
+  // same check from a passive scroll listener, thrown away the same way.
   useEffect(() => {
     const band = bandRef.current;
     if (!band) return;
@@ -219,13 +221,13 @@ export function RiteRouter() {
 
     const controller = new AbortController();
     document.addEventListener(
-      "scrollend",
+      "onscrollend" in window ? "scrollend" : "scroll",
       () => {
         if (band.getBoundingClientRect().bottom > 0) return;
         band.removeAttribute("data-rite-state");
         controller.abort();
       },
-      { signal: controller.signal },
+      { signal: controller.signal, passive: true },
     );
 
     return () => controller.abort();
