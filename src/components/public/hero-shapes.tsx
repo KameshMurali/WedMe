@@ -44,20 +44,3 @@ export function ShapeOutline({ shape }: { shape: HeroShape }) {
     </svg>
   );
 }
-
-// The shape as a small mark: the footer, and the cover the invitation opens
-// with. Designs with no opening of their own use a plain diamond.
-export function ShapeMark({ shape, className }: { shape?: HeroShape; className?: string }) {
-  if (shape === "moon") {
-    return (
-      <svg className={className} viewBox="-2 -2 104 104" fill="none" aria-hidden="true">
-        <circle cx="50" cy="50" r="50" />
-      </svg>
-    );
-  }
-  return (
-    <svg className={className} viewBox="-3 -3 106 131" fill="none" aria-hidden="true">
-      <path d={shape ? SHAPE_PATHS[shape] : "M50 12 88 62.5 50 113 12 62.5Z"} />
-    </svg>
-  );
-}

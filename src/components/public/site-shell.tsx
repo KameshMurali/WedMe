@@ -5,6 +5,7 @@ import { ShapeClip } from "@/components/public/hero-shapes";
 import { SiteActivityTracker } from "@/components/public/site-activity-tracker";
 import { GuestBar, SiteHeader } from "@/components/public/site-header";
 import { isDarkColor } from "@/lib/color";
+import { motionFor } from "@/lib/template-motion";
 import { findTemplateByKey } from "@/lib/template-registry";
 import { formatFullDay, formatShortDay } from "@/lib/wedding-format";
 import { guestPages, visibleSections } from "@/lib/wedding-sections";
@@ -54,6 +55,7 @@ export function SiteShell({
       data-hero-variant={template.heroVariant}
       data-embedded={embedded}
       data-festivities={template.body.festivities}
+      data-unveil={motionFor(template.key).unveil}
     >
       {template.hero.shape ? <ShapeClip shape={template.hero.shape} /> : null}
       {embedded ? null : (

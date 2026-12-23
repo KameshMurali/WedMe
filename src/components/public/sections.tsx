@@ -1,12 +1,15 @@
 import type { Route } from "next";
+import { Fragment, type CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, CalendarPlus, MapPin, Phone } from "lucide-react";
 
 import { FilmFrame } from "@/components/public/film-frame";
+import { LivingPhoto } from "@/components/public/living-photo";
 import { PhotoWall } from "@/components/public/photo-wall";
 import { StaggerItem } from "@/components/public/motion-primitives";
 import { googleCalendarUrl } from "@/lib/calendar";
+import { LIVING_SCENES } from "@/lib/template-motion";
 import { audienceLabels } from "@/lib/rsvp-events";
 import { formatEnumLabel } from "@/lib/utils";
 import { directionsUrl, formatClock, formatClockRange, groupByDay } from "@/lib/wedding-format";
@@ -108,7 +111,9 @@ export function WelcomeSection({
     <section className="ws-invite">
       {lead ? (
         <div className="ws-invite-words ws-wrap">
-          <p className="ws-invite-lead">{lead}</p>
+          <p className="ws-invite-lead">
+            <InkedWords text={lead} />
+          </p>
           {rest.map((line) => (
             <p key={line} className="ws-invite-line">
               {line}
@@ -126,10 +131,25 @@ export function WelcomeSection({
             className="ws-cover-fit ws-drift"
             style={{ objectPosition: photo.focus }}
           />
+          {LIVING_SCENES[photo.photo] ? <LivingPhoto scene={LIVING_SCENES[photo.photo]} /> : null}
         </div>
       ) : null}
     </section>
   );
+}
+
+// The couple's own sentence, inked in word by word as a guest reaches it. The
+// spaces stay between the words, so it copies, wraps and reads aloud as written.
+function InkedWords({ text }: { text: string }) {
+  const words = text.split(/\s+/);
+  return words.map((word, index) => (
+    <Fragment key={index}>
+      {index ? " " : null}
+      <span className="ws-ink" style={{ "--at": (index / words.length).toFixed(3) } as CSSProperties}>
+        {word}
+      </span>
+    </Fragment>
+  ));
 }
 
 /**

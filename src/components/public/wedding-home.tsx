@@ -3,8 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { hasOwnHeroMedia, HeroSection } from "@/components/public/hero";
-import { ShapeMark } from "@/components/public/hero-shapes";
-import { InvitationCover } from "@/components/public/invitation-cover";
 import {
   DressCodeSection,
   EventsSection,
@@ -18,7 +16,7 @@ import {
   WelcomeSection,
 } from "@/components/public/sections";
 import { findTemplateByKey } from "@/lib/template-registry";
-import { initialsOf, splitNames } from "@/lib/wedding-format";
+import { splitNames } from "@/lib/wedding-format";
 import { visibleSections } from "@/lib/wedding-sections";
 import type { SiteSnapshot } from "@/types";
 
@@ -30,7 +28,7 @@ import type { SiteSnapshot } from "@/types";
  * The order is the order a guest asks in: who and when, what is happening, then
  * the couple, then the practical things, then the reply.
  */
-export function WeddingHome({ snapshot, cover = false }: { snapshot: SiteSnapshot; cover?: boolean }) {
+export function WeddingHome({ snapshot, cover }: { snapshot: SiteSnapshot; cover?: "page" | "stage" }) {
   const show = visibleSections(snapshot);
   const { site } = snapshot;
   const { hero } = findTemplateByKey(snapshot.theme.templateKey);
@@ -48,14 +46,7 @@ export function WeddingHome({ snapshot, cover = false }: { snapshot: SiteSnapsho
 
   return (
     <>
-      {cover ? (
-        <InvitationCover
-          slug={site.slug}
-          initials={initialsOf(site.coupleNames)}
-          mark={hero.shape ? <ShapeMark shape={hero.shape} /> : null}
-        />
-      ) : null}
-      <HeroSection snapshot={snapshot} />
+      <HeroSection snapshot={snapshot} cover={cover} />
       <WelcomeSection
         snapshot={snapshot}
         headline={sentence}

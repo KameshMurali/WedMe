@@ -2545,134 +2545,6 @@
   }
 }
 
-/* --- The invitation opens -------------------------------------------------- */
-
-/* Hidden unless the guest is happy with motion, so that is the failure too: no
-   support, no cover, and the page is simply there. */
-.ws-opening {
-  display: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .ws-opening {
-    position: fixed;
-    inset: 0;
-    z-index: 50;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    pointer-events: none;
-    animation: ws-gone 0s 2.05s forwards;
-  }
-
-  /* Two plain leaves and the initials. */
-  .ws-leaf {
-    background: var(--deep);
-    animation: ws-leaf-left 1.05s 0.95s cubic-bezier(0.7, 0, 0.25, 1) forwards;
-  }
-
-  .ws-leaf + .ws-leaf {
-    animation-name: ws-leaf-right;
-  }
-
-  .ws-seal {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    display: grid;
-    justify-items: center;
-    gap: 22px;
-    color: var(--deep-ink);
-    font-family: var(--font-heading-face), Georgia, serif;
-    font-size: 2.75rem;
-    line-height: 1;
-    white-space: nowrap;
-    transform: translate(-50%, -50%);
-    animation: ws-seal 0.35s 0.8s ease-in forwards;
-  }
-
-  .ws-seal svg {
-    width: 44px;
-    height: 56px;
-    stroke: var(--deep-thread);
-    stroke-width: 1.4;
-  }
-
-  @keyframes ws-leaf-left {
-    to {
-      transform: translateX(-102%);
-    }
-  }
-
-  @keyframes ws-leaf-right {
-    to {
-      transform: translateX(102%);
-    }
-  }
-
-  @keyframes ws-seal {
-    to {
-      opacity: 0;
-    }
-  }
-
-  @keyframes ws-gone {
-    to {
-      visibility: hidden;
-    }
-  }
-
-  /* The outline of the doorway, and the kolam, are drawn once. Both keyframes
-     run TO the finished drawing, which is also how they stand without motion. */
-  .ws-outline > *,
-  .ws-kolam path {
-    animation: ws-draw 1.8s 0.5s cubic-bezier(0.6, 0, 0.3, 1) backwards;
-  }
-
-  .ws-kolam path {
-    animation-duration: 2.6s;
-  }
-
-  @keyframes ws-draw {
-    from {
-      stroke-dashoffset: 1.01;
-    }
-  }
-
-  /* The photograph comes to rest. Nothing fades in from invisible. */
-  .ws-hero-frame > img {
-    animation: ws-settle 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
-  }
-
-  @keyframes ws-settle {
-    from {
-      transform: scale(1.05);
-    }
-  }
-}
-
-/* A photograph below the opening comes to rest as it is reached: from a little
-   too close to just right. Its resting state is the picture as it is. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .ws-event .ws-drift,
-    .ws-invite .ws-drift,
-    .ws-chapter-image .ws-drift {
-      animation: ws-drift linear both;
-      animation-timeline: view();
-      animation-range: cover 0% cover 70%;
-    }
-  }
-}
-
-@keyframes ws-drift {
-  from {
-    transform: scale(1.08);
-  }
-  to {
-    transform: scale(1);
-  }
-}
-
 @media print {
   /* Browsers leave backgrounds out, and ivory words would go with them. */
   .ws .ws-deep.ws-deep {
@@ -2686,6 +2558,8 @@
   .ws-header,
   .ws-bar,
   .ws-opening,
+  .ws-living,
+  .ws-air,
   .ws-demo,
   .ws-event-actions,
   .ws-reply {

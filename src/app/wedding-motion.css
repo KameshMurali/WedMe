@@ -1,0 +1,1190 @@
+/* HOW THE WEDDING SITE MOVES.
+   ===========================================================================
+   Three layers, each the design's own (lib/template-motion.ts):
+
+     1. the opening    a door, an envelope, a moon gate, opened once
+     2. the air        petals and light over the first photograph (canvas)
+     3. the page       photographs uncovered, lines drawn and words inked in as a
+                       guest scrolls to them
+
+   Everything is inside "no-preference", and every keyframe runs TO the finished
+   page. So a guest who asked for less motion, or whose browser knows none of
+   this, has the finished page and nothing on top of it. */
+
+.ws-opening,
+.ws-living,
+.ws-air {
+  display: none;
+}
+
+/* The hole a cover opens with. Registered so that it can be animated at all. */
+@property --hole {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: -40%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ws-living,
+  .ws-air {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .ws-living {
+    opacity: 0;
+    transition: opacity 900ms ease;
+  }
+
+  .ws-living[data-live="true"] {
+    opacity: 1;
+  }
+
+  .ws-air {
+    z-index: 1;
+  }
+
+  /* Words are never behind a petal. */
+  .ws-hero-words {
+    position: relative;
+    z-index: 2;
+  }
+
+  .ws-film-toggle {
+    z-index: 3;
+  }
+
+  /* --- 1. The opening ---------------------------------------------------- */
+
+  .ws-hero {
+    --open: 0s;
+  }
+
+  .ws-opening:not([hidden]) {
+    --wall: var(--deep);
+    --wall-ink: var(--deep-ink);
+    --metal: var(--deep-thread);
+    /* When the cover is over. */
+    --gone: 3.4s;
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    display: block;
+    overflow: hidden;
+    container-type: size;
+    pointer-events: none;
+    color: var(--wall-ink);
+    animation: ws-gone 0s var(--gone) both;
+  }
+
+  .ws-opening[data-mode="page"] {
+    position: fixed;
+    z-index: 50;
+  }
+
+  /* When the page behind can first be seen, so its names wait for that. */
+  .ws-opening:not([hidden]) ~ .ws-hero-inner {
+    --open: 1.75s;
+  }
+
+  .ws-opening:is([data-opening="lamps"], [data-opening="kolam"], [data-opening="branch"], [data-opening="fronds"]):not([hidden])
+    ~ .ws-hero-inner {
+    --open: 2.2s;
+  }
+
+  .ws-opening > span,
+  .ws-opening > svg {
+    position: absolute;
+    display: block;
+  }
+
+  /* Shut, and staying shut, until the design is on the screen. */
+  .ws-opening[data-stage="wait"],
+  .ws-opening[data-stage="wait"] *,
+  .ws-opening[data-stage="wait"] ~ .ws-hero-inner * {
+    animation: none !important;
+  }
+
+  .ws-seal {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 2;
+    font-family: var(--font-heading-face), Georgia, serif;
+    font-size: clamp(2.5rem, 9cqmin, 4.5rem);
+    line-height: 1;
+    white-space: nowrap;
+    transform: translate(-50%, -50%);
+    animation:
+      ws-arrive 0.9s 0.15s cubic-bezier(0.2, 0.7, 0.2, 1) backwards,
+      ws-fade 0.45s var(--leave-at, 1.25s) ease-in forwards;
+  }
+
+  /* While it waits the initials are already on it, so they do not arrive twice;
+     and what is about to be drawn has not been drawn. */
+  .ws-opening[data-mode="stage"] .ws-seal,
+  .ws-opening[data-mode="stage"] .ws-door-line {
+    animation-delay: -5s, var(--leave-at, 1.25s);
+  }
+
+  .ws-opening[data-stage="wait"] :is(.ws-floor path, .ws-branch-stem) {
+    stroke-dashoffset: 1.01;
+  }
+
+  .ws-opening[data-stage="wait"] :is(.ws-floor circle, .ws-branch-leaf, .ws-lamp-lit) {
+    opacity: 0;
+  }
+
+  @keyframes ws-gone {
+    from {
+      visibility: visible;
+    }
+    to {
+      visibility: hidden;
+    }
+  }
+
+  @keyframes ws-fade {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes ws-arrive {
+    from {
+      opacity: 0;
+      letter-spacing: 0.3em;
+    }
+  }
+
+  @keyframes ws-draw {
+    from {
+      stroke-dashoffset: 1.01;
+    }
+  }
+
+  /* A doorway. Its leaves open, and the guest walks in through it. */
+  .ws-opening:is([data-opening="doors"], [data-opening="gate"], [data-opening="screen"], [data-opening="light"], [data-opening="moon"]) {
+    --gone: 3.3s;
+  }
+
+  .ws-door {
+    left: 50%;
+    top: 50%;
+    height: min(66cqh, 92cqw);
+    aspect-ratio: 4 / 5;
+    overflow: visible;
+    transform: translate(-50%, -50%);
+    transform-origin: 50% 54%;
+    animation: ws-walk-in 2s 1.3s cubic-bezier(0.72, 0, 0.6, 1) forwards;
+  }
+
+  @keyframes ws-walk-in {
+    to {
+      transform: translate(-50%, -50%) scale(9);
+    }
+  }
+
+  .ws-door-wall {
+    fill: var(--wall);
+  }
+
+  .ws-door-line {
+    stroke: var(--metal);
+    stroke-width: 0.5;
+    stroke-dasharray: 1.01;
+    animation: ws-draw 1.3s 0.1s cubic-bezier(0.6, 0, 0.3, 1) backwards;
+  }
+
+  .ws-door-leaf {
+    transform-box: view-box;
+    transform-origin: 0 50%;
+    animation: ws-swing 1.35s 1.15s cubic-bezier(0.6, 0, 0.25, 1) forwards;
+  }
+
+  .ws-door-leaf[data-side="right"] {
+    transform-origin: 100% 50%;
+  }
+
+  .ws-door-leaf rect {
+    fill: color-mix(in srgb, var(--wall) 82%, var(--metal));
+  }
+
+  .ws-door-leaf path {
+    stroke: color-mix(in srgb, var(--metal) 62%, var(--wall));
+    stroke-width: 0.45;
+  }
+
+  .ws-door-leaf circle {
+    fill: var(--metal);
+  }
+
+  /* A leaf swinging away from you narrows, and catches less light. */
+  @keyframes ws-swing {
+    to {
+      transform: scaleX(0.05) skewY(5deg);
+      filter: brightness(0.45);
+    }
+  }
+
+  .ws-door-leaf[data-side="right"] {
+    animation-name: ws-swing-right;
+  }
+
+  @keyframes ws-swing-right {
+    to {
+      transform: scaleX(0.05) skewY(-5deg);
+      filter: brightness(0.45);
+    }
+  }
+
+  /* A jali and a moon gate slide. */
+  .ws-opening:is([data-opening="screen"], [data-opening="moon"]) .ws-door-leaf {
+    animation-name: ws-slide-left;
+  }
+
+  .ws-opening:is([data-opening="screen"], [data-opening="moon"]) .ws-door-leaf[data-side="right"] {
+    animation-name: ws-slide-right;
+  }
+
+  @keyframes ws-slide-left {
+    to {
+      transform: translateX(-52%);
+    }
+  }
+
+  @keyframes ws-slide-right {
+    to {
+      transform: translateX(52%);
+    }
+  }
+
+  /* The chapel: no door, a window filling with morning. */
+  .ws-opening[data-opening="light"] {
+    --wall: var(--background);
+    --wall-ink: var(--text);
+    --metal: var(--accent-line);
+  }
+
+  .ws-door-glass {
+    animation: ws-daybreak 1.5s 0.7s ease-in-out forwards;
+  }
+
+  .ws-door-glass rect {
+    fill: color-mix(in srgb, var(--accent) 34%, var(--surface));
+    animation: ws-fill-light 0.9s 0.3s ease-in forwards;
+  }
+
+  .ws-door-glass path {
+    stroke: color-mix(in srgb, var(--accent) 70%, var(--text));
+    stroke-width: 0.55;
+  }
+
+  @keyframes ws-fill-light {
+    to {
+      fill: #fffdf6;
+    }
+  }
+
+  @keyframes ws-daybreak {
+    60% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+
+  /* The envelope. */
+  .ws-opening[data-opening="envelope"] {
+    --paper: color-mix(in srgb, var(--accent) 9%, var(--surface));
+    --gone: 3.1s;
+    perspective: 1600px;
+  }
+
+  .ws-flap {
+    inset: 0;
+    filter: drop-shadow(0 0 14px rgb(60 38 18 / 0.2));
+  }
+
+  .ws-flap::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--paper);
+  }
+
+  .ws-flap[data-flap="left"]::before {
+    background: linear-gradient(100deg, color-mix(in srgb, var(--paper) 90%, #6b4a2c), var(--paper) 60%);
+    clip-path: polygon(0 0, 51% 50%, 0 100%);
+  }
+
+  .ws-flap[data-flap="right"]::before {
+    background: linear-gradient(260deg, color-mix(in srgb, var(--paper) 90%, #6b4a2c), var(--paper) 60%);
+    clip-path: polygon(100% 0, 49% 50%, 100% 100%);
+  }
+
+  .ws-flap[data-flap="bottom"]::before {
+    background: linear-gradient(0deg, color-mix(in srgb, var(--paper) 93%, #6b4a2c), var(--paper) 60%);
+    clip-path: polygon(0 100%, 50% 46%, 100% 100%);
+  }
+
+  .ws-flap[data-flap="top"]::before {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--paper) 95%, #6b4a2c), color-mix(in srgb, var(--paper) 80%, #fff));
+    clip-path: polygon(0 0, 100% 0, 50% 57%);
+  }
+
+  .ws-flap[data-flap="top"] {
+    transform-origin: 50% 0;
+    animation: ws-flap-top 1s 1.2s cubic-bezier(0.55, 0, 0.3, 1) forwards;
+  }
+
+  .ws-flap[data-flap="left"] {
+    animation: ws-flap-left 1.05s 1.85s cubic-bezier(0.7, 0, 0.25, 1) forwards;
+  }
+
+  .ws-flap[data-flap="right"] {
+    animation: ws-flap-right 1.05s 1.85s cubic-bezier(0.7, 0, 0.25, 1) forwards;
+  }
+
+  .ws-flap[data-flap="bottom"] {
+    animation: ws-flap-bottom 1.05s 1.75s cubic-bezier(0.7, 0, 0.25, 1) forwards;
+  }
+
+  @keyframes ws-flap-top {
+    to {
+      transform: rotateX(178deg);
+    }
+  }
+
+  @keyframes ws-flap-left {
+    to {
+      transform: translateX(-56%);
+    }
+  }
+
+  @keyframes ws-flap-right {
+    to {
+      transform: translateX(56%);
+    }
+  }
+
+  @keyframes ws-flap-bottom {
+    to {
+      transform: translateY(60%);
+    }
+  }
+
+  .ws-opening[data-opening="envelope"] .ws-seal {
+    top: 56%;
+    display: grid;
+    place-items: center;
+    width: 104px;
+    height: 104px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 36% 30%, color-mix(in srgb, var(--primary) 72%, #fff), var(--primary) 46%, color-mix(in srgb, var(--primary) 78%, #000));
+    box-shadow:
+      0 5px 14px rgb(40 24 12 / 0.38),
+      inset 0 0 0 7px color-mix(in srgb, var(--primary) 88%, #000),
+      inset 0 0 0 8px rgb(255 255 255 / 0.14);
+    color: color-mix(in srgb, var(--primary-ink) 88%, var(--primary));
+    --leave-at: 1.05s;
+    font-size: 1.75rem;
+    animation:
+      ws-press 0.55s 0.25s cubic-bezier(0.2, 0.8, 0.3, 1) backwards,
+      ws-fade 0.35s var(--leave-at, 1.25s) ease-in forwards;
+  }
+
+  @keyframes ws-press {
+    from {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(1.5);
+    }
+  }
+
+  /* The rose. */
+  .ws-opening[data-opening="bloom"] {
+    --petal: color-mix(in srgb, var(--accent) 34%, #fff);
+    --petal-deep: color-mix(in srgb, var(--accent) 84%, var(--primary));
+    --petal-light: color-mix(in srgb, var(--accent) 9%, #fff);
+    --wall-ink: var(--text);
+    --gone: 3.6s;
+  }
+
+  .ws-bloom {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .ws-bloom g {
+    transform: rotate(var(--a));
+    filter: drop-shadow(0 2px 5px rgb(70 24 36 / 0.22));
+    animation: ws-petal 1.7s calc(0.95s + var(--n) * 0.055s) cubic-bezier(0.62, 0, 0.4, 1) forwards;
+  }
+
+  @keyframes ws-petal {
+    to {
+      transform: rotate(calc(var(--a) + 34deg)) translateY(-260px) scale(1.15);
+    }
+  }
+
+  .ws-opening[data-opening="bloom"] .ws-seal {
+    padding: 0.5em 0.7em;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(255 255 255 / 0.86) 40%, transparent);
+    --leave-at: 0.8s;
+  }
+
+  /* One line across a white page. */
+  .ws-panel {
+    inset: 0;
+    background: var(--panel, var(--wall));
+  }
+
+  .ws-opening[data-opening="line"] {
+    --panel: var(--background);
+    --wall-ink: var(--text);
+    --gone: 2.7s;
+  }
+
+  .ws-opening[data-opening="line"] .ws-panel {
+    bottom: 50%;
+    animation: ws-part-up 1.25s 1.35s cubic-bezier(0.76, 0, 0.2, 1) forwards;
+  }
+
+  .ws-opening[data-opening="line"] .ws-panel + .ws-panel {
+    top: 50%;
+    bottom: 0;
+    animation-name: ws-part-down;
+  }
+
+  @keyframes ws-part-up {
+    to {
+      transform: translateY(-101%);
+    }
+  }
+
+  @keyframes ws-part-down {
+    to {
+      transform: translateY(101%);
+    }
+  }
+
+  .ws-opening[data-opening="line"] .ws-streak {
+    inset: calc(50% - 0.5px) 0 auto;
+    height: 1px;
+    background: var(--text);
+    animation:
+      ws-stretch 1.1s 0.15s cubic-bezier(0.7, 0, 0.2, 1) backwards,
+      ws-fade 0.3s 1.35s forwards;
+  }
+
+  @keyframes ws-stretch {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  .ws-opening[data-opening="line"] .ws-seal {
+    top: calc(50% - 1em);
+    font-size: clamp(1.75rem, 6cqmin, 2.75rem);
+  }
+
+  /* A film: a slit of light, then the frame, then the whole picture. */
+  .ws-opening[data-opening="film"] {
+    --panel: #050406;
+    --gone: 3.6s;
+  }
+
+  .ws-opening[data-opening="film"] .ws-panel {
+    bottom: 50%;
+    animation: ws-frame-up 2.5s 1.05s cubic-bezier(0.7, 0, 0.2, 1) forwards;
+  }
+
+  .ws-opening[data-opening="film"] .ws-panel + .ws-panel {
+    top: 50%;
+    bottom: 0;
+    animation-name: ws-frame-down;
+  }
+
+  @keyframes ws-frame-up {
+    42%,
+    58% {
+      transform: translateY(-74%);
+    }
+    to {
+      transform: translateY(-101%);
+    }
+  }
+
+  @keyframes ws-frame-down {
+    42%,
+    58% {
+      transform: translateY(74%);
+    }
+    to {
+      transform: translateY(101%);
+    }
+  }
+
+  .ws-opening[data-opening="film"] .ws-streak {
+    inset: calc(50% - 14cqh) -10% auto;
+    height: 28cqh;
+    background:
+      linear-gradient(90deg, transparent, #ffe9c6 50%, transparent) 50% 50% / 100% 2px no-repeat,
+      radial-gradient(50% 50% at 50% 50%, rgb(255 190 110 / 0.5), transparent);
+    mix-blend-mode: screen;
+    opacity: 0;
+    animation: ws-flare 1.7s 0.3s ease-in-out both;
+  }
+
+  @keyframes ws-flare {
+    0% {
+      opacity: 0;
+      transform: scale(0.05, 0.4);
+    }
+    45% {
+      opacity: 1;
+      transform: scale(1, 0.8);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.3, 2.4);
+    }
+  }
+
+  .ws-opening[data-opening="film"] .ws-seal {
+    --leave-at: 1.05s;
+  }
+
+  /* The mandap's curtains, gathered to either side. */
+  .ws-opening[data-opening="curtain"] {
+    --gone: 3.5s;
+  }
+
+  .ws-opening[data-opening="curtain"] .ws-panel {
+    right: 49%;
+    background:
+      linear-gradient(90deg, transparent calc(100% - 5px), var(--metal) calc(100% - 5px)),
+      linear-gradient(180deg, rgb(0 0 0 / 0.42), transparent 22%, transparent 74%, rgb(0 0 0 / 0.34)),
+      repeating-linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--primary) 46%, #000) 0,
+        color-mix(in srgb, var(--primary) 92%, #000) 2.1cqw,
+        color-mix(in srgb, var(--primary) 84%, #fff) 3cqw,
+        color-mix(in srgb, var(--primary) 78%, #000) 4.4cqw,
+        color-mix(in srgb, var(--primary) 46%, #000) 6.2cqw
+      );
+    transform-origin: 0 0;
+    animation: ws-gather-left 2.1s 1.2s cubic-bezier(0.66, 0, 0.24, 1) forwards;
+  }
+
+  .ws-opening[data-opening="curtain"] .ws-panel + .ws-panel {
+    right: 0;
+    left: 49%;
+    transform: scaleX(-1);
+    transform-origin: 50% 0;
+    animation-name: ws-gather-right;
+  }
+
+  /* Drawn back at the top first, the hem following. */
+  @keyframes ws-gather-left {
+    0% {
+      clip-path: polygon(0 0, 100% 0, 100% 50%, 100% 100%, 0 100%);
+      transform: none;
+    }
+    60% {
+      clip-path: polygon(0 0, 100% 0, 58% 56%, 74% 100%, 0 100%);
+    }
+    100% {
+      clip-path: polygon(0 0, 100% 0, 40% 60%, 60% 100%, 0 100%);
+      transform: translateX(-102%) scaleX(0.7);
+    }
+  }
+
+  @keyframes ws-gather-right {
+    0% {
+      clip-path: polygon(0 0, 100% 0, 100% 50%, 100% 100%, 0 100%);
+      transform: scaleX(-1);
+    }
+    60% {
+      clip-path: polygon(0 0, 100% 0, 58% 56%, 74% 100%, 0 100%);
+    }
+    100% {
+      clip-path: polygon(0 0, 100% 0, 40% 60%, 60% 100%, 0 100%);
+      transform: translateX(102%) scaleX(-0.7);
+    }
+  }
+
+  .ws-opening[data-opening="curtain"] .ws-streak {
+    display: none;
+  }
+
+  /* Seven lamps, lit from the middle one out, and the dark lifting off them. */
+  .ws-opening[data-opening="lamps"] {
+    --gone: 3.7s;
+    background: var(--wall);
+    animation:
+      ws-gone 0s var(--gone) both,
+      ws-lift 1.8s 1.85s cubic-bezier(0.5, 0, 0.3, 1) both;
+  }
+
+  @keyframes ws-lift {
+    from,
+    to {
+      -webkit-mask-image: linear-gradient(to top, transparent 0 33%, #000 60%);
+      mask-image: linear-gradient(to top, transparent 0 33%, #000 60%);
+      -webkit-mask-size: 100% 300%;
+      mask-size: 100% 300%;
+    }
+    from {
+      -webkit-mask-position: 0 0;
+      mask-position: 0 0;
+    }
+    to {
+      -webkit-mask-position: 0 100%;
+      mask-position: 0 100%;
+    }
+  }
+
+  .ws-lamps {
+    left: 50%;
+    top: 62%;
+    width: min(92cqw, 760px);
+    overflow: visible;
+    transform: translate(-50%, -50%);
+  }
+
+  .ws-lamp-dish {
+    fill: color-mix(in srgb, var(--metal) 55%, var(--wall));
+  }
+
+  .ws-lamp-lit {
+    animation:
+      ws-light 0.5s calc(0.25s + var(--n) * 0.24s) ease-out backwards,
+      ws-flicker 0.9s calc(0.75s + var(--n) * 0.24s) ease-in-out 3 alternate;
+    transform-origin: 0 6px;
+  }
+
+  @keyframes ws-light {
+    from {
+      opacity: 0;
+      transform: scale(0.2);
+    }
+  }
+
+  @keyframes ws-flicker {
+    50% {
+      transform: scale(1.03, 0.92) skewX(3deg);
+    }
+    to {
+      transform: scale(0.98, 1.08) skewX(-2deg);
+    }
+  }
+
+  .ws-opening[data-opening="lamps"] .ws-seal {
+    top: 40%;
+    --leave-at: 1.7s;
+  }
+
+  /* The kolam, drawn on the floor, and the page opening out of its middle. */
+  .ws-opening:is([data-opening="kolam"], [data-opening="branch"], [data-opening="fronds"], [data-opening="ripple"]) {
+    --soft: 14%;
+    background: var(--wall);
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent var(--hole), #000 calc(var(--hole) + var(--soft)));
+    mask-image: radial-gradient(circle at 50% 50%, transparent var(--hole), #000 calc(var(--hole) + var(--soft)));
+    animation:
+      ws-gone 0s var(--gone) both,
+      ws-hole 1.7s 1.75s cubic-bezier(0.6, 0, 0.4, 1) both;
+  }
+
+  @keyframes ws-hole {
+    from {
+      --hole: -40%;
+    }
+    to {
+      --hole: 106%;
+    }
+  }
+
+  .ws-opening[data-opening="kolam"] {
+    --wall: color-mix(in srgb, var(--primary) 60%, #1c0d10);
+    --wall-ink: #fffaf4;
+    --gone: 3.6s;
+  }
+
+  .ws-floor {
+    left: 50%;
+    top: 50%;
+    width: min(78cqmin, 620px);
+    overflow: visible;
+    stroke: #fffaf4;
+    stroke-width: 0.9;
+    stroke-linecap: round;
+    transform: translate(-50%, -50%);
+    animation: ws-spread 1.9s 1.6s cubic-bezier(0.6, 0, 0.4, 1) forwards;
+  }
+
+  @keyframes ws-spread {
+    to {
+      transform: translate(-50%, -50%) scale(3.2) rotate(45deg);
+    }
+  }
+
+  .ws-floor circle {
+    fill: #fffaf4;
+    stroke: none;
+    animation: ws-fade 0.25s calc(0.05s + var(--n) * 0.06s) reverse backwards;
+  }
+
+  .ws-floor path {
+    stroke-dasharray: 1.01;
+    animation: ws-draw 1.6s 0.3s cubic-bezier(0.5, 0, 0.3, 1) backwards;
+  }
+
+  .ws-floor .ws-floor-turned {
+    stroke-width: 0.7;
+    opacity: 0.6;
+    animation-delay: 0.7s;
+    animation-duration: 1.3s;
+  }
+
+  .ws-opening[data-opening="kolam"] .ws-seal {
+    top: 86%;
+    font-size: clamp(1.75rem, 6cqmin, 2.5rem);
+  }
+
+  /* The olive branch, leafing. */
+  .ws-opening[data-opening="branch"] {
+    --wall: var(--background);
+    --wall-ink: var(--text);
+    --gone: 3.6s;
+  }
+
+  .ws-branch {
+    left: 50%;
+    top: 40%;
+    width: min(76cqw, 520px);
+    overflow: visible;
+    transform: translate(-50%, -50%);
+  }
+
+  .ws-branch-stem {
+    stroke: color-mix(in srgb, var(--primary) 70%, var(--text));
+    stroke-width: 0.9;
+    stroke-linecap: round;
+    stroke-dasharray: 1.01;
+    animation: ws-draw 1.1s 0.1s cubic-bezier(0.5, 0, 0.3, 1) backwards;
+  }
+
+  .ws-branch-leaf {
+    fill: color-mix(in srgb, var(--primary) calc(100% - mod(var(--n), 3) * 16%), var(--surface));
+    animation: ws-leaf 0.7s calc(0.2s + var(--n) * 0.075s) cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
+  }
+
+  @keyframes ws-leaf {
+    from {
+      transform: rotate(-38deg) scale(0);
+    }
+  }
+
+  .ws-opening[data-opening="branch"] .ws-seal {
+    top: 60%;
+  }
+
+  /* Palm leaves, held aside. */
+  .ws-opening[data-opening="fronds"] {
+    --wall: color-mix(in srgb, var(--primary) 52%, #07100b);
+    --gone: 3.7s;
+  }
+
+  .ws-fronds {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .ws-frond {
+    fill: color-mix(in srgb, var(--primary) calc(94% - mod(var(--n), 4) * 13%), #0a140e);
+    filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.4));
+    animation: ws-aside 2.1s calc(1.05s + var(--n) * 0.05s) cubic-bezier(0.62, 0, 0.3, 1) both;
+  }
+
+  @keyframes ws-aside {
+    from {
+      transform: rotate(0deg);
+    }
+    18% {
+      transform: rotate(calc(var(--leave) * -0.045));
+    }
+    to {
+      transform: rotate(var(--leave)) translateX(-90px);
+    }
+  }
+
+  .ws-opening[data-opening="fronds"] .ws-seal {
+    text-shadow: 0 2px 18px rgb(0 0 0 / 0.7);
+  }
+
+  /* A still lagoon, and one drop. */
+  .ws-opening[data-opening="ripple"] {
+    --wall: color-mix(in srgb, var(--accent) 38%, #fff);
+    --wall-ink: var(--text);
+    --soft: 5%;
+    --gone: 3.4s;
+  }
+
+  .ws-ripple {
+    left: 50%;
+    top: 50%;
+    width: 160cqmax;
+    height: 160cqmax;
+    transform: translate(-50%, -50%);
+  }
+
+  .ws-ripple circle {
+    stroke: #fff;
+    stroke-width: 0.7;
+    transform: scale(0);
+    animation: ws-ring 2.4s calc(0.75s + var(--n) * 0.32s) cubic-bezier(0.2, 0.5, 0.5, 1) both;
+  }
+
+  @keyframes ws-ring {
+    from {
+      opacity: 1;
+      transform: scale(0);
+      stroke-width: 3;
+    }
+    to {
+      opacity: 0.1;
+      transform: scale(3.4);
+      stroke-width: 0.3;
+    }
+  }
+
+  .ws-opening[data-opening="ripple"] .ws-seal {
+    --leave-at: 1.1s;
+  }
+
+  /* The tide going out. */
+  .ws-opening[data-opening="wave"] {
+    --gone: 3.6s;
+  }
+
+  .ws-swell {
+    inset: 0;
+    background: var(--water);
+    --water: color-mix(in srgb, var(--primary) 46%, #04121e);
+    animation: ws-ebb 2.2s calc(1.05s + (2 - var(--n)) * 0.17s) cubic-bezier(0.62, 0, 0.35, 1) forwards;
+  }
+
+  .ws-swell:nth-child(1) {
+    --water: color-mix(in srgb, var(--accent) 34%, #fff);
+  }
+
+  .ws-swell:nth-child(2) {
+    --water: color-mix(in srgb, var(--accent) 88%, var(--primary));
+  }
+
+  .ws-swell svg {
+    position: absolute;
+    bottom: calc(100% - 1px);
+    left: 0;
+    width: 200%;
+    height: 11cqh;
+    fill: var(--water);
+    animation: ws-swell 3s linear 2;
+  }
+
+  .ws-swell:nth-child(2) svg {
+    animation-duration: 2.3s;
+    animation-direction: reverse;
+  }
+
+  @keyframes ws-ebb {
+    to {
+      transform: translateY(calc(100% + 13cqh));
+    }
+  }
+
+  @keyframes ws-swell {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* --- 2. The first screen ------------------------------------------------ */
+
+  /* The names are written, left to right, as the opening clears. The mask is
+     only there while it runs, and lets every flourish past the line's edge. */
+  .ws-names {
+    animation: ws-write 1.7s calc(var(--open) + 0.1s) cubic-bezier(0.45, 0, 0.25, 1) backwards;
+  }
+
+  @keyframes ws-write {
+    from,
+    to {
+      -webkit-mask-image: linear-gradient(100deg, #000 42%, transparent 62%);
+      mask-image: linear-gradient(100deg, #000 42%, transparent 62%);
+      -webkit-mask-size: 320% 100%;
+      mask-size: 320% 100%;
+      -webkit-mask-clip: no-clip;
+      mask-clip: no-clip;
+    }
+    from {
+      -webkit-mask-position: 100% 0;
+      mask-position: 100% 0;
+    }
+    to {
+      -webkit-mask-position: 8% 0;
+      mask-position: 8% 0;
+    }
+  }
+
+  .ws-hero-facts > * {
+    animation: ws-rise 1.1s calc(var(--open) + 0.75s) cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+
+  .ws-hero-facts > :nth-child(2) {
+    animation-delay: calc(var(--open) + 0.87s);
+  }
+
+  .ws-hero-facts > :nth-child(3) {
+    animation-delay: calc(var(--open) + 0.99s);
+  }
+
+  @keyframes ws-rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+  }
+
+  /* The outline of the doorway, and the kolam, are drawn once. */
+  .ws-outline > *,
+  .ws-kolam path {
+    animation: ws-draw 2.2s calc(var(--open) + 0.3s) cubic-bezier(0.6, 0, 0.3, 1) backwards;
+  }
+
+  .ws-kolam path {
+    animation-duration: 2.8s;
+  }
+
+  /* The photograph comes to rest. */
+  .ws-hero-frame > img {
+    animation: ws-settle 2.2s var(--open) cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+
+  @keyframes ws-settle {
+    from {
+      transform: scale(1.14);
+    }
+  }
+}
+
+/* The pause button, where there is no film to make it expected: there, and
+   quiet about it. */
+.ws-film-toggle[data-quiet="true"] {
+  background: rgb(0 0 0 / 0.34);
+}
+
+/* --- 3. Down the page ------------------------------------------------------ */
+
+/* The shape each design uncovers its photographs in: from, and to all of it. */
+.ws {
+  --veil-from: inset(9% 9% 9% 9%);
+  --veil-to: inset(0% 0% 0% 0%);
+}
+
+.ws[data-unveil="arch"] {
+  --veil-from: inset(16% 17% 0% 17% round 50% 50% 0% 0% / 38% 38% 0% 0%);
+  --veil-to: inset(0% 0% 0% 0% round 0% 0% 0% 0% / 0% 0% 0% 0%);
+}
+
+.ws[data-unveil="moon"] {
+  --veil-from: circle(27% at 50% 50%);
+  --veil-to: circle(72% at 50% 50%);
+}
+
+.ws[data-unveil="bloom"] {
+  --veil-from: ellipse(24% 24% at 50% 54%);
+  --veil-to: ellipse(72% 72% at 50% 50%);
+}
+
+.ws[data-unveil="steps"] {
+  --veil-from: polygon(18% 100%, 18% 26%, 25% 26%, 25% 19%, 32% 19%, 32% 12%, 68% 12%, 68% 19%, 75% 19%, 75% 26%, 82% 26%, 82% 100%);
+  --veil-to: polygon(0% 100%, 0% 0%, 0% 0%, 0% 0%, 0% 0%, 0% 0%, 100% 0%, 100% 0%, 100% 0%, 100% 0%, 100% 0%, 100% 100%);
+}
+
+.ws[data-unveil="curtain"] {
+  --veil-from: inset(0% 40% 0% 40%);
+}
+
+.ws[data-unveil="film"] {
+  --veil-from: inset(37% 0% 37% 0%);
+}
+
+.ws[data-unveil="slide"] {
+  --veil-from: inset(0% 72% 0% 0%);
+}
+
+.ws[data-unveil="rise"] {
+  --veil-from: inset(64% 0% 0% 0%);
+}
+
+.ws[data-unveil="wave"] {
+  --veil-from: polygon(0% 46%, 17% 39%, 34% 45%, 50% 54%, 67% 59%, 84% 52%, 100% 43%, 100% 100%, 0% 100%);
+  --veil-to: polygon(0% 0%, 17% 0%, 34% 0%, 50% 0%, 67% 0%, 84% 0%, 100% 0%, 100% 100%, 0% 100%);
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Leaving the first screen: the photograph lags, the words go ahead. */
+    .ws-hero {
+      view-timeline: --ws-first block;
+    }
+
+    .ws-hero-photo {
+      animation: ws-lag linear both;
+      animation-timeline: --ws-first;
+      animation-range: exit 0% exit 100%;
+    }
+
+    @keyframes ws-lag {
+      to {
+        transform: translateY(16%);
+      }
+    }
+
+    .ws-event-image,
+    .ws-chapter-image,
+    .ws-invite-photo,
+    .ws-wall li {
+      animation: ws-unveil linear both;
+      animation-timeline: view();
+      animation-range: entry 12% cover 46%;
+    }
+
+    .ws-wall li:nth-child(3n + 2) {
+      animation-range: entry 20% cover 50%;
+    }
+
+    .ws-wall li:nth-child(3n) {
+      animation-range: entry 28% cover 54%;
+    }
+
+    @keyframes ws-unveil {
+      from {
+        clip-path: var(--veil-from);
+      }
+      to {
+        clip-path: var(--veil-to);
+      }
+    }
+
+    /* And the picture inside comes to rest while it is uncovered. */
+    .ws-event .ws-drift,
+    .ws-invite .ws-drift,
+    .ws-invite .ws-living,
+    .ws-chapter-image .ws-drift,
+    .ws-reply > img {
+      animation: ws-drift linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 74%;
+    }
+
+    @keyframes ws-drift {
+      from {
+        transform: scale(1.24);
+      }
+      to {
+        transform: scale(1);
+      }
+    }
+
+    /* Headings are written the way the names were. */
+    .ws-section h2,
+    .ws-event h4,
+    .ws-reply h2 {
+      animation: ws-write linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 34%;
+    }
+
+    /* The invitation is inked in a word at a time. */
+    .ws-invite-lead {
+      view-timeline: --ws-lead block;
+    }
+
+    .ws-ink {
+      animation: ws-ink linear both;
+      animation-timeline: --ws-lead;
+      animation-range: cover calc(8% + var(--at) * 26%) cover calc(20% + var(--at) * 26%);
+    }
+
+    @keyframes ws-ink {
+      from {
+        opacity: 0.14;
+      }
+    }
+
+    /* The hairline over each day is drawn across the page. */
+    .ws-fest-day h3 {
+      position: relative;
+      border-top-color: transparent;
+    }
+
+    .ws-fest-day h3::before {
+      content: "";
+      position: absolute;
+      inset: -1px 0 auto;
+      height: 1px;
+      background: var(--accent-line);
+      transform-origin: 0 50%;
+      animation: ws-stretch linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 42%;
+    }
+
+    /* Dress colours land one after another, like threads laid on a table. */
+    .ws-swatches li {
+      animation: ws-land linear both;
+      animation-timeline: view();
+    }
+
+    .ws-swatches li:nth-child(1) {
+      animation-range: entry 0% cover 14%;
+    }
+
+    .ws-swatches li:nth-child(2) {
+      animation-range: entry 40% cover 19%;
+    }
+
+    .ws-swatches li:nth-child(n + 3) {
+      animation-range: entry 80% cover 24%;
+    }
+
+    @keyframes ws-land {
+      from {
+        transform: translateY(-14px) scale(0);
+      }
+    }
+  }
+}
+
+/* On paper everything is where it ends up. */
+@media print {
+  .ws *,
+  .ws *::before {
+    animation: none !important;
+  }
+
+  .ws .ws-fest-day h3 {
+    border-top-color: var(--accent-line);
+  }
+}

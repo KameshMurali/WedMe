@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ReplayOpening } from "@/components/public/invitation-cover";
 import { SiteShell } from "@/components/public/site-shell";
 import { WeddingHome } from "@/components/public/wedding-home";
 import { demoSiteSnapshot } from "@/server/services/demo-site";
@@ -168,11 +169,14 @@ export default async function TemplateDetailPage({
             a screenshot goes stale the moment the design changes, and a crawler
             reads a picture of a website as a blank rectangle. */}
         <section className="mt-12">
-          <p className="section-shell pb-4 text-xs font-semibold uppercase tracking-[0.18em] text-[color:var(--muted)]">
-            The design itself, with a sample wedding in it
-          </p>
+          <div className="section-shell flex flex-wrap items-center justify-between gap-x-6 pb-4">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[color:var(--muted)]">
+              The design itself, with a sample wedding in it
+            </p>
+            <ReplayOpening className="min-h-11 text-sm font-semibold underline underline-offset-4 motion-reduce:hidden" />
+          </div>
           <SiteShell snapshot={snapshot} embedded>
-            <WeddingHome snapshot={snapshot} />
+            <WeddingHome snapshot={snapshot} cover="stage" />
           </SiteShell>
         </section>
       </main>

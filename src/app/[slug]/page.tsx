@@ -34,7 +34,7 @@ export default async function WeddingHomePage({
 
   return (
     <SiteShell snapshot={snapshot} activeHref={`/${slug}`}>
-      <WeddingHome snapshot={snapshot} cover />
+      <WeddingHome snapshot={snapshot} cover="page" />
     </SiteShell>
   );
 }

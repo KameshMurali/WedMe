@@ -2,12 +2,16 @@ import type { Route } from "next";
 import type { CSSProperties } from "react";
 import Link from "next/link";
 
+import { Air } from "@/components/public/air";
 import { DaysToGo } from "@/components/public/days-to-go";
 import { HeroMedia } from "@/components/public/hero-media";
 import { ShapeOutline } from "@/components/public/hero-shapes";
+import { InvitationCover } from "@/components/public/invitation-cover";
 import { KOLAM_DOTS, KOLAM_PATH } from "@/components/public/kolam-path";
+import { OpeningArt } from "@/components/public/opening-art";
+import { airFalls, LIVING_SCENES, motionFor } from "@/lib/template-motion";
 import { findTemplateByKey, type HeroLayout } from "@/lib/template-registry";
-import { formatFullDay, splitNames, textWidthInEms } from "@/lib/wedding-format";
+import { formatFullDay, initialsOf, splitNames, textWidthInEms } from "@/lib/wedding-format";
 import { visibleSections } from "@/lib/wedding-sections";
 import { heroStyle } from "@/lib/wedding-theme";
 import type { SiteSnapshot } from "@/types";
@@ -37,9 +41,10 @@ export function hasOwnHeroMedia(snapshot: SiteSnapshot) {
  * own film or photograph always wins the photo's place; the design's picture
  * only holds it until then.
  */
-export function HeroSection({ snapshot }: { snapshot: SiteSnapshot }) {
+export function HeroSection({ snapshot, cover }: { snapshot: SiteSnapshot; cover?: "page" | "stage" }) {
   const { site, theme } = snapshot;
   const { hero } = findTemplateByKey(theme.templateKey);
+  const { opening, air } = motionFor(theme.templateKey);
   const names = splitNames(site);
   const show = visibleSections(snapshot);
   const own = hasOwnHeroMedia(snapshot);
@@ -66,6 +71,11 @@ export function HeroSection({ snapshot }: { snapshot: SiteSnapshot }) {
       data-own={own}
       style={style}
     >
+      {cover ? (
+        <InvitationCover slug={site.slug} initials={initialsOf(site.coupleNames)} kind={opening} mode={cover}>
+          <OpeningArt kind={opening} />
+        </InvitationCover>
+      ) : null}
       <div className="ws-hero-inner">
         <div className="ws-hero-photo">
           <div className="ws-hero-frame">
@@ -75,7 +85,10 @@ export function HeroSection({ snapshot }: { snapshot: SiteSnapshot }) {
               focus={site.heroImageUrl ? "50% 30%" : hero.focus}
               sizes={PHOTO_SIZES[hero.layout]}
               videoUrl={site.heroVideoUrl}
+              // Only the design's own picture. A couple's photograph has people in it.
+              scene={own ? undefined : LIVING_SCENES[hero.photo]}
             />
+            {airFalls(air) ? null : <Air kind={air} />}
           </div>
           {hero.shape ? <ShapeOutline shape={hero.shape} /> : null}
           {snapshot.ownerPreview && !own ? (
@@ -118,6 +131,7 @@ export function HeroSection({ snapshot }: { snapshot: SiteSnapshot }) {
           </div>
         </div>
       </div>
+      {airFalls(air) ? <Air kind={air} /> : null}
     </section>
   );
 }

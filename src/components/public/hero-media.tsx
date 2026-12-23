@@ -4,6 +4,10 @@ import Image from "next/image";
 import { Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { LivingPhoto } from "@/components/public/living-photo";
+import { motionAllowed } from "@/components/public/motion-gate";
+import type { LivingScene } from "@/lib/template-motion";
+
 // The opening picture: a still, and the couple's film over it when there is one.
 //
 // The still is always rendered, so a film that is slow, blocked or missing
@@ -16,17 +20,22 @@ export function HeroMedia({
   focus,
   sizes,
   videoUrl,
+  scene,
 }: {
   src: string;
   alt: string;
   focus: string;
   sizes: string;
   videoUrl?: string | null;
+  scene?: LivingScene;
 }) {
   const imageRef = useRef<HTMLImageElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [ready, setReady] = useState(false);
   const [paused, setPaused] = useState(true);
+  // The petals and lights around the picture move too, so without a film there
+  // is still something to pause.
+  const [moving, setMoving] = useState(false);
 
   // Most uploads are phone photographs taken upright. A wide band would cut
   // two standing people down to a strip, so the layouts that use one turn into
@@ -45,17 +54,31 @@ export function HeroMedia({
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || connection?.saveData) return;
+    if (!motionAllowed()) return;
     video.muted = true;
     void video.play().catch(() => undefined);
   }, []);
 
-  function toggle() {
+  useEffect(() => {
+    if (videoUrl || !motionAllowed()) return;
+    // Told after the first paint: the server cannot know what this guest wants.
+    const told = window.setTimeout(() => {
+      setMoving(true);
+      setPaused(false);
+    }, 0);
+    return () => window.clearTimeout(told);
+  }, [videoUrl]);
+
+  // One button for everything that moves by itself: the film when there is one,
+  // and what is in the air (motion-gate.ts reads this off the outer element).
+  function toggle(event: React.MouseEvent<HTMLButtonElement>) {
     const video = videoRef.current;
-    if (!video) return;
-    if (video.paused) void video.play().catch(() => undefined);
-    else video.pause();
+    const still = !paused;
+    const site = event.currentTarget.closest<HTMLElement>(".ws");
+    if (site) site.dataset.still = String(still);
+    if (!video) setPaused(still);
+    else if (still) video.pause();
+    else void video.play().catch(() => undefined);
   }
 
   return (
@@ -73,30 +96,33 @@ export function HeroMedia({
           if (!videoUrl) noteShape(event.currentTarget.naturalWidth, event.currentTarget.naturalHeight);
         }}
       />
+      {scene ? <LivingPhoto scene={scene} /> : null}
       {videoUrl ? (
-        <>
-          <video
-            ref={videoRef}
-            src={videoUrl}
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            className="ws-cover-fit ws-hero-film"
-            data-ready={ready}
-            aria-hidden="true"
-            onLoadedMetadata={(event) => noteShape(event.currentTarget.videoWidth, event.currentTarget.videoHeight)}
-            onPlaying={() => {
-              setReady(true);
-              setPaused(false);
-            }}
-            onPause={() => setPaused(true)}
-          />
-          <button type="button" className="ws-film-toggle" onClick={toggle}>
-            {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
-            <span className="sr-only">{paused ? "Play the film" : "Pause the film"}</span>
-          </button>
-        </>
+        <video
+          ref={videoRef}
+          src={videoUrl}
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          className="ws-cover-fit ws-hero-film"
+          data-ready={ready}
+          aria-hidden="true"
+          onLoadedMetadata={(event) => noteShape(event.currentTarget.videoWidth, event.currentTarget.videoHeight)}
+          onPlaying={() => {
+            setReady(true);
+            setPaused(false);
+          }}
+          onPause={() => setPaused(true)}
+        />
+      ) : null}
+      {videoUrl || moving ? (
+        <button type="button" className="ws-film-toggle" data-quiet={!videoUrl} onClick={toggle}>
+          {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
+          <span className="sr-only">
+            {videoUrl ? (paused ? "Play the film" : "Pause the film") : paused ? "Play the animation" : "Pause the animation"}
+          </span>
+        </button>
       ) : null}
     </>
   );
