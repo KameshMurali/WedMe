@@ -563,6 +563,33 @@
     aspect-ratio: 4 / 3;
     margin-inline: 0;
   }
+
+  /* A few prints passed along from hand to hand, the next one in sight, rather
+     than three screens one under the other. */
+  .ws[data-suite] .ws-chapters:not(.ws-chapters-long):not([data-count="1"]) {
+    display: flex;
+    gap: 22px;
+    margin-inline: calc(var(--pad) * -1);
+    padding: 2px var(--pad);
+    scroll-padding-inline: var(--pad);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .ws[data-suite] .ws-chapters:not(.ws-chapters-long):not([data-count="1"])::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ws[data-suite] .ws-chapters:not(.ws-chapters-long):not([data-count="1"]) > li {
+    flex: 0 0 min(84%, 340px);
+    scroll-snap-align: start;
+  }
+
+  .ws[data-suite][data-festivities] .ws-fest-events .ws-event-image {
+    aspect-ratio: 3 / 2;
+  }
 }
 
 @media (min-width: 900px) {

@@ -97,7 +97,7 @@ for (const size of SIZES) {
         const names = /^ws-(write|unveil|ink|stretch|land)$/;
         const inView = (el: Element) => {
           const r = el.getBoundingClientRect();
-          return r.height > 0 && r.top < innerHeight * 0.88 && r.bottom > 0;
+          return r.height > 0 && r.top < innerHeight * 0.88 && r.bottom > 0 && r.left < innerWidth - 24 && r.right > 0;
         };
         const waiting = [...document.querySelectorAll<HTMLElement>('[data-arrive="wait"]')].filter(inView);
         const moving = document
