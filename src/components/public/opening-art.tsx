@@ -89,7 +89,6 @@ function Doorway({ kind, shape }: { kind: OpeningKind; shape: HeroShape }) {
                   {STUDS.map(([x, y]) => (
                     <circle key={`${x}-${y}`} cx={x} cy={y} r="0.85" />
                   ))}
-                  <circle className="ws-door-ring" cx="42.5" cy="62.5" r="2.3" />
                 </g>
               )}
               <path d={side ? "M50 0V125" : "M49.9 0V125"} />

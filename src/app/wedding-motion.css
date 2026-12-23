@@ -229,12 +229,6 @@
     fill: var(--metal);
   }
 
-  .ws-door-leaf .ws-door-ring {
-    fill: none;
-    stroke: var(--metal);
-    stroke-width: 0.6;
-  }
-
   /* A leaf swinging away from you narrows, and catches less light. */
   @keyframes ws-swing {
     to {
