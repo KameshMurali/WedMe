@@ -18,16 +18,19 @@ export const dynamic = "force-dynamic";
  * All sixteen openings on one screen, stopped at the same moment, with a button
  * that moves time on. An animation cannot be reviewed from a screenshot taken
  * "about halfway"; this one can be asked for 1.4 seconds and give 1.4 seconds.
+ *
+ *   ?at=1400                     start at that moment (6000: every cover is gone)
+ *   ?only=temple-gold,atoll-white  just these, larger
  */
-export default async function OpeningsPage({ searchParams }: { searchParams: Promise<{ only?: string }> }) {
+export default async function OpeningsPage({ searchParams }: { searchParams: Promise<{ only?: string; at?: string }> }) {
   if (!devHarnessEnabled()) notFound();
-  const { only } = await searchParams;
+  const { only, at } = await searchParams;
   const shown = only ? templateRegistry.filter((entry) => only.split(",").includes(entry.key)) : templateRegistry;
   const columns = Math.ceil(Math.sqrt(shown.length));
 
   return (
     <main style={{ height: "100svh", overflow: "hidden", background: "#111" }}>
-      <Stepper />
+      <Stepper from={Number(at) || 0} />
       <div style={{ display: "grid", gridTemplateColumns: `repeat(${columns}, 1fr)`, height: "100%" }}>
         {shown.map((template) => {
           const theme = { ...demoSiteSnapshot.theme, ...template.themeDefaults, templateKey: template.key };

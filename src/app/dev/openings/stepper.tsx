@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from "react";
 
-const STEP = 150;
+const STEP = 100;
 
 // Stops every timed animation on the page and sets them all to one moment.
-export function Stepper() {
-  const [time, setTime] = useState(0);
+export function Stepper({ from }: { from: number }) {
+  const [time, setTime] = useState(from);
 
   useEffect(() => {
     // The covers put themselves away on a timer of their own; here they stay.
