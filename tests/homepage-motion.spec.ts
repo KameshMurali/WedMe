@@ -51,7 +51,8 @@ async function scrollTo(page: Page, y: number) {
 async function open(page: Page, size: { width: number; height: number }) {
   await page.setViewportSize({ width: size.width, height: size.height });
   await page.goto("/");
-  await expect(page.locator(".guest-deck")).toHaveAttribute("data-deck", "measured");
+  // Generous, because the first page WebKit opens in a run starts cold.
+  await expect(page.locator(".guest-deck")).toHaveAttribute("data-deck", "measured", { timeout: 20_000 });
   await page.evaluate(() => document.fonts.ready);
 }
 
