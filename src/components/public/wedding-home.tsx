@@ -38,6 +38,7 @@ export function WeddingHome({ snapshot, cover }: { snapshot: SiteSnapshot; cover
   const sentence =
     !names.headlineUsed && site.headline && site.headline.trim() !== site.coupleNames ? site.headline.trim() : null;
 
+  const suite = suiteFor(snapshot);
   const own = hasOwnHeroMedia(snapshot);
   const designPhoto = hero.wide ?? hero;
   // The page ends on a photograph of theirs. The first few lead the wall above
@@ -59,7 +60,8 @@ export function WeddingHome({ snapshot, cover }: { snapshot: SiteSnapshot; cover
           events={snapshot.events}
           slug={site.slug}
           title="The celebrations"
-          suite={suiteFor(snapshot)}
+          suite={suite}
+          brief={suite !== null}
           alreadyShown={[hero.photo, designPhoto.photo]}
         />
       ) : null}

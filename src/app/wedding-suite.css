@@ -28,14 +28,25 @@
   --gold: var(--accent-line);
 }
 
+/* A card is there, whole, by the time its first line can be read: a guest who
+   stops scrolling is never left with a pale one at the foot of the screen. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ws[data-suite] .scroll-reveal {
+      --reveal-lift: 14px;
+      animation-range: entry 0% entry 120px;
+    }
+  }
+}
+
 /* --- The monogram ---------------------------------------------------------- */
 
 .ws-crest {
   position: relative;
   display: grid;
   place-items: center;
-  width: 92px;
-  height: 92px;
+  width: 104px;
+  height: 104px;
   margin-inline: auto;
   color: var(--accent-line);
 }
@@ -49,7 +60,7 @@
 
 .ws-crest-stem {
   stroke: currentColor;
-  stroke-width: 0.9;
+  stroke-width: 1;
   stroke-linecap: round;
 }
 
@@ -60,7 +71,7 @@
 .ws-crest > span {
   position: relative;
   font-family: var(--font-heading-face), Georgia, serif;
-  font-size: 1.375rem;
+  font-size: 1.1875rem;
   font-weight: 500;
   line-height: 1;
   letter-spacing: 0.01em;
@@ -73,22 +84,22 @@
 }
 
 .ws-crest-row .ws-crest {
-  width: 76px;
-  height: 76px;
+  width: 88px;
+  height: 88px;
 }
 
 .ws-crest-row .ws-crest > span {
-  font-size: 1.125rem;
+  font-size: 1rem;
 }
 
 @media (min-width: 900px) {
   .ws-crest {
-    width: 128px;
-    height: 128px;
+    width: 144px;
+    height: 144px;
   }
 
   .ws-crest > span {
-    font-size: 1.875rem;
+    font-size: 1.625rem;
   }
 
   .ws-crest-row {
@@ -96,16 +107,21 @@
   }
 
   .ws-crest-row .ws-crest {
-    width: 96px;
-    height: 96px;
+    width: 112px;
+    height: 112px;
   }
 
   .ws-crest-row .ws-crest > span {
-    font-size: 1.4375rem;
+    font-size: 1.25rem;
   }
 }
 
 /* --- The first screen ------------------------------------------------------ */
+
+/* The photograph is mounted on the card, so it leaves with the card. */
+.ws[data-suite] .ws-hero {
+  --lag: 0%;
+}
 
 .ws[data-suite] .ws-names > small {
   display: flex;
@@ -123,6 +139,12 @@
 }
 
 @media (min-width: 900px) {
+  /* Under the sample's banner there is a line less of the window, and the frame
+     has to close inside it. */
+  .ws[data-suite] > .ws-demo ~ main .ws-hero {
+    --stage: clamp(520px, calc(100svh - var(--header-h) - 38px), 860px);
+  }
+
   /* The card's own edge, all the way round. */
   .ws[data-suite] .ws-hero::after {
     content: "";
@@ -226,7 +248,7 @@
 }
 
 .ws[data-suite] .ws-section {
-  padding-top: 72px;
+  padding-top: 60px;
 }
 
 .ws[data-suite][data-suite] .ws-section h2 {
@@ -257,7 +279,7 @@
 
 @media (min-width: 900px) {
   .ws[data-suite] .ws-section {
-    padding-top: 120px;
+    padding-top: 104px;
   }
 
   .ws[data-suite][data-suite] .ws-section h2 {
@@ -284,8 +306,8 @@
 
 /* Every other part of the page on a slightly deeper sheet, edged in gold. */
 .ws[data-suite] .ws-section:is([data-section="story"], [data-section="travel"], [data-section="gifts"]) {
-  margin-top: 72px;
-  padding-bottom: 72px;
+  margin-top: 60px;
+  padding-bottom: 60px;
   background: var(--tint);
   border-block: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
 }
@@ -299,7 +321,7 @@
 }
 
 .ws[data-suite] :is(.ws-reply, .ws-footer) {
-  margin-top: 72px;
+  margin-top: 60px;
 }
 
 .ws[data-suite] .ws-section[data-section="gifts"] + .ws-reply,
@@ -309,8 +331,8 @@
 
 @media (min-width: 900px) {
   .ws[data-suite] .ws-section:is([data-section="story"], [data-section="travel"], [data-section="gifts"]) {
-    margin-top: 120px;
-    padding-block: 112px;
+    margin-top: 104px;
+    padding-block: 96px;
   }
 
   .ws[data-suite] .ws-page-title + .ws-section[data-section] {
@@ -319,7 +341,7 @@
   }
 
   .ws[data-suite] :is(.ws-reply, .ws-footer) {
-    margin-top: 120px;
+    margin-top: 104px;
   }
 }
 
@@ -344,6 +366,23 @@
   border-width: 5px;
 }
 
+/* On a phone, one large print and the rest in pairs under it. */
+@media (max-width: 899.98px) {
+  .ws[data-suite] .ws-wall li:nth-child(n + 2) {
+    grid-column: auto;
+    aspect-ratio: 1;
+  }
+
+  .ws[data-suite] .ws-wall li:last-child:nth-child(even) {
+    grid-column: 1 / -1;
+    aspect-ratio: 3 / 2;
+  }
+
+  .ws[data-suite] .ws-event dl {
+    margin-top: 16px;
+  }
+}
+
 @media (min-width: 900px) {
   .ws[data-suite] .ws-wall {
     gap: 18px;
@@ -366,12 +405,23 @@
   font-size: clamp(1.875rem, 1.6rem + 1.1vw, 2.5rem);
 }
 
+/* The heading above it has just drawn its own line. */
+.ws[data-suite] .ws-fest-day:first-child:not(.ws-fest-grand) h3,
+.ws[data-suite] .ws-section-body > .ws-day:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.ws[data-suite] .ws-fest-day:first-child h3::before {
+  display: none;
+}
+
 .ws[data-suite] .ws-fest-day + .ws-fest-day {
   margin-top: 56px;
 }
 
 .ws[data-suite] .ws-fest-events {
-  gap: 52px;
+  gap: 40px;
 }
 
 .ws[data-suite] .ws-event-image {
@@ -416,6 +466,13 @@
 
 .ws[data-suite] .ws-fest-grand + .ws-wrap .ws-section-action {
   margin-top: 28px;
+}
+
+.ws[data-suite] .ws-fest .ws-section-action {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 36px;
 }
 
 @media (min-width: 900px) {
@@ -501,7 +558,7 @@
 
 @media (max-width: 899.98px) {
   .ws[data-suite] .ws-chapters li:nth-child(n) .ws-chapter-image {
-    aspect-ratio: 5 / 4;
+    aspect-ratio: 4 / 3;
     margin-inline: 0;
   }
 }
@@ -740,6 +797,11 @@
 
 .ws[data-suite] .ws-footer {
   text-align: center;
+}
+
+/* The gold line above it is enough. */
+.ws[data-suite] :has(> .ws-reply:last-child) + .ws-footer > .ws-wrap::before {
+  border-top: 0;
 }
 
 .ws[data-suite] .ws-footer .ws-crest {

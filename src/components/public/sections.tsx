@@ -218,17 +218,22 @@ export function EventsSection({
   slug,
   title,
   suite = null,
+  brief = false,
   alreadyShown = [],
 }: {
   events: SiteSnapshot["events"];
   slug: string;
   title?: string;
   suite?: Suite | null;
+  // On a page that goes on to other things: when and where, and a way to the rest.
+  brief?: boolean;
   // Pictures a guest has seen further up this same page.
   alreadyShown?: string[];
 }) {
   if (!events.length) return null;
   const days = groupByDay(events);
+  // One celebration alone is the whole wedding, and is told in full.
+  const short = brief && events.length > 1;
   // Couples often reuse one venue picture for several events. Seen once it is
   // a photograph; seen five times it is wallpaper.
   const shownImages = new Set<string>(alreadyShown);
@@ -274,7 +279,7 @@ export function EventsSection({
                             {audienceLabels[event.audience] ? <span>{audienceLabels[event.audience]}</span> : null}
                           </h4>
                           {event.subtitle ? <p className="ws-event-sub">{event.subtitle}</p> : null}
-                          {event.description ? <p className="ws-event-about">{event.description}</p> : null}
+                          {event.description && !(short && event.subtitle) ? <p className="ws-event-about">{event.description}</p> : null}
                         </div>
                         <div className="ws-event-details">
                           <dl>
@@ -289,13 +294,13 @@ export function EventsSection({
                                 <PlaceRest name={event.locationName} address={event.fullAddress} />
                               </dd>
                             </div>
-                            {event.dressCode ? (
+                            {event.dressCode && !short ? (
                               <div>
                                 <dt>Wear</dt>
                                 <dd>{event.dressCode}</dd>
                               </div>
                             ) : null}
-                            {event.notes ? (
+                            {event.notes && !short ? (
                               <div>
                                 <dt>Note</dt>
                                 <dd>{event.notes}</dd>
@@ -316,6 +321,7 @@ export function EventsSection({
       {events.length > 1 ? (
         <div className="ws-wrap">
           <p className="ws-section-action">
+            {short ? <MoreLink href={`/${slug}/events`}>What to wear and other details</MoreLink> : null}
             <a href={`/${slug}/calendar`} className="ws-link" download>
               Add every celebration to my calendar
             </a>

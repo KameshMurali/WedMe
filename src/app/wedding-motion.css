@@ -1082,7 +1082,7 @@
 
     @keyframes ws-lag {
       to {
-        transform: translateY(16%);
+        transform: translateY(var(--lag, 16%));
       }
     }
 

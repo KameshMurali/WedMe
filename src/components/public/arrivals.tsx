@@ -45,7 +45,8 @@ export function Arrivals() {
           seen.unobserve(entry.target);
         }
       },
-      { rootMargin: "0px 0px -10% 0px" },
+      // Almost at once: a heading still arriving is a gap at the foot of the page.
+      { rootMargin: "0px 0px -2% 0px" },
     );
 
     const waiting = [...site.querySelectorAll<HTMLElement>(ARRIVING)].filter(
