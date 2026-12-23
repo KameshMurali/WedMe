@@ -407,12 +407,14 @@
 
 /* The heading above it has just drawn its own line. */
 .ws[data-suite] .ws-fest-day:first-child:not(.ws-fest-grand) h3,
+.ws[data-suite] .ws-fest > .ws-wrap + .ws-fest-day:not(.ws-fest-grand) h3,
 .ws[data-suite] .ws-section-body > .ws-day:first-child {
   padding-top: 0;
   border-top: 0;
 }
 
-.ws[data-suite] .ws-fest-day:first-child h3::before {
+.ws[data-suite] .ws-fest-day:first-child h3::before,
+.ws[data-suite] .ws-fest > .ws-wrap + .ws-fest-day h3::before {
   display: none;
 }
 
