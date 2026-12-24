@@ -53,6 +53,9 @@ const VIEWS = [
 ] as const;
 type View = (typeof VIEWS)[number];
 
+// Every one of these is the home page, so the shell has to be told it is.
+const HOME_VIEWS: readonly View[] = ["home", "home-video", "home-portrait", "home-plain", "sparse", "long"];
+
 export function generateStaticParams() {
   if (!devHarnessEnabled()) return [];
   return templateRegistry.flatMap((template) =>
@@ -179,7 +182,7 @@ export default async function TemplateViewPage({
   const snapshot = view ? snapshotFor(templateKey, view) : null;
   if (!view || !snapshot) notFound();
   return (
-    <SiteShell snapshot={snapshot} activeHref={`/${snapshot.site.slug}${view.startsWith("home") ? "" : `/${view}`}`}>
+    <SiteShell snapshot={snapshot} activeHref={`/${snapshot.site.slug}${HOME_VIEWS.includes(view) ? "" : `/${view}`}`}>
       <ViewBody snapshot={snapshot} view={view} />
     </SiteShell>
   );
