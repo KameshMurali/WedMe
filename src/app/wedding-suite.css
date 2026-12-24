@@ -2414,6 +2414,22 @@
   padding-block: calc(var(--fall) + 10px) 52px;
 }
 
+/* A short phone: the reply button stays on the first screen. */
+@media (max-width: 899.98px) and (max-height: 700px) and (orientation: portrait) {
+  .ws[data-suite="toran"] .ws-hero {
+    --length: 84px;
+    --strip: max(132px, calc(var(--photo-h) - 132px));
+  }
+
+  .ws[data-suite="toran"] .ws-hero[data-own="true"] .ws-hero-words {
+    padding-block: calc(var(--fall) + 2px) 44px;
+  }
+
+  .ws[data-suite="toran"] .ws-hero[data-own="true"] .ws-hero-facts {
+    margin-top: 12px;
+  }
+}
+
 /* The design's own picture is a mandap standing empty, and dark inside: the names
    stand in it. A couple's photograph never has words laid over it. */
 .ws[data-suite="toran"] .ws-hero[data-own="false"] {
