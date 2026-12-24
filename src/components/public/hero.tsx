@@ -22,7 +22,9 @@ import type { SiteSnapshot } from "@/types";
 const PHOTO_SIZES: Record<HeroLayout, string> = {
   threshold: "(min-width: 900px) 560px, 80vw",
   plate: "(min-width: 900px) 600px, 90vw",
-  edge: "(min-width: 900px) 60vw, 100vw",
+  // Wider than its box: a landscape photograph is cropped to a near square here,
+  // so it is drawn at about one and a half times the width that shows.
+  edge: "(min-width: 900px) 90vw, 150vw",
   field: "100vw",
   horizon: "100vw",
   canopy: "100vw",

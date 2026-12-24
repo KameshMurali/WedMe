@@ -186,7 +186,8 @@ export function WelcomeSection({
             src={photo.photo}
             alt=""
             fill
-            sizes="100vw"
+            // On a phone the band is upright, and a landscape picture is cropped to fill it.
+            sizes="(min-width: 900px) 100vw, 170vw"
             className="ws-cover-fit ws-drift"
             style={{ objectPosition: photo.focus }}
           />

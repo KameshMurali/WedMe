@@ -1260,10 +1260,11 @@
   opacity: 0.45;
 }
 
+/* As wide as the inner frame, so each letter stands in the middle of its half. */
 .ws-crest > .ws-crest-letters {
   display: flex;
-  width: 72.5%;
-  font-size: 1.75rem;
+  width: 63.75%;
+  font-size: 1.375rem;
   letter-spacing: 0;
 }
 
@@ -1280,7 +1281,7 @@
 }
 
 .ws[data-suite="hairline"] .ws-crest-row .ws-crest-letters {
-  font-size: 1.25rem;
+  font-size: 1.0625rem;
 }
 
 .ws[data-suite="hairline"] .ws-invite .ws-crest {
@@ -1289,12 +1290,12 @@
 }
 
 .ws[data-suite="hairline"] .ws-invite .ws-crest-letters {
-  font-size: 2.25rem;
+  font-size: 1.8125rem;
 }
 
 @media (min-width: 900px) {
   .ws-crest > .ws-crest-letters {
-    font-size: 2.375rem;
+    font-size: 1.9375rem;
   }
 
   .ws[data-suite="hairline"] .ws-invite .ws-crest {
@@ -1303,7 +1304,7 @@
   }
 
   .ws[data-suite="hairline"] .ws-invite .ws-crest-letters {
-    font-size: 3.125rem;
+    font-size: 2.5rem;
   }
 }
 
@@ -1472,7 +1473,7 @@
   }
 
   .ws[data-suite="hairline"] .ws-crest-row .ws-crest-letters {
-    font-size: 2.125rem;
+    font-size: 1.75rem;
   }
 
   .ws[data-suite="hairline"][data-suite] .ws-page-title {
@@ -1481,7 +1482,7 @@
 
   .ws[data-suite="hairline"][data-suite] .ws-page-title h1 {
     min-height: 128px;
-    padding-right: 128px;
+    padding-right: 156px;
   }
 
   .ws[data-suite="hairline"] .ws-section[data-split="true"] > .ws-wrap {
@@ -1568,8 +1569,10 @@
 
 /* --- Schedule, story --------------------------------------------------------------------- */
 
-.ws[data-suite="hairline"] .ws-section:is([data-section="schedule"], [data-section="questions"]) .ws-section-body {
+.ws[data-suite="hairline"][data-suite] .ws-section:is([data-section="schedule"], [data-section="questions"]) .ws-section-body {
+  width: 100%;
   max-width: none;
+  margin-inline: 0;
 }
 
 .ws[data-suite="hairline"][data-suite] .ws-chapters:not(.ws-chapters-long) {
