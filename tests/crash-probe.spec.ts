@@ -2,16 +2,9 @@ import { test } from "@playwright/test";
 
 const OFF: Record<string, string> = {
   "as it is": "",
-  "no mask on the scene": ".ws-fest-scene{mask-image:none!important;-webkit-mask-image:none!important}",
-  "no scene": ".ws-fest-scene{display:none!important}",
-  "no flames on the scene": ".ws-fest-scene .ws-living{display:none!important}",
-  "no streaks": ".ws-crest::before,.ws-crest::after{display:none!important}",
-  "no grid": ".ws[data-suite] .ws-fest-events article[data-image][data-image][data-image],.ws[data-suite] article[data-image] .ws-event-text[class],.ws[data-suite] article[data-image] .ws-event-text[class] > div{display:block!important}",
-  "no graphics chip": "",
-  "no scene shade": ".ws-fest-scene::after{display:none!important}",
-  "no poster shade": ".ws-event-image::after{display:none!important}",
-  "no heading streak": ".ws h2::after,.ws h1::after{display:none!important}",
-  "no names writing": ".ws h4,.ws h3{animation:none!important;mask-image:none!important;-webkit-mask-image:none!important;opacity:1!important}",
+  "scene alone": "",
+  "one at a time": "",
+  "plain opening": "",
 };
 
 test.beforeEach(async ({ page }) => {
@@ -40,15 +33,24 @@ for (const size of [{ width: 390, height: 664 }, { width: 1280, height: 800 }]) 
       };
       page.on("crash", () => told("CRASH"));
       await page.setViewportSize(size);
-      if (what === "no graphics chip") {
-        await page.addInitScript(() => {
-          const real = HTMLCanvasElement.prototype.getContext;
-          HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
-            return kind === "webgl" ? null : (real as (...a: unknown[]) => unknown).call(this, kind, ...rest);
-          } as typeof real;
-        });
-      }
-      await page.goto("/dev/template-gallery/cinematic-modern/home", { waitUntil: "load" });
+      page.on("console", (m) => m.text().startsWith("GL") && console.log(`PROBE | ${size.width} | ${what} | ${m.text()} at ${y}, ${((Date.now() - began) / 1000).toFixed(1)}s`));
+      await page.addInitScript((mode) => {
+        const real = HTMLCanvasElement.prototype.getContext;
+        const made: WebGLRenderingContext[] = [];
+        HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
+          if (kind !== "webgl") return (real as (...a: unknown[]) => unknown).call(this, kind, ...rest);
+          const scene = Boolean(this.closest(".ws-fest-scene"));
+          const img = this.parentElement?.querySelector("img");
+          console.log(`GL ask ${scene ? "scene" : "photo"} ${img?.naturalWidth}x${img?.naturalHeight} box ${this.clientWidth}x${this.clientHeight}`);
+          if (mode === "scene alone" && !scene) return null;
+          if (mode === "one at a time") made.splice(0).forEach((gl) => gl.getExtension("WEBGL_lose_context")?.loseContext());
+          const gl = (real as (...a: unknown[]) => unknown).call(this, kind, ...rest) as WebGLRenderingContext;
+          console.log(`GL got ${Boolean(gl)}`);
+          if (gl) made.push(gl);
+          return gl;
+        } as typeof real;
+      }, what);
+      await page.goto(`/dev/template-gallery/cinematic-modern/${what === "plain opening" ? "home-plain" : "home"}`, { waitUntil: "load" });
       if (css) await page.addStyleTag({ content: css });
       await page.waitForTimeout(6000);
       try {
