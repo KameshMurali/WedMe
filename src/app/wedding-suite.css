@@ -4339,7 +4339,7 @@
 .ws[data-suite="tracery"] .ws-hero > .ws-rose {
   z-index: -1;
   height: 100%;
-  opacity: 0.17;
+  opacity: 0.11;
 }
 
 .ws[data-suite="tracery"] .ws-hero > .ws-rose::before {
@@ -4477,8 +4477,8 @@
 
 @media (min-width: 900px) {
   .ws[data-suite="tracery"] .ws-fest-grand {
-    --rose: clamp(420px, 36vw, 560px);
-    --above: 88px;
+    --rose: clamp(360px, 31vw, 480px);
+    --above: 72px;
     padding-top: calc(var(--rose) + var(--above) + 40px);
   }
 }
