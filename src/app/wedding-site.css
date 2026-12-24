@@ -766,13 +766,15 @@
 /* The ground laid over the edge of the picture, not a mask cut out of it: the
    picture under it moves, and the browser would have to cut it out again for
    every frame. Safari's engine could stop on that, and close the page. */
-.ws-hero[data-layout="night"] .ws-hero-frame,
-.ws-hero[data-layout="field"]:not([data-figure]) .ws-hero-frame {
+.ws-hero[data-layout="night"] .ws-hero-photo,
+.ws-hero[data-layout="field"]:not([data-figure]) .ws-hero-photo {
   --bare: color-mix(in srgb, var(--hero-ground) 0%, transparent);
 }
 
-.ws-hero[data-layout="night"] .ws-hero-frame::after,
-.ws-hero[data-layout="field"]:not([data-figure]) .ws-hero-frame::after {
+/* A pixel past the picture on each side, or a hairline of it shows on a screen that
+   puts its edge between two pixels. */
+.ws-hero[data-layout="night"] .ws-hero-photo::after,
+.ws-hero[data-layout="field"]:not([data-figure]) .ws-hero-photo::after {
   content: "";
   position: absolute;
   inset: -1px;
@@ -781,7 +783,7 @@
   pointer-events: none;
 }
 
-.ws-hero[data-layout="night"] .ws-hero-frame {
+.ws-hero[data-layout="night"] .ws-hero-photo {
   --dusk: linear-gradient(to bottom, var(--bare) 58%, var(--hero-ground));
 }
 
@@ -835,7 +837,7 @@
   padding-top: 40px;
 }
 
-.ws-hero[data-layout="field"]:not([data-figure]) .ws-hero-frame {
+.ws-hero[data-layout="field"]:not([data-figure]) .ws-hero-photo {
   --dusk: linear-gradient(to bottom, var(--hero-ground), var(--bare) 26%);
 }
 
@@ -1047,7 +1049,7 @@
     margin: 0;
   }
 
-  .ws-hero[data-layout="night"] .ws-hero-frame {
+  .ws-hero[data-layout="night"] .ws-hero-photo {
     --dusk: linear-gradient(to right, var(--hero-ground), var(--bare) 46%);
   }
 
@@ -1074,7 +1076,7 @@
     height: calc(var(--stage) - 210px);
   }
 
-  .ws-hero[data-layout="night"][data-ground="page"] .ws-hero-frame {
+  .ws-hero[data-layout="night"][data-ground="page"] .ws-hero-photo {
     --dusk: linear-gradient(to bottom, var(--bare) 62%, var(--hero-ground));
   }
 
@@ -1140,8 +1142,8 @@
     height: var(--stage);
   }
 
-  .ws-hero[data-orient="portrait"]:is([data-layout="horizon"], [data-layout="canopy"], [data-layout="field"]:not([data-figure])) .ws-hero-frame,
-  .ws-hero[data-orient="portrait"][data-layout="night"][data-ground="page"] .ws-hero-frame {
+  .ws-hero[data-orient="portrait"]:is([data-layout="horizon"], [data-layout="canopy"], [data-layout="field"]:not([data-figure])) .ws-hero-photo,
+  .ws-hero[data-orient="portrait"][data-layout="night"][data-ground="page"] .ws-hero-photo {
     --dusk: none;
   }
 

@@ -15,9 +15,9 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
-const HOW = ["as it is", "no air", "no streak", "no opening"];
-for (let turn = 0; turn < 1200; turn += 1) {
-  const how = HOW[turn % 4];
+const HOW = ["as it is", "as it is", "on the chip"];
+for (let turn = 0; turn < 1050; turn += 1) {
+  const how = HOW[turn % 3];
   test(`top ${turn}`, async ({ page }) => {
     test.setTimeout(50_000);
     const began = Date.now();
@@ -49,6 +49,7 @@ for (let turn = 0; turn < 1200; turn += 1) {
       HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
         const which = `${kind} ${this.className} ${this.width}x${this.height}`;
         say(`ask ${which}`);
+        if (off === "on the chip" && this.className === "ws-air") rest = [];
         if (off === "no chip" && kind === "webgl") return null;
         if (off === "no air" && kind === "2d" && !(rest[0] as { willReadFrequently?: boolean })?.willReadFrequently) return null;
         const got = (real as (...a: unknown[]) => unknown).call(this, kind, ...rest);

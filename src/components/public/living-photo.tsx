@@ -157,6 +157,11 @@ function glowOf(image: HTMLImageElement) {
   return small;
 }
 
+/** One of the movements a part of the page arrives with (wedding-motion.css). */
+function arriving(one: Animation) {
+  return one.playState === "running" && /^ws-(write|unveil|ink|stretch|land)$/.test((one as CSSAnimation).animationName ?? "");
+}
+
 export function LivingPhoto({ scene }: { scene: LivingScene }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -244,6 +249,11 @@ export function LivingPhoto({ scene }: { scene: LivingScene }) {
       let out: (() => void) | null = null;
       let seen = false;
       let handle: WEBGL_lose_context | null = null;
+      // Building it takes a moment of the phone's whole attention, and a guest who has
+      // just reached this photograph is reading the words being written beside it. Those
+      // finish first. (On the first screen the wait has already been had, below.)
+      const patience = canvas.closest(".ws-hero") ? 0 : 2400;
+      let turn = 0;
 
       const put = () => {
         out?.();
@@ -275,9 +285,17 @@ export function LivingPhoto({ scene }: { scene: LivingScene }) {
         handle ??= canvas.getContext("webgl")?.getExtension("WEBGL_lose_context") ?? null;
       };
 
+      // Not in the middle of anything still arriving: words being written, a picture
+      // being uncovered. They would stop dead while this is built.
+      const settled = () => {
+        if (document.getAnimations().some(arriving)) turn = window.setTimeout(settled, 500);
+        else void take();
+      };
+
       const watch = new IntersectionObserver(([entry]) => {
         seen = entry.isIntersecting;
-        if (seen) void take();
+        window.clearTimeout(turn);
+        if (seen) turn = window.setTimeout(settled, patience);
         else if (out) {
           put();
           handle?.loseContext();
@@ -287,6 +305,7 @@ export function LivingPhoto({ scene }: { scene: LivingScene }) {
 
       stop = () => {
         seen = false;
+        window.clearTimeout(turn);
         watch.disconnect();
         canvas.removeEventListener("webglcontextlost", lost);
         canvas.removeEventListener("webglcontextrestored", restored);
