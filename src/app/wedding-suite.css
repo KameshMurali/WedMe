@@ -1818,7 +1818,7 @@
     margin: 0;
   }
 
-  .ws[data-suite="marquee"] .ws-hero[data-layout="night"] .ws-hero-frame {
+  .ws[data-suite="marquee"] .ws-hero[data-layout="night"] .ws-hero-photo {
     --dusk: linear-gradient(to right, var(--hero-ground), var(--bare) 46%);
   }
 
@@ -2022,7 +2022,6 @@
   position: absolute;
   inset: 0 0 auto;
   height: 600px;
-  overflow: hidden;
   pointer-events: none;
 }
 
