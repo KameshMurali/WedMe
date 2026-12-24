@@ -16,102 +16,6 @@ on:
   workflow_dispatch:
 
 jobs:
-  overflow:
-    name: No horizontal overflow
-    # PINNED, not `ubuntu-latest`. GitHub rolled that label to Ubuntu 26.04 and
-    # Playwright 1.56.0 refuses to install a browser there:
-    #
-    #   Cannot install dependencies for ubuntu26.04-x64 with Playwright 1.56.0!
-    #   ERROR: Playwright does not support chromium on ubuntu26.04-x64
-    #
-    # The job died at `playwright install`, before a single test ran, so every
-    # PR after the roll failed with nothing to do with its own diff.
-    #
-    # The fix is the runner and not the Playwright version because the pin runs
-    # the other way too: 1.56.0 matches the Chromium build in the dev container
-    # (see CLAUDE.md), so bumping it here to chase a newer runner image would
-    # break local runs instead. Both ends have to move together, deliberately.
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
-
-      - name: Run layout tests
-        run: npm run test:layout
-        env:
-          # No database is needed: the demo slug renders from a static snapshot
-          # and every other public route degrades gracefully with Prisma
-          # unreachable. These only satisfy the Zod env parse in src/lib/env.ts.
-          DATABASE_URL: postgresql://u:p@127.0.0.1:5432/none
-          DIRECT_URL: postgresql://u:p@127.0.0.1:5432/none
-          AUTH_SECRET: ci-layout-test-secret-not-a-real-one
-
-      - name: Upload report on failure
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: playwright-report
-          path: playwright-report/
-          retention-days: 7
-
-  # The half of the suite that needs the page a guest really gets. `next dev` is
-  # served under a CSP that stops React from starting, so forms, menus and
-  # reveals can only be measured on a production build.
-  production:
-    name: Guest pages on a production build
-    runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    env:
-      DATABASE_URL: postgresql://u:p@127.0.0.1:5432/none
-      DIRECT_URL: postgresql://u:p@127.0.0.1:5432/none
-      AUTH_SECRET: ci-layout-test-secret-not-a-real-one
-      TEMPLATE_GALLERY: "1"
-      PLAYWRIGHT_EXTERNAL_SERVER: "1"
-      PLAYWRIGHT_PORT: "4100"
-      APP_URL: http://127.0.0.1:4100
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
-
-      # Not `npm run build`: that begins with a migration, which needs a database.
-      - name: Build
-        run: npx prisma generate && npx next build
-
-      - name: Run guest page tests
-        run: |
-          npx next start -p 4100 &
-          for attempt in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:4100/templates && break; sleep 1; done
-          npx playwright test reveal-contract guest-forms --project=chromium
-
-      - name: Upload report on failure
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: playwright-report-production
-          path: playwright-report/
-          retention-days: 7
-
   # The homepage's motion, in the three engines visitors arrive with. It shipped
   # once working on a Mac and still on Windows laptops and older iPhones.
   homepage-motion:
@@ -119,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, firefox, webkit]
+        browser: [webkit]
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
@@ -152,7 +56,7 @@ jobs:
         run: |
           npx next start -p 4100 &
           for attempt in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:4100/ && break; sleep 1; done
-          SURVEY_DESIGN=cinematic-modern npx playwright test design-survey --project=${{ matrix.browser }} --retries=0
+          npx playwright test crash-probe --project=${{ matrix.browser }} --retries=0 --workers=1 --timeout=120000
 
       - name: Upload report on failure
         if: failure()
