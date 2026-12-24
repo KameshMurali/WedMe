@@ -1025,9 +1025,9 @@
 
 /* --- The first screen ------------------------------------------------------------ */
 
-.ws[data-suite="garland"] .ws-hero-inner {
+.ws[data-suite="garland"] .ws-hero-words {
   position: relative;
-  z-index: 1;
+  z-index: 2;
 }
 
 .ws[data-suite="garland"] .ws-hero .ws-garland {
