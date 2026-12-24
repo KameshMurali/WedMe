@@ -5963,7 +5963,7 @@
     --mat: 10px;
     --bower: 100vw;
     /* On a wide screen the ends would reach the bottom of it. */
-    --lift: max(5vw, 52vw - 660px);
+    --lift: max(5vw, 52vw - 760px);
   }
 
   .ws[data-suite="pergola"] {
@@ -6694,5 +6694,27 @@
 
   .ws[data-suite="drape"] .ws-fest-grand > .ws-wrap:first-of-type {
     padding-top: calc(var(--swag) * 0.74 + 40px);
+  }
+  .ws:is([data-suite="pergola"], [data-suite="grove"], [data-suite="canopy"], [data-suite="drape"]) .ws-card > header {
+    padding-top: 112px;
+  }
+
+  .ws:is([data-suite="pergola"], [data-suite="grove"], [data-suite="canopy"], [data-suite="drape"]) .ws-card > header::before {
+    height: 420px;
+  }
+
+  .ws:is([data-suite="pergola"], [data-suite="grove"], [data-suite="canopy"], [data-suite="drape"]) .ws-card > header > .ws-bower {
+    --bower: 700px;
+    --lift: 24px;
+  }
+
+  .ws[data-suite="drape"] .ws-card > header {
+    padding-top: 152px;
+  }
+
+  .ws[data-suite="drape"] .ws-card > header > .ws-bower {
+    --swag: 33.334%;
+    --curtain: 84px;
+    height: 287px;
   }
 }
