@@ -2409,7 +2409,7 @@
 }
 
 .ws[data-suite="toran"] .ws-hero[data-own="true"] .ws-hero-photo {
-  height: calc(var(--photo-h) - 78px);
+  height: max(150px, calc(var(--photo-h) - 132px));
 }
 
 .ws[data-suite="toran"] .ws-hero[data-own="true"] .ws-hero-words {
@@ -2439,8 +2439,8 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(to top, var(--hero-ground), transparent 26%),
-    radial-gradient(ellipse 62% 34% at 50% 44%, rgb(12 6 6 / 0.66), rgb(12 6 6 / 0.4) 60%, transparent);
+    linear-gradient(to top, var(--hero-ground), color-mix(in srgb, var(--hero-ground) 52%, transparent) 20%, transparent 36%),
+    radial-gradient(ellipse 62% 34% at 50% 44%, rgb(12 6 6 / 0.6), rgb(12 6 6 / 0.36) 60%, transparent);
   pointer-events: none;
 }
 
@@ -2564,8 +2564,11 @@
   position: relative;
 }
 
+/* Still, here: nothing round it would cut off the ends of one that moves. */
 .ws[data-suite="toran"] main > .ws-toran {
   --length: 92px;
+  inset-inline: 0;
+  animation: none;
   filter: drop-shadow(0 5px 5px rgb(60 20 10 / 0.2));
 }
 

@@ -89,7 +89,8 @@ export function HeroSection({ snapshot, cover }: { snapshot: SiteSnapshot; cover
               src={site.heroImageUrl ?? hero.photo}
               alt={site.heroImageUrl ? site.coupleNames : ""}
               focus={site.heroImageUrl ? "50% 30%" : hero.focus}
-              sizes={PHOTO_SIZES[hero.layout]}
+              // The mandap fills an upright phone, so most of its width is out of sight.
+              sizes={suite?.kind === "toran" && !own ? "(min-width: 900px) 100vw, 250vw" : PHOTO_SIZES[hero.layout]}
               videoUrl={site.heroVideoUrl}
               // Only the design's own picture. A couple's photograph has people in it.
               scene={own ? undefined : LIVING_SCENES[hero.photo]}
