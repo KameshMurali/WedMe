@@ -5,6 +5,7 @@ import { findTemplateByKey } from "@/lib/template-registry";
 import type { SiteSnapshot } from "@/types";
 import { getSession } from "@/server/auth/session";
 import { demoSiteSnapshot, isDemoSiteSlug, isDemoUserId } from "@/server/services/demo-site";
+import { isSiteLocked } from "@/server/services/site-access";
 import { prisma } from "@/server/prisma";
 import {
   getWeddingSiteBySlug,
@@ -442,7 +443,15 @@ const loadPublishedSiteSnapshot = cache(async (slug: string) => {
   }
 });
 
+/**
+ * The published wedding, or null when there is none this visitor may see.
+ *
+ * The lock is checked HERE, with the data, and not only in [slug]/layout.tsx.
+ * Next.js renders a layout and its page side by side and sends both, so a
+ * layout that redirects does not stop the page beneath it from rendering.
+ */
 export async function getPublishedSiteSnapshot(slug: string) {
+  if (await isSiteLocked(slug)) return null;
   // Normalize casing so /KAMMON resolves the same published site as /kammon
   // (slugs are stored lowercase). Normalizing here also dedups the request
   // cache across casings and feeds the demo-slug fallbacks a canonical value.
@@ -512,7 +521,8 @@ const loadPublicSiteStatus = cache(async (slug: string): Promise<PublicSiteStatu
   }
 });
 
-export async function getPublicSiteStatus(slug: string) {
+export async function getPublicSiteStatus(slug: string): Promise<PublicSiteStatus> {
+  if (await isSiteLocked(slug)) return { exists: false };
   return loadPublicSiteStatus(slug.trim().toLowerCase());
 }
 

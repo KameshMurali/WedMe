@@ -67,12 +67,10 @@ export default async function WeddingSiteLayout({
 }>) {
   const { slug } = await params;
 
-  // The single choke point for all eleven public routes. Every one of them
-  // lives under this layout, so the gate belongs here rather than repeated in
-  // each page where one omission would silently expose a site.
-  //
-  // redirect() throws, which aborts the render, so nothing from the couple's
-  // site reaches the response.
+  // Sends a visitor without access to the unlock page. This is the way in, not
+  // the lock: Next.js renders the page beside this layout and sends both, so
+  // redirecting here holds nothing back. The lock is in site-snapshot.ts and
+  // guest-engagement.ts, which give a locked visitor no data to render.
   const access = await getSiteAccess(slug);
   if (access && !access.ok) {
     redirect(`/unlock/${slug}` as Route);

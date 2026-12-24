@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 
 import { JsonLd } from "@/components/json-ld";
 import { GallerySection, NothingYet, PageTitle, VideoSection } from "@/components/public/sections";
 import { SiteShell } from "@/components/public/site-shell";
 import { visibleSections } from "@/lib/wedding-sections";
+import { leaveMissingSite } from "@/server/services/site-access";
 import { getPublishedSiteSnapshot } from "@/server/services/site-snapshot";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function GalleryPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const snapshot = await getPublishedSiteSnapshot(slug);
-  if (!snapshot) notFound();
+  if (!snapshot) return leaveMissingSite(slug);
   const show = visibleSections(snapshot);
 
   const base = `https://wed.tonewbeginning.com`;

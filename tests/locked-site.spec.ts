@@ -1,0 +1,192 @@
+import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+
+/**
+ * A locked wedding sends nothing about the couple to someone without the
+ * password: not on the page, and not in what travels with it.
+ *
+ * site-access.spec.ts checks where a visitor lands. This checks every byte they
+ * were sent, which is a different question: Next.js renders a page beside the
+ * layout above it, so a redirect in the layout leaves the page's own output in
+ * the response.
+ *
+ * Needs a production server on a throwaway Postgres filled by
+ * scripts/seed-lock-test.ts. See the "Locked weddings" job in layout.yml.
+ */
+test.skip(!process.env.LOCKED_SITE_DB, "needs a seeded database (LOCKED_SITE_DB=1)");
+
+const OPEN = "lock-test-open";
+const LOCKED = "lock-test-locked";
+const DRAFT = "lock-test-draft";
+const SETTINGS = "lock-test-settings";
+const PASSWORD = "open sesame";
+
+// Every word here belongs to the made-up couple and appears nowhere else.
+const PRIVATE = /anvika|dhruvan|lantern|marigold|971500009876|cousin-photo|\b2031\b/i;
+
+const ROUTES = [
+  "",
+  "/story",
+  "/events",
+  "/schedule",
+  "/rsvp",
+  "/gallery",
+  "/experience",
+  "/registry",
+  "/memories",
+  "/wishes",
+];
+
+const VISITORS = {
+  browser: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile Safari/604.1",
+  "link preview": "WhatsApp/2.24.1 A",
+  "search engine": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+};
+
+async function source(request: APIRequestContext, path: string, headers: Record<string, string> = {}) {
+  const response = await request.get(path, { headers, maxRedirects: 0 });
+  return JSON.stringify(response.headers()) + (await response.text());
+}
+
+/** What the site's own menu asks for: the page's data without its HTML. */
+async function data(request: APIRequestContext, path: string) {
+  const response = await request.get(path, { headers: { RSC: "1" } });
+  expect(response.headers()["content-type"]).toContain("text/x-component");
+  return response.text();
+}
+
+function found(text: string) {
+  return text.match(new RegExp(`.{0,60}(?:${PRIVATE.source}).{0,60}`, "i"))?.[0] ?? null;
+}
+
+for (const route of ROUTES) {
+  test(`${route || "/"} sends nothing before the password`, async ({ request }) => {
+    // The same words must be found on an open wedding, or finding none on a
+    // locked one would prove nothing.
+    expect(found(await source(request, `/${OPEN}${route}`))).not.toBeNull();
+
+    for (const [name, agent] of Object.entries(VISITORS)) {
+      const html = await source(request, `/${LOCKED}${route}`, { "User-Agent": agent });
+      expect(found(html), name).toBeNull();
+      expect(html, name).toContain(`/unlock/${LOCKED}`);
+    }
+    expect(found(await data(request, `/${OPEN}${route}`))).not.toBeNull();
+    expect(found(await data(request, `/${LOCKED}${route}`)), "data request").toBeNull();
+    expect(found(await source(request, `/${LOCKED.toUpperCase()}${route}`)), "capitals").toBeNull();
+    expect(found(await source(request, `/${DRAFT}${route}`)), "draft").toBeNull();
+  });
+}
+
+test("the calendar, the unlock page and the sitemap give nothing away", async ({ request }) => {
+  expect((await request.get(`/${OPEN}/calendar`)).status()).toBe(200);
+  expect((await request.get(`/${LOCKED}/calendar`)).status()).toBe(404);
+  expect(found(await source(request, `/unlock/${LOCKED}`))).toBeNull();
+  const sitemap = await source(request, "/sitemap.xml");
+  expect(sitemap).not.toContain(LOCKED);
+  expect(sitemap).not.toContain(DRAFT);
+});
+
+test("a locked wedding takes no replies, wishes or photographs", async ({ request }) => {
+  const guest = `Test Guest ${Date.now()}`;
+  const send = async (slug: string) => [
+    (
+      await request.post("/api/rsvp", {
+        data: {
+          slug,
+          guestName: guest,
+          guestEmail: "guest@example.com",
+          guestPhone: "0500001111",
+          status: "DECLINED",
+          attendeeCount: 1,
+          selectedEvents: [],
+        },
+      })
+    ).status(),
+    (
+      await request.post("/api/messages", {
+        data: { slug, authorName: "Test Guest", message: "Hello there", visibility: "PUBLIC" },
+      })
+    ).status(),
+    (
+      await request.post("/api/uploads/guest", {
+        multipart: { slug, submitterName: "Test Guest", caption: "", message: "", externalUrl: "https://youtu.be/dQw4w9WgXcQ", eventId: "" },
+      })
+    ).status(),
+  ];
+  expect(await send(OPEN)).toEqual([200, 200, 200]);
+  expect(await send(LOCKED)).toEqual([403, 403, 403]);
+});
+
+/** Everything the site's own menu fetches while a guest moves between pages. */
+function recordData(page: Page) {
+  const seen: Array<Promise<string>> = [];
+  page.on("response", (response) => {
+    if (response.headers()["content-type"]?.includes("text/x-component")) seen.push(response.text().catch(() => ""));
+  });
+  return {
+    clear: () => void (seen.length = 0),
+    text: async () => (await Promise.all(seen)).join(""),
+  };
+}
+
+async function unlock(page: Page, slug: string, password: string) {
+  await page.goto(`/${slug}/rsvp`);
+  await expect(page).toHaveURL(new RegExp(`/unlock/${slug}$`));
+  await page.locator('input[name="secret"]').fill(password);
+  await page.getByRole("button", { name: /view the wedding/i }).click();
+}
+
+test("the password opens the wedding, and losing the unlock closes it again", async ({ page, context }) => {
+  await unlock(page, LOCKED, "a wrong guess");
+  await expect(page.getByRole("alert").filter({ hasText: /didn't work/ })).toBeVisible();
+  await page.locator('input[name="secret"]').fill(PASSWORD);
+  await page.getByRole("button", { name: /view the wedding/i }).click();
+  await expect(page).toHaveURL(new RegExp(`/${LOCKED}$`));
+
+  const seen = recordData(page);
+  await page.goto(`/${LOCKED}/rsvp`);
+  await expect(page).toHaveTitle(/Anvika/);
+
+  // Still unlocked: the menu brings the celebrations, address and all.
+  await page.locator(`header a[href="/${LOCKED}/events"]:visible`).first().click();
+  await expect(page.getByText("Marigold Courtyard").first()).toBeVisible();
+  expect(found(await seen.text())).not.toBeNull();
+
+  // The unlock runs out while the page is still open.
+  await context.clearCookies();
+  seen.clear();
+  await page.locator(`header a[href="/${LOCKED}/schedule"]:visible`).first().click();
+  await expect(page).toHaveURL(new RegExp(`/unlock/${LOCKED}$`));
+  const after = await seen.text();
+  expect(after).toContain(`/unlock/${LOCKED}`);
+  expect(found(after)).toBeNull();
+});
+
+test("a couple cannot lock their wedding without a password", async ({ page, request }) => {
+  await page.goto("/login");
+  await page.locator("#login-email").fill(`${SETTINGS}@example.com`);
+  await page.locator("#login-password").fill(PASSWORD);
+  await page.getByRole("button", { name: "Log in" }).click();
+  await page.waitForURL(/\/dashboard/);
+  await page.goto("/dashboard/settings");
+
+  const save = page.getByRole("button", { name: "Save publish settings" });
+  await page.locator('select[name="visibility"]').selectOption("PASSWORD_PROTECTED");
+  await save.click();
+  await expect(page.getByText("Choose a site password first")).toBeVisible();
+  expect(found(await source(request, `/${SETTINGS}/events`))).not.toBeNull();
+
+  await page.locator('select[name="visibility"]').selectOption("PASSWORD_PROTECTED");
+  await page.locator('input[name="sitePassword"]').fill("lamps and songs");
+  await save.click();
+  await expect(page.getByText("Publish settings saved.")).toBeVisible();
+  expect(found(await source(request, `/${SETTINGS}/events`))).toBeNull();
+
+  // Changing something else later does not ask for the password again. The
+  // couple still see their own page.
+  await page.reload();
+  await page.locator('input[name="noIndex"]').check();
+  await save.click();
+  await expect(page.getByText("Publish settings saved.")).toBeVisible();
+  await page.goto(`/${SETTINGS}/events`);
+  await expect(page.getByText("Marigold Courtyard").first()).toBeVisible();
+});

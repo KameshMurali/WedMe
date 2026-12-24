@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { notFound } from "next/navigation";
 
 import { GuestUploadForm } from "@/components/forms/guest-upload-form";
 import { PageTitle } from "@/components/public/sections";
 import { SiteShell } from "@/components/public/site-shell";
 import { getApprovedGuestUploadsBySlug } from "@/server/repositories/guest-engagement";
+import { leaveMissingSite } from "@/server/services/site-access";
 import { getPublishedSiteSnapshot } from "@/server/services/site-snapshot";
 import { directBlobUploadsEnabled } from "@/server/storage/upload-config";
 
@@ -27,7 +27,7 @@ export default async function MemoriesPage({ params }: { params: Promise<{ slug:
     getApprovedGuestUploadsBySlug(slug),
   ]);
 
-  if (!snapshot) notFound();
+  if (!snapshot) return leaveMissingSite(slug);
 
   return (
     <SiteShell snapshot={snapshot} activeHref={`/${slug}/memories`}>

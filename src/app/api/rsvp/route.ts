@@ -11,6 +11,7 @@ import {
 import { rsvpSchema } from "@/lib/validations/rsvp";
 import { prisma } from "@/server/prisma";
 import { consumeRateLimit } from "@/server/security/rate-limit";
+import { isSiteLocked, lockedSiteMessage } from "@/server/services/site-access";
 
 export async function POST(request: Request) {
   try {
@@ -58,6 +59,11 @@ export async function POST(request: Request) {
       !site.publishSettings?.isRsvpOpen
     ) {
       return NextResponse.json({ error: "RSVPs are currently closed for this wedding." }, { status: 400 });
+    }
+
+    // A locked wedding takes nothing from someone who has not unlocked it.
+    if (await isSiteLocked(site.slug)) {
+      return NextResponse.json({ error: lockedSiteMessage }, { status: 403 });
     }
 
     // Scoped to THIS site. InviteGroup.code is globally unique, so an unscoped

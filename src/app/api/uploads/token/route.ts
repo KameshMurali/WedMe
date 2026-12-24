@@ -18,6 +18,7 @@ import { prisma } from "@/server/prisma";
 import { getEditableWeddingSiteForUser } from "@/server/repositories/wedding-site";
 import { consumeRateLimit } from "@/server/security/rate-limit";
 import { demoWorkspaceReadOnlyMessage, isDemoSiteId } from "@/server/services/demo-site";
+import { isSiteLocked, lockedSiteMessage } from "@/server/services/site-access";
 
 function isSafeUploadPath(pathname: string, expectedFolder: string) {
   return pathname.startsWith(`${expectedFolder}/`) && !pathname.includes("..");
@@ -131,6 +132,11 @@ export async function POST(request: Request) {
           !site.publishSettings?.isUploadsOpen
         ) {
           throw new Error("Guest uploads are currently closed.");
+        }
+
+        // A locked wedding takes nothing from someone who has not unlocked it.
+        if (await isSiteLocked(site.slug)) {
+          throw new Error(lockedSiteMessage);
         }
 
         if (!isSafeUploadPath(pathname, payload.slug)) {

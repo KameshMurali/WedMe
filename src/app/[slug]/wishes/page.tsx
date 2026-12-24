@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 
 import { GuestMessageForm } from "@/components/forms/guest-message-form";
 import { PageTitle } from "@/components/public/sections";
 import { SiteShell } from "@/components/public/site-shell";
 import { getApprovedGuestMessagesBySlug } from "@/server/repositories/guest-engagement";
+import { leaveMissingSite } from "@/server/services/site-access";
 import { getPublishedSiteSnapshot } from "@/server/services/site-snapshot";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -25,7 +25,7 @@ export default async function WishesPage({ params }: { params: Promise<{ slug: s
     getApprovedGuestMessagesBySlug(slug),
   ]);
 
-  if (!snapshot) notFound();
+  if (!snapshot) return leaveMissingSite(slug);
 
   return (
     <SiteShell snapshot={snapshot} activeHref={`/${slug}/wishes`}>

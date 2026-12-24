@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 
 import { RsvpForm } from "@/components/forms/rsvp-form";
 import { JsonLd } from "@/components/json-ld";
@@ -7,6 +6,7 @@ import { ReplyPage } from "@/components/public/sections";
 import { SiteShell } from "@/components/public/site-shell";
 import { rsvpEvents } from "@/lib/rsvp-events";
 import { visibleSections } from "@/lib/wedding-sections";
+import { leaveMissingSite } from "@/server/services/site-access";
 import { getPublishedSiteSnapshot } from "@/server/services/site-snapshot";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function RsvpPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const snapshot = await getPublishedSiteSnapshot(slug);
-  if (!snapshot) notFound();
+  if (!snapshot) return leaveMissingSite(slug);
   const show = visibleSections(snapshot);
 
   // The snapshot stores the combined "A & B" string; split it so the RSVP form

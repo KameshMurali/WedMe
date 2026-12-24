@@ -87,7 +87,7 @@ export function PublishSettingsForm({
           name="sitePassword"
           type="password"
           className="h-12 w-full rounded-2xl border border-black/10 bg-white/85 px-4"
-          placeholder="Optional password"
+          placeholder="Needed for a password protected site"
         />
       </label>
       <div className="grid gap-3 text-sm text-[color:var(--muted)] md:grid-cols-2">

@@ -1,7 +1,9 @@
 import { demoGuestMessages, demoGuestUploads, isDemoSiteSlug, type PublicGuestMessage, type PublicGuestUpload } from "@/server/services/demo-site";
 import { prisma } from "@/server/prisma";
+import { isSiteLocked } from "@/server/services/site-access";
 
 export async function getApprovedGuestUploadsBySlug(slug: string): Promise<PublicGuestUpload[]> {
+  if (await isSiteLocked(slug)) return [];
   try {
     const uploads = await prisma.guestUpload.findMany({
       where: {
@@ -39,6 +41,7 @@ export async function getApprovedGuestUploadsBySlug(slug: string): Promise<Publi
 }
 
 export async function getApprovedGuestMessagesBySlug(slug: string): Promise<PublicGuestMessage[]> {
+  if (await isSiteLocked(slug)) return [];
   try {
     const messages = await prisma.guestMessage.findMany({
       where: {
