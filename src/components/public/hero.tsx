@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { Air } from "@/components/public/air";
 import { DaysToGo } from "@/components/public/days-to-go";
+import { Garland } from "@/components/public/garland";
 import { HeroMedia } from "@/components/public/hero-media";
 import { ShapeOutline } from "@/components/public/hero-shapes";
 import { InvitationCover } from "@/components/public/invitation-cover";
@@ -13,6 +14,7 @@ import { airFalls, LIVING_SCENES, motionFor } from "@/lib/template-motion";
 import { findTemplateByKey, type HeroLayout } from "@/lib/template-registry";
 import { formatFullDay, initialsOf, splitNames, textWidthInEms } from "@/lib/wedding-format";
 import { visibleSections } from "@/lib/wedding-sections";
+import { suiteFor } from "@/lib/wedding-suite";
 import { heroStyle } from "@/lib/wedding-theme";
 import type { SiteSnapshot } from "@/types";
 
@@ -21,7 +23,7 @@ const PHOTO_SIZES: Record<HeroLayout, string> = {
   threshold: "(min-width: 900px) 560px, 80vw",
   plate: "(min-width: 900px) 600px, 90vw",
   edge: "(min-width: 900px) 60vw, 100vw",
-  field: "(min-width: 900px) 70vw, 100vw",
+  field: "100vw",
   horizon: "100vw",
   canopy: "100vw",
   night: "100vw",
@@ -76,6 +78,7 @@ export function HeroSection({ snapshot, cover }: { snapshot: SiteSnapshot; cover
           <OpeningArt kind={opening} />
         </InvitationCover>
       ) : null}
+      {suiteFor(snapshot)?.kind === "garland" ? <Garland corners={["top-left", "top-right"]} /> : null}
       <div className="ws-hero-inner">
         <div className="ws-hero-photo">
           <div className="ws-hero-frame">

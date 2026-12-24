@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 
 import { contrastBetween, ensureContrast, isDarkColor, lighten, mixColors, readableInkOn } from "@/lib/color";
-import type { HeroGround } from "@/lib/template-registry";
+import { findTemplateByKey, type HeroGround } from "@/lib/template-registry";
 import type { SiteSnapshot } from "@/types";
 
 type Theme = SiteSnapshot["theme"];
@@ -55,6 +55,13 @@ export function heroStyle(ground: HeroGround, theme: Theme): CSSProperties {
 function deepGround(theme: Theme): string {
   if (isDarkColor(theme.backgroundColor)) return mixColors(theme.backgroundColor, "#000000", 0.72);
   let ground = theme.primaryColor;
+  if (findTemplateByKey(theme.templateKey).body.deep === "rich") {
+    // The colour itself, in the shade: a rose at night, not a black page.
+    for (let kept = 0.72; kept > 0.12 && contrastBetween("#ffffff", ground) < 10.5; kept -= 0.04) {
+      ground = mixColors(theme.primaryColor, "#25090f", kept);
+    }
+    return ground;
+  }
   for (let kept = 0.6; kept > 0.12 && contrastBetween("#ffffff", ground) < 15; kept -= 0.04) {
     ground = mixColors(theme.primaryColor, "#0d0a09", kept);
   }

@@ -126,7 +126,7 @@ export const demoSiteSnapshot = {
       description:
         "What started as a thoughtful conversation quickly became our favourite part of every week. We found ease, humour, and home in each other.",
       imageUrl:
-        "/templates/hero/floral-romantic.webp",
+        "/templates/hero/olive-grove.webp",
     },
     {
       id: "story-first-trip",
@@ -482,26 +482,27 @@ export const demoSiteSnapshot = {
     {
       id: "media-gallery-3",
       category: "GALLERY",
-      title: "By the sea",
-      altText: "A thatched pavilion among palm trees at sunset, the sea behind it",
-      caption: "Our favourite place to do nothing at all.",
-      url: "/templates/hero/palm-and-teak.webp",
-    },
-    {
-      id: "media-gallery-4",
-      category: "GALLERY",
-      title: "The long way home",
-      altText: "Olive trees and an old stone house in low evening sun",
-      caption: "We took the long way home.",
-      url: "/templates/hero/olive-grove.webp",
-    },
-    {
-      id: "media-gallery-5",
-      category: "GALLERY",
       title: "Lamps at the temple",
       altText: "A row of oil lamps beside still water, a temple tower lit gold beyond them",
       caption: "The first blessing.",
       url: "/templates/hero/temple-gold.webp",
+    },
+    {
+      id: "media-gallery-4",
+      category: "GALLERY",
+      title: "Rings and jasmine",
+      altText: "Two gold rings on rose-coloured cloth beside jasmine, marigolds and a blank ivory card",
+      caption: "The small things we kept.",
+      url: "/demo/details.webp",
+    },
+    // The last one is what the home page closes on, in every design.
+    {
+      id: "media-gallery-5",
+      category: "GALLERY",
+      title: "By the sea",
+      altText: "A thatched pavilion among palm trees at sunset, the sea behind it",
+      caption: "Our favourite place to do nothing at all.",
+      url: "/templates/hero/palm-and-teak.webp",
     },
   ],
   embeddedVideos: [
@@ -511,7 +512,7 @@ export const demoSiteSnapshot = {
       typeLabel: "Invitation teaser",
       youtubeUrl: "https://www.youtube.com/watch?v=ysz5S6PUM-U",
       youtubeId: "ysz5S6PUM-U",
-      thumbnailUrl: "/demo/details.webp",
+      thumbnailUrl: "/templates/hero/desert-neutral.webp",
     },
     {
       id: "video-prewedding",

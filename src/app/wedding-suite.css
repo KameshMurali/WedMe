@@ -119,19 +119,19 @@
 /* --- The first screen ------------------------------------------------------ */
 
 /* The photograph is mounted on the card, so it leaves with the card. */
-.ws[data-suite] .ws-hero {
+.ws[data-suite="monogram"] .ws-hero {
   --lag: 0%;
 }
 
-.ws[data-suite] .ws-names > small {
+.ws[data-suite="monogram"] .ws-names > small {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.6em;
 }
 
-.ws[data-suite] .ws-names > small::before,
-.ws[data-suite] .ws-names > small::after {
+.ws[data-suite="monogram"] .ws-names > small::before,
+.ws[data-suite="monogram"] .ws-names > small::after {
   content: "";
   width: clamp(28px, 12cqi, 72px);
   height: 1px;
@@ -141,12 +141,12 @@
 @media (min-width: 900px) {
   /* Under the sample's banner there is a line less of the window, and the frame
      has to close inside it. */
-  .ws[data-suite] > .ws-demo ~ main .ws-hero {
+  .ws[data-suite="monogram"] > .ws-demo ~ main .ws-hero {
     --stage: clamp(520px, calc(100svh - var(--header-h) - 38px), 860px);
   }
 
   /* The card's own edge, all the way round. */
-  .ws[data-suite] .ws-hero::after {
+  .ws[data-suite="monogram"] .ws-hero::after {
     content: "";
     position: absolute;
     inset: 18px;
@@ -157,22 +157,22 @@
     pointer-events: none;
   }
 
-  .ws[data-suite] .ws-hero[data-layout="plate"] {
+  .ws[data-suite="monogram"] .ws-hero[data-layout="plate"] {
     text-align: center;
   }
 
-  .ws[data-suite] .ws-hero[data-layout="plate"] .ws-hero-actions.ws-hero-actions {
+  .ws[data-suite="monogram"] .ws-hero[data-layout="plate"] .ws-hero-actions.ws-hero-actions {
     justify-content: center;
   }
 
-  .ws[data-suite] .ws-hero[data-layout="plate"] .ws-names {
+  .ws[data-suite="monogram"] .ws-hero[data-layout="plate"] .ws-names {
     --names-max: clamp(4rem, 7.6vw, 7.5rem);
   }
 }
 
 /* A phone held sideways: beside each other, or the names are under the fold. */
 @media (max-width: 899.98px) and (max-height: 500px) and (orientation: landscape) {
-  .ws[data-suite] .ws-hero[data-layout="plate"] .ws-hero-inner {
+  .ws[data-suite="monogram"] .ws-hero[data-layout="plate"] .ws-hero-inner {
     display: grid;
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
     align-items: center;
@@ -180,32 +180,32 @@
     padding: 14px var(--pad);
   }
 
-  .ws[data-suite] .ws-hero[data-layout="plate"] .ws-hero-words {
+  .ws[data-suite="monogram"] .ws-hero[data-layout="plate"] .ws-hero-words {
     order: 1;
     padding: 0;
   }
 
-  .ws[data-suite] .ws-hero[data-layout="plate"] .ws-hero-photo {
+  .ws[data-suite="monogram"] .ws-hero[data-layout="plate"] .ws-hero-photo {
     order: 2;
     height: clamp(200px, calc(100svh - var(--header-h) - 66px), 320px);
     margin: 0;
   }
 
-  .ws[data-suite] .ws-hero[data-layout="plate"] .ws-names {
+  .ws[data-suite="monogram"] .ws-hero[data-layout="plate"] .ws-names {
     --names-max: 2.625rem;
   }
 
-  .ws[data-suite] .ws-hero[data-layout="plate"] .ws-hero-facts {
+  .ws[data-suite="monogram"] .ws-hero[data-layout="plate"] .ws-hero-facts {
     margin-top: 8px;
     font-size: 0.9375rem;
     line-height: 1.45;
   }
 
-  .ws[data-suite] .ws-hero[data-layout="plate"] .ws-hero-actions {
+  .ws[data-suite="monogram"] .ws-hero[data-layout="plate"] .ws-hero-actions {
     margin-top: 10px;
   }
 
-  .ws[data-suite] .ws-btn-hero.ws-btn {
+  .ws[data-suite="monogram"] .ws-btn-hero.ws-btn {
     min-height: 44px;
   }
 }
@@ -855,8 +855,349 @@
   }
 }
 
+/* THE GARLAND
+   ===========================================================================
+   `suite: "garland"`. The same set of pieces, held by roses instead of a gold
+   line: a wreath round the initials, a spray in the corners of the first screen,
+   of the wedding day, of the reply card and of the last screen, and a small swag
+   under the headings that open a new part. The flowers are pictures
+   (public/templates/garland, see the README there); every ground is still the
+   couple's own palette. */
+
+.ws[data-suite="garland"] {
+  --mat: 6px;
+  --gold: var(--accent-line);
+  --veil-to: ellipse(76% 76% at 50% 50%);
+  --line-from: 50%;
+  --spray: url("/templates/garland/corner-small.webp");
+  --swag: url("/templates/garland/swag-small.webp");
+  --wreath: url("/templates/garland/wreath.webp");
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="garland"] {
+    --mat: 10px;
+    --spray: url("/templates/garland/corner.webp");
+  }
+}
+
+.ws[data-suite="garland"] .ws-deep {
+  --gold: var(--accent-line);
+}
+
+/* --- The spray, and the corners it is hung in ------------------------------- */
+
+.ws-garland {
+  --spray-size: clamp(150px, 46vw, 230px);
+  --hang: calc(var(--spray-size) * -0.05);
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ws-garland > span {
+  position: absolute;
+  width: var(--spray-size);
+  aspect-ratio: 1;
+  background: var(--spray) 0 0 / 100% 100% no-repeat;
+}
+
+.ws-garland > [data-corner="top-left"] {
+  top: var(--hang);
+  left: var(--hang);
+}
+
+.ws-garland > [data-corner="top-right"] {
+  top: var(--hang);
+  right: var(--hang);
+  scale: -1 1;
+}
+
+.ws-garland > [data-corner="bottom-left"] {
+  bottom: var(--hang);
+  left: var(--hang);
+  scale: 1 -1;
+}
+
+.ws-garland > [data-corner="bottom-right"] {
+  bottom: var(--hang);
+  right: var(--hang);
+  scale: -1 -1;
+}
+
+@media (min-width: 900px) {
+  .ws-garland {
+    --spray-size: clamp(280px, 29vw, 520px);
+  }
+}
+
+/* The air moves them, a very little. */
+@media (prefers-reduced-motion: no-preference) {
+  .ws-garland > span {
+    animation: ws-hang 9s ease-in-out infinite alternate;
+  }
+
+  .ws-garland > span + span {
+    animation-duration: 11s;
+    animation-delay: -4s;
+  }
+
+  @keyframes ws-hang {
+    from {
+      transform: rotate(-0.7deg);
+    }
+    to {
+      transform: rotate(1.1deg);
+    }
+  }
+}
+
+/* --- The wreath ---------------------------------------------------------------- */
+
+.ws[data-suite="garland"] .ws-crest {
+  width: 168px;
+  height: 168px;
+  background: var(--wreath) center / contain no-repeat;
+}
+
+.ws[data-suite="garland"] .ws-crest > span {
+  translate: 0 -8%;
+  font-size: 2rem;
+}
+
+.ws[data-suite="garland"] .ws-crest-row {
+  position: relative;
+  padding-top: 32px;
+}
+
+.ws[data-suite="garland"] .ws-crest-row .ws-crest {
+  width: 124px;
+  height: 124px;
+}
+
+.ws[data-suite="garland"] .ws-crest-row .ws-crest > span {
+  font-size: 1.5rem;
+}
+
+.ws[data-suite="garland"] .ws-invite .ws-crest {
+  width: 216px;
+  height: 216px;
+}
+
+.ws[data-suite="garland"] .ws-invite .ws-crest > span {
+  font-size: 2.625rem;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="garland"] .ws-crest {
+    width: 210px;
+    height: 210px;
+  }
+
+  .ws[data-suite="garland"] .ws-crest > span {
+    font-size: 2.5rem;
+  }
+
+  .ws[data-suite="garland"] .ws-crest-row {
+    padding-top: 48px;
+  }
+
+  .ws[data-suite="garland"] .ws-crest-row .ws-crest {
+    width: 160px;
+    height: 160px;
+  }
+
+  .ws[data-suite="garland"] .ws-crest-row .ws-crest > span {
+    font-size: 1.875rem;
+  }
+
+  .ws[data-suite="garland"] .ws-invite .ws-crest {
+    width: 300px;
+    height: 300px;
+  }
+
+  .ws[data-suite="garland"] .ws-invite .ws-crest > span {
+    font-size: 3.5rem;
+  }
+}
+
+/* --- The first screen ------------------------------------------------------------ */
+
+.ws[data-suite="garland"] .ws-hero-inner {
+  position: relative;
+  z-index: 1;
+}
+
+.ws[data-suite="garland"] .ws-hero .ws-garland {
+  --spray-size: clamp(130px, 40vw, 190px);
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="garland"] .ws-hero .ws-garland {
+    --spray-size: clamp(280px, min(29vw, 62svh), 520px);
+  }
+}
+
+/* A phone held sideways: the names have the width, and little height. */
+@media (max-width: 899.98px) and (max-height: 500px) and (orientation: landscape) {
+  .ws[data-suite="garland"] .ws-hero .ws-garland {
+    --spray-size: 210px;
+  }
+
+  .ws[data-suite="garland"] .ws-hero .ws-hero-words {
+    padding-block: 20px 12px;
+  }
+}
+
+/* The design's own garden comes up out of the page and goes back into it. */
+.ws[data-suite="garland"] .ws-invite-photo {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 82%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 82%, transparent);
+}
+
+.ws[data-suite="garland"] .ws-invite-words {
+  padding-bottom: 28px;
+}
+
+.ws[data-suite="garland"] .ws-invite:has(.ws-invite-photo) + .ws-section {
+  padding-top: 28px;
+}
+
+/* --- Headings ---------------------------------------------------------------------- */
+
+.ws[data-suite="garland"] :is(.ws-fest > .ws-wrap > h2, [data-section="story"] h2, [data-section="photos"] h2, .ws-page-title h1)::after {
+  width: 236px;
+  height: 64px;
+  margin-top: 10px;
+  background: var(--swag) center / contain no-repeat;
+  clip-path: none;
+}
+
+/* The title of an inner page stands between its two sprays. */
+.ws[data-suite="garland"] main {
+  position: relative;
+}
+
+.ws[data-suite="garland"] main > .ws-garland {
+  --spray-size: clamp(120px, 36vw, 170px);
+  height: 640px;
+}
+
+.ws[data-suite="garland"] main > .ws-garland ~ * {
+  position: relative;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="garland"] :is(.ws-fest > .ws-wrap > h2, [data-section="story"] h2, [data-section="photos"] h2, .ws-page-title h1)::after {
+    width: 340px;
+    height: 92px;
+    margin-top: 14px;
+  }
+
+  .ws[data-suite="garland"] main > .ws-garland {
+    --spray-size: clamp(260px, 25vw, 420px);
+  }
+}
+
+/* --- Photographs, under an arbour ---------------------------------------------------- */
+
+.ws[data-suite="garland"] .ws-event-image {
+  border-radius: 50% 50% 0 0 / 24% 24% 0 0;
+}
+
+.ws[data-suite="garland"] .ws-chapter-image {
+  border-radius: 50% 50% 0 0 / 30% 30% 0 0;
+}
+
+/* --- The wedding day ------------------------------------------------------------------- */
+
+.ws[data-suite="garland"] .ws-fest-grand {
+  overflow: hidden;
+  padding-block: 72px 172px;
+}
+
+.ws[data-suite="garland"] .ws-fest-grand > :not(.ws-garland) {
+  position: relative;
+  z-index: 1;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="garland"] .ws-fest-grand {
+    padding-block: 104px 168px;
+  }
+}
+
+/* --- The reply card ---------------------------------------------------------------------- */
+
+.ws[data-suite="garland"] .ws-card {
+  padding-bottom: 150px;
+}
+
+.ws[data-suite="garland"] .ws-card > :not(.ws-garland) {
+  position: relative;
+  z-index: 1;
+}
+
+.ws[data-suite="garland"] .ws-card .ws-garland {
+  --spray-size: 168px;
+  --hang: -12px;
+  overflow: visible;
+}
+
+.ws[data-suite="garland"] .ws-card-page {
+  overflow: clip;
+  padding-block: 28px 12px;
+}
+
+.ws[data-suite="garland"] .ws-card .ws-crest {
+  margin-top: 22px;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="garland"] .ws-card {
+    padding-bottom: 190px;
+  }
+
+  .ws[data-suite="garland"] .ws-card .ws-garland {
+    --spray-size: 380px;
+    --hang: -46px;
+  }
+
+  .ws[data-suite="garland"] .ws-card-page {
+    padding-block: 84px 48px;
+  }
+
+  .ws[data-suite="garland"] .ws-card .ws-crest {
+    margin-top: 0;
+  }
+}
+
+/* --- The last screen ------------------------------------------------------------------------ */
+
+.ws[data-suite="garland"] .ws-reply .ws-garland {
+  z-index: -1;
+}
+
+.ws[data-suite="garland"] .ws-reply {
+  padding-top: 168px;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="garland"] .ws-reply .ws-garland {
+    --spray-size: clamp(260px, 25vw, 420px);
+  }
+}
+
 @media print {
+  .ws [data-arrive] {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+
   .ws-crest,
+  .ws-garland,
   .ws[data-suite] .ws-fest-grand::after {
     display: none;
   }

@@ -1123,8 +1123,12 @@
     animation-delay: 0.24s;
   }
 
+  /* Waiting, it is not clipped: Chrome counts an element's own clip-path when it
+     works out what is on the screen, so a photograph held at a small oval was
+     only "seen" once that oval was, half a screen late. */
   .ws [data-arrive="wait"]:is(.ws-event-image, .ws-chapter-image, .ws-invite-photo, .ws-wall li) {
-    animation-play-state: paused;
+    animation: none;
+    opacity: 0;
   }
 
   @keyframes ws-unveil {

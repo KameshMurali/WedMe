@@ -3,6 +3,8 @@
 //
 // Decoration, always beside the names in full, so it is never read aloud.
 
+import type { Suite } from "@/lib/wedding-suite";
+
 const PAIRS = 9;
 const RING = 61;
 const FOOT = 7;
@@ -34,8 +36,17 @@ const BRANCHES = [...branch(1), ...branch(-1)];
 const TIP = FOOT + PAIRS * STEP;
 const STEM = `M${onRing(90 - TIP)}A${RING} ${RING} 0 1 1 ${onRing(90 + TIP)}`;
 
-export function Crest({ initials, className }: { initials: string; className?: string }) {
+export function Crest({ suite, className }: { suite: Suite; className?: string }) {
+  const { initials, kind } = suite;
   if (!initials) return null;
+  if (kind === "garland") {
+    // A wreath of roses instead: a picture, set behind the letters in CSS.
+    return (
+      <span className={className ? `ws-crest ${className}` : "ws-crest"} aria-hidden="true">
+        <span>{initials}</span>
+      </span>
+    );
+  }
   return (
     <span className={className ? `ws-crest ${className}` : "ws-crest"} aria-hidden="true">
       <svg viewBox="0 0 160 160" fill="none">

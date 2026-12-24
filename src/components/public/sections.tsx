@@ -6,6 +6,7 @@ import { ArrowUpRight, CalendarPlus, MapPin, Phone } from "lucide-react";
 
 import { Crest } from "@/components/public/crest";
 import { FilmFrame } from "@/components/public/film-frame";
+import { Garland } from "@/components/public/garland";
 import { LivingPhoto } from "@/components/public/living-photo";
 import { PhotoWall } from "@/components/public/photo-wall";
 import { StaggerItem } from "@/components/public/motion-primitives";
@@ -68,8 +69,9 @@ export function ReplyPage({ snapshot, children }: { snapshot: SiteSnapshot; chil
     <section className="ws-card-page">
       <div className="ws-wrap">
         <div className="ws-card">
+          {suite.kind === "garland" ? <Garland corners={["top-left", "bottom-right"]} /> : null}
           <header>
-            <Crest initials={suite.initials} />
+            <Crest suite={suite} />
             <p className="ws-card-names">
               {names.first}
               {names.second ? (
@@ -166,7 +168,7 @@ export function WelcomeSection({
     <section className="ws-invite">
       {lead ? (
         <div className="ws-invite-words ws-wrap">
-          {suite ? <Crest initials={suite.initials} /> : null}
+          {suite ? <Crest suite={suite} /> : null}
           <p className="ws-invite-lead">
             <InkedWords text={lead} />
           </p>
@@ -251,8 +253,9 @@ export function EventsSection({
         const grand = suite !== null && days.length > 1 && day.key === suite.weddingDay;
         return (
           <section key={day.key} className={grand ? "ws-fest-day ws-fest-grand ws-deep" : "ws-fest-day"}>
+            {grand && suite.kind === "garland" ? <Garland corners={["top-left", "bottom-right"]} /> : null}
             <div className="ws-wrap">
-              {grand ? <Crest initials={suite.initials} /> : null}
+              {grand ? <Crest suite={suite} /> : null}
               <h3>
                 <span>{day.weekday}</span> <small>{day.label ? `${day.date}, ${day.label}` : day.date}</small>
               </h3>

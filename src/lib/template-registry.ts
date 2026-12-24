@@ -66,7 +66,12 @@ type TemplateRegistryEntry = {
     // monogram, photographs mounted like the first one, headings set in the
     // middle, the wedding day on its own dark ground and the reply as a card.
     // Styled in app/wedding-suite.css.
-    suite?: "monogram";
+    //   monogram  a laurel round the initials, gold line, ivory mat
+    //   garland   roses: a wreath round the initials, sprays in the corners
+    suite?: "monogram" | "garland";
+    // The one dark tone, kept near the main colour instead of taken nearly to
+    // black. Still dark enough for ivory words (lib/wedding-theme.ts).
+    deep?: "rich";
   };
   // Drives the page chrome: backdrop, footer panel and header treatment.
   // These used to be switch statements over template keys, written when there
@@ -158,7 +163,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       photo: "/templates/hero/floral-romantic.webp",
       focus: "58% 50%",
     },
-    body: { festivities: "pair" },
+    body: { festivities: "pair", suite: "garland", deep: "rich" },
     chromeStyle: "wash",
     cardVariant: "soft",
     navigationVariant: "underline",

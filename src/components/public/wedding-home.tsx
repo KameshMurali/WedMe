@@ -2,6 +2,7 @@ import type { Route } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
+import { Garland } from "@/components/public/garland";
 import { hasOwnHeroMedia, HeroSection } from "@/components/public/hero";
 import {
   DressCodeSection,
@@ -86,6 +87,7 @@ export function WeddingHome({ snapshot, cover }: { snapshot: SiteSnapshot; cover
       {show.rsvp ? (
         <section className="ws-reply ws-deep" data-photo={Boolean(closing)}>
           {closing ? <Image src={closing} alt="" fill sizes="100vw" className="ws-cover-fit" /> : null}
+          {suite?.kind === "garland" ? <Garland corners={["top-left", "top-right"]} /> : null}
           <div className="ws-wrap">
             <h2>Will you join us?</h2>
             <Link href={`/${site.slug}/rsvp` as Route} className="ws-btn">

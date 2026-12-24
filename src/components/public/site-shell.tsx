@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { Arrivals } from "@/components/public/arrivals";
 import { Crest } from "@/components/public/crest";
+import { Garland } from "@/components/public/garland";
 import { ShapeClip } from "@/components/public/hero-shapes";
 import { SiteActivityTracker } from "@/components/public/site-activity-tracker";
 import { SiteGround } from "@/components/public/site-ground";
@@ -99,9 +100,10 @@ export function SiteShell({
         <div id="content">{children}</div>
       ) : (
         <main id="content">
+          {suite?.kind === "garland" && isInnerPage ? <Garland corners={["top-left", "top-right"]} /> : null}
           {suite && isInnerPage ? (
             <div className="ws-wrap ws-crest-row">
-              <Crest initials={suite.initials} />
+              <Crest suite={suite} />
             </div>
           ) : null}
           {children}
@@ -110,7 +112,7 @@ export function SiteShell({
 
       <footer className="ws-footer ws-deep">
         <div className="ws-wrap">
-          {suite ? <Crest initials={suite.initials} /> : null}
+          {suite ? <Crest suite={suite} /> : null}
           <p className="ws-footer-names">{site.coupleNames}</p>
           <p>{formatFullDay(site.weddingDate)}</p>
           {site.locationSummary ? <p>{site.locationSummary}</p> : null}
