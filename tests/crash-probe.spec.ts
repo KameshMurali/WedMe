@@ -1,9 +1,5 @@
 import { test } from "@playwright/test";
 
-const OFF: Record<string, string> = {
-  "as it is": "",
-  "plain opening": "",
-};
 
 test.beforeEach(async ({ page }) => {
   await page.route(
@@ -19,51 +15,50 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
-for (const size of [{ width: 390, height: 664 }, { width: 1280, height: 800 }]) {
-  for (const [what, css] of Object.entries(OFF)) {
-    test(`${what} ${size.width}`, async ({ page }) => {
-      const began = Date.now();
-      let y = 0;
-      let done = false;
-      const told = (how: string) => {
-        if (!done) console.log(`PROBE | ${size.width} | ${what} | ${how} at ${y}, ${((Date.now() - began) / 1000).toFixed(1)}s`);
-        done = true;
-      };
-      page.on("crash", () => told("CRASH"));
-      await page.setViewportSize(size);
-      page.on("console", (m) => m.text().startsWith("GL") && console.log(`PROBE | ${size.width} | ${what} | ${m.text()} at ${y}, ${((Date.now() - began) / 1000).toFixed(1)}s`));
-      await page.addInitScript((mode) => {
-        const real = HTMLCanvasElement.prototype.getContext;
-        const made: WebGLRenderingContext[] = [];
-        HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
-          if (kind !== "webgl") return (real as (...a: unknown[]) => unknown).call(this, kind, ...rest);
-          const scene = Boolean(this.closest(".ws-fest-scene"));
-          const img = this.parentElement?.querySelector("img");
-          console.log(`GL ask ${scene ? "scene" : "photo"} ${img?.naturalWidth}x${img?.naturalHeight} box ${this.clientWidth}x${this.clientHeight}`);
-          if (mode === "scene alone" && !scene) return null;
-          if (mode === "one at a time") made.splice(0).forEach((gl) => gl.getExtension("WEBGL_lose_context")?.loseContext());
-          const gl = (real as (...a: unknown[]) => unknown).call(this, kind, ...rest) as WebGLRenderingContext;
-          console.log(`GL got ${Boolean(gl)}`);
-          if (gl) made.push(gl);
-          return gl;
-        } as typeof real;
-      }, what);
-      await page.goto(`/dev/template-gallery/cinematic-modern/${what === "plain opening" ? "home-plain" : "home"}`, { waitUntil: "load" });
-      if (css) await page.addStyleTag({ content: css });
-      await page.waitForTimeout(6000);
-      try {
-        const marks = await page.evaluate(() => [...document.querySelectorAll(".ws h2, .ws h3, .ws h4, .ws-invite")].map((el) => `${(el.textContent ?? "").trim().slice(0, 12)}:${Math.round(el.getBoundingClientRect().top + scrollY)}`));
-        const seen = await page.evaluate(() => document.documentElement.scrollHeight);
-        if (what === "as it is") console.log(`PROBE | ${size.width} | marks | ${seen} | ${marks.join(" ")}`);
-        for (y = 0; y < seen - size.height; y += Math.round(size.height * 0.8)) {
-          await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
-          await page.waitForTimeout(2400);
-          await page.evaluate(() => document.getAnimations().length);
-        }
-        told("whole");
-      } catch (error) {
-        told(`closed (${String(error).slice(0, 60)})`);
-      }
+for (let turn = 0; turn < 24; turn += 1) {
+  test(`watch ${turn}`, async ({ page }) => {
+    const size = turn % 3 === 0 ? { width: 1440, height: 800 } : { width: 1280, height: 800 };
+    const design = turn % 4 === 3 ? "minimal-luxury" : "cinematic-modern";
+    const began = Date.now();
+    const log: string[] = [];
+    let y = 0;
+    let done = false;
+    const told = (how: string) => {
+      if (done) return;
+      done = true;
+      console.log(`PROBE | ${turn} ${design} ${size.width} | ${how} at ${y}, ${((Date.now() - began) / 1000).toFixed(1)}s | ${how === "whole" ? "" : log.slice(-14).join(" ; ")}`);
+    };
+    page.on("crash", () => told("CRASH"));
+    page.on("console", (m) => m.text().startsWith("W ") && log.push(`${((Date.now() - began) / 1000).toFixed(1)} ${m.text().slice(2)}`));
+    await page.setViewportSize(size);
+    await page.addInitScript(() => {
+      const say = (what: string) => console.log(`W ${what}`);
+      const real = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
+        say(`canvas ${kind} ${this.className}`);
+        return (real as (...a: unknown[]) => unknown).call(this, kind, ...rest);
+      } as typeof real;
+      document.addEventListener("load", (e) => e.target instanceof HTMLImageElement && say(`img ${decodeURIComponent(e.target.currentSrc).split("/").pop()?.slice(0, 40)}`), true);
+      for (const kind of ["animationstart", "animationend"]) document.addEventListener(kind, (e) => say(`${kind.slice(9)} ${(e as AnimationEvent).animationName} ${(e.target as HTMLElement).className}`.slice(0, 60)), true);
+      let last = performance.now();
+      setInterval(() => {
+        const now = performance.now();
+        if (now - last > 900) say(`gap ${Math.round(now - last)}`);
+        last = now;
+      }, 200);
     });
-  }
+    await page.goto(`/dev/template-gallery/${design}/home`, { waitUntil: "load" });
+    try {
+      await page.waitForTimeout(6000);
+      const seen = await page.evaluate(() => document.documentElement.scrollHeight);
+      for (y = 0; y < Math.min(seen - size.height, 6400); y += 640) {
+        await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
+        await page.waitForTimeout(1600);
+        await page.evaluate(() => document.getAnimations().length);
+      }
+      told("whole");
+    } catch (error) {
+      told(`closed (${String(error).slice(0, 60)})`);
+    }
+  });
 }
