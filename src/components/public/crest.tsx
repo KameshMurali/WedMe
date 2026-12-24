@@ -40,10 +40,10 @@ const STEM = `M${onRing(90 - TIP)}A${RING} ${RING} 0 1 1 ${onRing(90 + TIP)}`;
 const RULES = "M22 6V154M138 6V154M6 22H154M6 138H154";
 
 // A lotus opened flat, as it is cut into a temple floor: petals round a ring, and
-// the points of a second row showing between them.
+// a second row showing between them.
 const PETALS = Array.from({ length: 12 }, (_, index) => index * 30);
 const PETAL = "M80 27C88.6 20.6 89.4 12.4 80 3.4C70.6 12.4 71.4 20.6 80 27Z";
-const PETAL_BEHIND = "M75.4 14.6C76.6 11.2 78 8.6 80 6.2C82 8.6 83.4 11.2 84.6 14.6";
+const PETAL_BEHIND = "M74.6 26.2C73.6 19 75.6 13.6 80 8.6C84.4 13.6 86.4 19 85.4 26.2";
 
 export function Crest({ suite, className }: { suite: Suite; className?: string }) {
   const { initials, kind } = suite;
