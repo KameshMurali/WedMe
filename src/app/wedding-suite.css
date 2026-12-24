@@ -5054,7 +5054,7 @@
 /* The wall in front of them, in its own shadow. */
 .ws-lattice::after {
   background: url("/templates/gypsum/lattice.webp") calc(50% + var(--tile) * 0.5) 50% / var(--tile) repeat;
-  filter: brightness(0.34) sepia(0.45) saturate(1.5);
+  filter: brightness(0.32) sepia(0.8) hue-rotate(-14deg) saturate(1.7);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -5282,6 +5282,10 @@
 
 .ws[data-suite="lattice"] .ws-crest-row .ws-crest > span {
   font-size: 1.125rem;
+}
+
+.ws[data-suite="lattice"] .ws-crest-row + .ws-page-title {
+  padding-top: 28px;
 }
 
 @media (min-width: 900px) {
