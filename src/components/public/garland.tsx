@@ -66,3 +66,8 @@ export function Frieze() {
 export function Pearls() {
   return <span className="ws-pearls" aria-hidden="true" />;
 }
+
+/** A church's rose window with the sun behind it (`suite: "tracery"`). */
+export function RoseWindow() {
+  return <span className="ws-rose" aria-hidden="true" />;
+}

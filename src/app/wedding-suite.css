@@ -3554,7 +3554,7 @@
 
 /* --- Photographs: each at a window of the house ------------------------------------------------- */
 
-.ws:is([data-suite="fresco"], [data-suite="pearls"])[data-suite][data-festivities] .ws-fest-events .ws-event-image {
+.ws:is([data-suite="fresco"], [data-suite="pearls"], [data-suite="tracery"])[data-suite][data-festivities] .ws-fest-events .ws-event-image {
   aspect-ratio: 9 / 10;
   max-width: 480px;
   margin: 0 auto 26px;
@@ -3564,7 +3564,7 @@
   mask: var(--window) 50% 50% / 100% 100% no-repeat;
 }
 
-.ws:is([data-suite="fresco"], [data-suite="pearls"]) .ws-event-image::after {
+.ws:is([data-suite="fresco"], [data-suite="pearls"], [data-suite="tracery"]) .ws-event-image::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -3574,14 +3574,14 @@
 }
 
 @media (min-width: 900px) {
-  .ws:is([data-suite="fresco"], [data-suite="pearls"])[data-suite][data-festivities] .ws-fest-events .ws-event-image {
+  .ws:is([data-suite="fresco"], [data-suite="pearls"], [data-suite="tracery"])[data-suite][data-festivities] .ws-fest-events .ws-event-image {
     width: min(100%, 560px, 64svh);
     max-width: none;
     margin: 0 auto;
     aspect-ratio: 4 / 5;
   }
 
-  .ws:is([data-suite="fresco"], [data-suite="pearls"])[data-festivities] .ws-fest-events article[data-image="true"][data-image] {
+  .ws:is([data-suite="fresco"], [data-suite="pearls"], [data-suite="tracery"])[data-festivities] .ws-fest-events article[data-image="true"][data-image] {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     max-width: 1120px;
     margin-inline: auto;
@@ -3909,15 +3909,15 @@
   margin-top: 66px;
 }
 
-.ws[data-suite="pearls"] .ws-names > small {
+.ws:is([data-suite="pearls"], [data-suite="tracery"]) .ws-names > small {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.6em;
 }
 
-.ws[data-suite="pearls"] .ws-names > small::before,
-.ws[data-suite="pearls"] .ws-names > small::after {
+.ws:is([data-suite="pearls"], [data-suite="tracery"]) .ws-names > small::before,
+.ws:is([data-suite="pearls"], [data-suite="tracery"]) .ws-names > small::after {
   content: "";
   width: clamp(28px, 12cqi, 72px);
   height: 1px;
@@ -3925,7 +3925,7 @@
 }
 
 @media (min-width: 900px) {
-  .ws[data-suite="pearls"] > .ws-demo ~ main .ws-hero {
+  .ws:is([data-suite="pearls"], [data-suite="tracery"]) > .ws-demo ~ main .ws-hero {
     --stage: clamp(520px, calc(100svh - var(--header-h) - 38px), 860px);
   }
 
@@ -3946,7 +3946,7 @@
     padding-top: 48px;
   }
 
-  .ws[data-suite="pearls"] .ws-hero[data-layout="threshold"] .ws-hero-actions.ws-hero-actions {
+  .ws:is([data-suite="pearls"], [data-suite="tracery"]) .ws-hero[data-layout="threshold"] .ws-hero-actions.ws-hero-actions {
     justify-content: center;
   }
 }
@@ -3990,7 +3990,7 @@
     margin-top: 8px;
   }
 
-  .ws[data-suite="pearls"] .ws-btn-hero.ws-btn {
+  .ws:is([data-suite="pearls"], [data-suite="tracery"]) .ws-btn-hero.ws-btn {
     min-height: 44px;
   }
 }
@@ -4084,7 +4084,7 @@
     var(--deep);
 }
 
-.ws[data-suite="pearls"] .ws-fest-grand::after {
+.ws:is([data-suite="pearls"], [data-suite="tracery"]) .ws-fest-grand::after {
   display: none;
 }
 
@@ -4093,7 +4093,7 @@
   z-index: 1;
 }
 
-.ws[data-suite="pearls"] .ws-fest-grand h3 small {
+.ws:is([data-suite="pearls"], [data-suite="tracery"]) .ws-fest-grand h3 small {
   color: var(--deep-thread);
 }
 
@@ -4136,20 +4136,20 @@
   color: var(--deep-thread);
 }
 
-.ws[data-suite="pearls"] .ws-card > header .ws-crest > span {
+.ws:is([data-suite="pearls"], [data-suite="tracery"]) .ws-card > header .ws-crest > span {
   font-size: 1.125rem;
 }
 
-.ws[data-suite="pearls"] .ws-card > header .ws-crest > span,
-.ws[data-suite="pearls"] .ws-card-facts {
+.ws:is([data-suite="pearls"], [data-suite="tracery"]) .ws-card > header .ws-crest > span,
+.ws:is([data-suite="pearls"], [data-suite="tracery"]) .ws-card-facts {
   color: var(--deep-ink);
 }
 
-.ws[data-suite="pearls"] .ws-card-names small {
+.ws:is([data-suite="pearls"], [data-suite="tracery"]) .ws-card-names small {
   color: var(--deep-thread);
 }
 
-.ws[data-suite="pearls"] .ws-card h1 {
+.ws:is([data-suite="pearls"], [data-suite="tracery"]) .ws-card h1 {
   margin-top: 22px;
   padding-top: 22px;
   border-top-color: color-mix(in srgb, var(--deep-thread) 60%, transparent);
@@ -4171,7 +4171,7 @@
     height: 160px;
   }
 
-  .ws[data-suite="pearls"] .ws-card > header .ws-crest > span {
+  .ws:is([data-suite="pearls"], [data-suite="tracery"]) .ws-card > header .ws-crest > span {
     font-size: 1.5rem;
   }
 
@@ -4183,7 +4183,7 @@
 
 /* --- The last screen ---------------------------------------------------------------------------------------- */
 
-.ws[data-suite="pearls"] .ws-reply::after {
+.ws:is([data-suite="pearls"], [data-suite="tracery"]) .ws-reply::after {
   display: none;
 }
 
@@ -4197,6 +4197,353 @@
   background: linear-gradient(
     to bottom,
     color-mix(in srgb, var(--dark) 74%, transparent),
+    color-mix(in srgb, var(--dark) 72%, transparent) 60%,
+    var(--deep)
+  );
+}
+
+/* THE TRACERY
+   ===========================================================================
+   `suite: "tracery"`. What a guest looks up at in a church is the rose window. So
+   here the wedding day has the whole of one over its name, with the sun behind
+   it; every other page has the lower half, as from a seat near the front; and
+   the first screen has only the light it lets fall on a pale wall. The window is
+   a photograph (public/templates/chapel). */
+
+.ws[data-suite="tracery"] {
+  --mat: 6px;
+  --gold: var(--accent-line);
+  --window: url("/templates/chapel/window.svg");
+  --keyline: url("/templates/chapel/keyline.svg");
+  /* The window, from side to side. */
+  --rose: 336px;
+}
+
+.ws[data-suite="tracery"] :is(.ws-deep, .ws-card > header) {
+  --gold: var(--deep-thread);
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="tracery"] {
+    --mat: 10px;
+    --rose: 560px;
+  }
+}
+
+/* The half that shows, and room for its light. */
+.ws-rose {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: calc(var(--rose) * 0.92);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ws-rose::before,
+.ws-rose::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--rose) * -0.5);
+  left: 50%;
+  width: var(--rose);
+  aspect-ratio: 1;
+  translate: -50% 0;
+}
+
+.ws-rose::after {
+  background: url("/templates/chapel/rose-640.webp") 50% 50% / 100% 100% no-repeat;
+}
+
+.ws-rose::before {
+  background: radial-gradient(
+    closest-side,
+    rgb(232 238 255 / 0.5) 52%,
+    rgb(190 208 250 / 0.2) 70%,
+    rgb(180 200 250 / 0)
+  );
+  scale: 1.8;
+}
+
+@media (min-width: 900px) {
+  .ws-rose::after {
+    background-image: url("/templates/chapel/rose.webp");
+  }
+}
+
+/* A cloud going over. */
+@media (prefers-reduced-motion: no-preference) {
+  .ws-rose::before {
+    animation: ws-cloud 7s ease-in-out infinite alternate;
+  }
+
+  .ws[data-still="true"] .ws-rose::before {
+    animation-play-state: paused;
+  }
+
+  @keyframes ws-cloud {
+    from {
+      opacity: 0.55;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+/* --- The mark: the window, drawn ----------------------------------------------------------- */
+
+.ws[data-suite="tracery"] .ws-crest {
+  width: 128px;
+  height: 128px;
+}
+
+.ws[data-suite="tracery"] .ws-crest > span {
+  font-size: 1.0625rem;
+  letter-spacing: 0;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="tracery"] .ws-crest {
+    width: 184px;
+    height: 184px;
+  }
+
+  .ws[data-suite="tracery"] .ws-crest > span {
+    font-size: 1.5rem;
+  }
+}
+
+/* --- The first screen: coloured light on a pale wall ----------------------------------------- */
+
+.ws[data-suite="tracery"] .ws-hero[data-layout="threshold"] {
+  --lag: 0%;
+  isolation: isolate;
+}
+
+.ws[data-suite="tracery"] .ws-hero::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 22% 16% at 30% 38%, rgb(126 160 226 / 0.3), transparent 72%),
+    radial-gradient(ellipse 18% 13% at 44% 52%, rgb(240 204 128 / 0.34), transparent 72%),
+    radial-gradient(ellipse 13% 10% at 25% 62%, rgb(226 150 164 / 0.22), transparent 72%),
+    radial-gradient(ellipse 20% 14% at 70% 74%, rgb(140 170 230 / 0.2), transparent 72%),
+    radial-gradient(ellipse 16% 12% at 76% 30%, rgb(244 214 150 / 0.24), transparent 72%);
+  transform: rotate(-14deg);
+  pointer-events: none;
+}
+
+.ws[data-suite="tracery"] .ws-hero > .ws-rose {
+  z-index: -1;
+  height: 100%;
+  opacity: 0.17;
+}
+
+.ws[data-suite="tracery"] .ws-hero > .ws-rose::before {
+  display: none;
+}
+
+.ws[data-suite="tracery"] .ws-hero > .ws-rose::after {
+  --rose: 150vw;
+  top: auto;
+  bottom: -46vw;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="tracery"] .ws-hero[data-layout="threshold"] {
+    text-align: center;
+  }
+
+  .ws[data-suite="tracery"] .ws-hero > .ws-rose::after {
+    --rose: min(1000px, 72vw);
+    top: 50%;
+    bottom: auto;
+    left: 25%;
+    translate: -50% -50%;
+  }
+}
+
+@media (max-width: 899.98px) and (max-height: 500px) and (orientation: landscape) {
+  .ws[data-suite="tracery"] .ws-hero[data-layout="threshold"] .ws-hero-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: center;
+    gap: 20px;
+    padding: 14px var(--pad);
+  }
+
+  .ws[data-suite="tracery"] .ws-hero[data-layout="threshold"] .ws-hero-words {
+    order: 1;
+    padding: 0;
+  }
+
+  .ws[data-suite="tracery"] .ws-hero[data-layout="threshold"] .ws-hero-photo {
+    order: 2;
+    height: clamp(190px, calc(100svh - var(--header-h) - 76px), 320px);
+    margin: 0 auto;
+  }
+
+  .ws[data-suite="tracery"] .ws-hero[data-layout="threshold"] .ws-names {
+    --names-max: 2.25rem;
+  }
+
+  .ws[data-suite="tracery"] .ws-hero[data-layout="threshold"] .ws-hero-facts {
+    margin-top: 8px;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+
+  .ws[data-suite="tracery"] .ws-hero[data-layout="threshold"] .ws-hero-actions {
+    margin-top: 10px;
+  }
+}
+
+/* --- An inner page: under the window -------------------------------------------------------------- */
+
+.ws[data-suite="tracery"] main {
+  position: relative;
+}
+
+.ws[data-suite="tracery"] main:has(> .ws-rose) {
+  --wall: calc(var(--rose) * 0.5 + 36px);
+}
+
+.ws[data-suite="tracery"] main:has(> .ws-rose)::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 0;
+  height: var(--wall);
+  background: var(--deep);
+  border-bottom: 1px solid var(--deep-thread);
+  box-shadow: 0 5px 0 var(--background), 0 6px 0 var(--accent-line);
+  pointer-events: none;
+}
+
+.ws[data-suite="tracery"] main > .ws-rose {
+  height: var(--wall, 204px);
+}
+
+/* The window itself is the mark here. */
+.ws[data-suite="tracery"] .ws-crest-row {
+  height: calc(var(--rose) * 0.5 + 42px);
+  padding: 0;
+  visibility: hidden;
+}
+
+.ws[data-suite="tracery"] .ws-crest-row + .ws-page-title {
+  padding-top: 40px;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="tracery"] .ws-crest-row + .ws-page-title {
+    padding-top: 64px;
+  }
+}
+
+/* --- The wedding day: the whole window --------------------------------------------------------------- */
+
+.ws[data-suite="tracery"] .ws-fest-grand {
+  --rose: min(76vw, 420px);
+  --above: 52px;
+  overflow: hidden;
+  padding-top: calc(var(--rose) + var(--above) + 34px);
+  background:
+    radial-gradient(ellipse 26% 90px at 38% calc(var(--rose) + 150px), rgb(150 180 240 / 0.2), transparent),
+    radial-gradient(ellipse 24% 80px at 62% calc(var(--rose) + 130px), rgb(240 206 140 / 0.17), transparent),
+    var(--deep);
+}
+
+.ws[data-suite="tracery"] .ws-fest-grand > .ws-rose {
+  height: calc(var(--rose) * 1.5 + var(--above));
+}
+
+.ws[data-suite="tracery"] .ws-fest-grand > .ws-rose::before,
+.ws[data-suite="tracery"] .ws-fest-grand > .ws-rose::after {
+  top: var(--above);
+}
+
+.ws[data-suite="tracery"] .ws-fest-grand > :not(.ws-rose) {
+  position: relative;
+  z-index: 2;
+}
+
+.ws[data-suite="tracery"] .ws-fest-grand .ws-crest {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="tracery"] .ws-fest-grand {
+    --rose: clamp(420px, 36vw, 560px);
+    --above: 88px;
+    padding-top: calc(var(--rose) + var(--above) + 40px);
+  }
+}
+
+/* --- The reply card: the window above, paper below ----------------------------------------------------- */
+
+.ws[data-suite="tracery"] .ws-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.ws[data-suite="tracery"] .ws-card > header {
+  --rose: 300px;
+  position: relative;
+  isolation: isolate;
+  margin: 0;
+  padding: calc(var(--rose) * 0.5 + 24px) 20px 40px;
+  color: var(--deep-ink);
+  background: var(--deep);
+  border-bottom: 1px solid var(--deep-thread);
+  box-shadow: 0 5px 0 var(--surface), 0 6px 0 var(--accent-line);
+}
+
+.ws[data-suite="tracery"] .ws-card > header > :not(.ws-rose) {
+  position: relative;
+  z-index: 2;
+}
+
+.ws[data-suite="tracery"] .ws-card > header .ws-crest {
+  display: none;
+}
+
+.ws[data-suite="tracery"] .ws-card-names {
+  margin-top: 0;
+}
+
+.ws[data-suite="tracery"] .ws-card > :not(header) {
+  margin: 0 22px;
+  padding-block: 34px 36px;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="tracery"] .ws-card > header {
+    --rose: 500px;
+    padding: calc(var(--rose) * 0.5 + 40px) 80px 60px;
+  }
+
+  .ws[data-suite="tracery"] .ws-card > :not(header) {
+    margin: 0 80px;
+    padding-block: 48px 60px;
+  }
+}
+
+/* --- The last screen --------------------------------------------------------------------------------------- */
+
+.ws[data-suite="tracery"] .ws-reply {
+  padding-top: calc(var(--rose) * 0.5 + 60px);
+}
+
+.ws[data-suite="tracery"] .ws-reply[data-photo="true"]::before {
+  --dark: color-mix(in srgb, var(--deep) 88%, #04060c);
+  inset: -1px;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--dark) 82%, transparent),
     color-mix(in srgb, var(--dark) 72%, transparent) 60%,
     var(--deep)
   );

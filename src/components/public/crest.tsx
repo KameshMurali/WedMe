@@ -61,6 +61,9 @@ const FLAMES = Array.from({ length: 13 }, (_, index) => ({
 const FLAME = "M0 0C-7.4-4.6-7.2-12.4 1.4-21.6C1-15.6 7.8-11.6 6.2-4.8C5.4-1.6 2.8-.2 0 0Z";
 const ARCH_FOOT = "M40 118H57M103 118H120M34 124H126M27 131H133";
 
+// One of the twelve lights of a rose window, its cusped head towards the rim.
+const LIGHT = "M73.6 40.4L70 20.6A6.4 6.4 0 0 1 74.6 13.4Q78 12.2 80 9.6Q82 12.2 85.4 13.4A6.4 6.4 0 0 1 90 20.6L86.4 40.4";
+
 // Two squares laid across each other: the eight-pointed star that every pattern
 // in Islamic tilework is built out from. A pearl on each point.
 const STAR_POINTS = Array.from({ length: 8 }, (_, index) => {
@@ -137,6 +140,21 @@ export function Crest({ suite, className }: { suite: Suite; className?: string }
           <path className="ws-crest-rule" d={ARCH_LINE(ARCH.r)} />
           <path className="ws-crest-rule ws-crest-rule-inner" d={ARCH_LINE(ARCH.r - 5)} />
           <path className="ws-crest-rule" d={ARCH_FOOT} />
+        </svg>
+        <span>{initials}</span>
+      </span>
+    );
+  }
+  if (kind === "tracery") {
+    return (
+      <span className={className ? `ws-crest ${className}` : "ws-crest"} aria-hidden="true">
+        <svg viewBox="0 0 160 160" fill="none">
+          <circle className="ws-crest-rule" cx="80" cy="80" r="76" />
+          <circle className="ws-crest-rule ws-crest-rule-inner" cx="80" cy="80" r="72" />
+          <circle className="ws-crest-rule" cx="80" cy="80" r="37" />
+          {PETALS.map((turn) => (
+            <path key={turn} className="ws-crest-rule" d={LIGHT} transform={`rotate(${turn} 80 80)`} />
+          ))}
         </svg>
         <span>{initials}</span>
       </span>

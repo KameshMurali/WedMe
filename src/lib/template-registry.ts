@@ -81,7 +81,9 @@ type TemplateRegistryEntry = {
     //             border along the rest
     //   pearls    strings of pearls hung over every page, on silk with a lattice of
     //             stars in it; the same star round the initials. No figures anywhere
-    suite?: "monogram" | "garland" | "hairline" | "marquee" | "toran" | "lamps" | "fresco" | "pearls";
+    //   tracery   the rose window of a church, and the light it throws: over the
+    //             wedding day whole, over the other pages by half
+    suite?: "monogram" | "garland" | "hairline" | "marquee" | "toran" | "lamps" | "fresco" | "pearls" | "tracery";
     // A photograph behind the wedding day's name. The words stand on its middle,
     // so the picture has to be dark there.
     scene?: { photo: string; focus: string };
@@ -512,7 +514,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     key: "chapel-ivory",
     tier: "premium",
     name: "Chapel Ivory",
-    description: "A lancet window of light on ivory, quiet and symmetrical, for a church ceremony and reception.",
+    description: "A stained-glass rose window over ivory and deep blue, for a church ceremony and reception.",
     mood: "Christian classic",
     previewGradient: "linear-gradient(135deg, #fcfcfa 0%, #e4e7ee 45%, #46618f 100%)",
     heroVariant: "classic",
@@ -520,10 +522,10 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       layout: "threshold",
       ground: "page",
       shape: "lancet",
-      photo: "/templates/hero/chapel-ivory.webp",
-      focus: "75% 50%",
+      photo: "/templates/hero/chapel-ivory-aisle.webp",
+      focus: "50% 56%",
     },
-    body: { festivities: "alternate" },
+    body: { festivities: "alternate", suite: "tracery" },
     chromeStyle: "veil",
     cardVariant: "outline",
     navigationVariant: "underline",
@@ -532,13 +534,13 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       headingFontKey: "luxe",
       bodyFontKey: "body",
       primaryColor: "#3d5680",
-      accentColor: "#8f9bb3",
+      accentColor: "#b0965c",
       backgroundColor: "#fcfcfb",
       surfaceColor: "#ffffff",
       textColor: "#1e2430",
       mutedColor: "#6b7280",
       borderRadius: "3px",
-      buttonVariant: "outline",
+      buttonVariant: "solid",
       shadowStyle: "card",
     },
     supportedSections: [
