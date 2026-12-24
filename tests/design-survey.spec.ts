@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { templateRegistry } from "../src/lib/template-registry";
+
 /**
  * One design looked at before it is worked on: the sample wedding in every engine at the window sizes
  * guests have. A page standing still must be a finished page, in all of them, so
@@ -196,13 +198,7 @@ for (const size of [SIZES[1], SIZES[5]]) {
     };
     page.setDefaultTimeout(9000);
 
-    await attempt("opening", async () => {
-      const start = Date.now();
-      await page.goto(HOME, { waitUntil: "commit" });
-      await page.locator(".ws-opening").waitFor({ state: "attached" });
-      await page.locator(".ws-opening").waitFor({ state: "hidden", timeout: 15_000 });
-      return `clear after ${Date.now() - start}ms`;
-    });
+    await page.goto(HOME, { waitUntil: "load" });
     await attempt("menu", async () => {
       const name = size.width < 1000 ? "Menu" : "More";
       await page.locator("header summary, .ws-header summary").filter({ hasText: name }).first().click();
@@ -240,5 +236,32 @@ for (const size of [SIZES[1], SIZES[5]]) {
       const labels = await page.locator("main label, main legend").allInnerTexts();
       return { labels: labels.map((l) => l.replace(/\s+/g, " ").slice(0, 34)), font: await page.locator("main input[type=text], main input:not([type])").first().evaluate((el) => getComputedStyle(el).fontSize) };
     });
+  });
+}
+
+// A photograph on the screen is a whole photograph, in every design: Chrome used
+// to leave them at the small shape they open from until a guest scrolled further.
+for (const design of templateRegistry.map((entry) => entry.key)) {
+  test(`photographs open @ ${design}`, async ({ page, browserName }) => {
+    await page.setViewportSize({ width: 1440, height: 800 });
+    await page.goto(`/dev/template-gallery/${design}/home`, { waitUntil: "load" });
+    await page.waitForTimeout(1500);
+    const seen = await page.evaluate(() => document.documentElement.scrollHeight);
+    const late = new Set<string>();
+    for (let y = 0; y < seen - 800; y += 560) {
+      await settle(page, y);
+      await page.waitForTimeout(300);
+      const waiting = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>('[data-arrive="wait"]')]
+          .filter((el) => {
+            const r = el.getBoundingClientRect();
+            return r.height > 0 && r.top < innerHeight * 0.95 && r.bottom > 0;
+          })
+          .map((el) => `${el.tagName}.${el.className}`),
+      );
+      waiting.forEach((what) => late.add(what));
+    }
+    say(browserName, design, "photographs late", JSON.stringify([...late]));
+    expect.soft([...late]).toEqual([]);
   });
 }

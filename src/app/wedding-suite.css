@@ -1067,7 +1067,7 @@
 
 /* --- Headings ---------------------------------------------------------------------- */
 
-.ws[data-suite="garland"] :is(.ws-fest > .ws-wrap > h2, [data-section="story"] h2, [data-section="photos"] h2, .ws-page-title h1)::after {
+.ws[data-suite="garland"] :is(.ws-fest > .ws-wrap > h2, [data-section="story"] h2, [data-section="photos"] h2)::after {
   width: 236px;
   height: 64px;
   margin-top: 10px;
@@ -1090,7 +1090,7 @@
 }
 
 @media (min-width: 900px) {
-  .ws[data-suite="garland"] :is(.ws-fest > .ws-wrap > h2, [data-section="story"] h2, [data-section="photos"] h2, .ws-page-title h1)::after {
+  .ws[data-suite="garland"] :is(.ws-fest > .ws-wrap > h2, [data-section="story"] h2, [data-section="photos"] h2)::after {
     width: 340px;
     height: 92px;
     margin-top: 14px;
@@ -1141,8 +1141,8 @@
 }
 
 .ws[data-suite="garland"] .ws-card .ws-garland {
-  --spray-size: 168px;
-  --hang: -12px;
+  --spray-size: clamp(170px, 48vw, 230px);
+  --hang: -14px;
   overflow: visible;
 }
 

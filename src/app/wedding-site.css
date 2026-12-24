@@ -211,7 +211,7 @@
 
 /* Soft, but never the reply in the header or the bar: it is what the page is
    for, and at this strength it could not be seen against either. */
-.ws[data-button="soft"] .ws-btn:not(.ws-btn-solid, .ws-header-reply, .ws-bar .ws-btn) {
+.ws[data-button="soft"] .ws-btn:not(.ws-btn-solid):not(:where(.ws-header-reply, .ws-bar .ws-btn)) {
   background: color-mix(in srgb, var(--primary) 14%, var(--surface));
   color: var(--primary-text);
   border-color: transparent;
