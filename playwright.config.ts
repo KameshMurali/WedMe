@@ -30,7 +30,7 @@ export default defineConfig({
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
     { name: "firefox", testMatch: /homepage-motion|classic-elegant|design-survey/, use: { ...devices["Desktop Firefox"] } },
-    { name: "webkit", testMatch: /homepage-motion|classic-elegant|design-survey/, use: { ...devices["Desktop Safari"] } },
+    { name: "webkit", testMatch: /crash-probe|homepage-motion|classic-elegant|design-survey/, use: { ...devices["Desktop Safari"] } },
   ],
 
   webServer: EXTERNAL_SERVER ? undefined : {
