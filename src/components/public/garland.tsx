@@ -61,3 +61,8 @@ export function PaintedArch() {
 export function Frieze() {
   return <span className="ws-frieze" aria-hidden="true" />;
 }
+
+/** Strings of pearls hung along the top (`suite: "pearls"`), tassel to tassel. */
+export function Pearls() {
+  return <span className="ws-pearls" aria-hidden="true" />;
+}

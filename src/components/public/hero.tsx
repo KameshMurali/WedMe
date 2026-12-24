@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { Air } from "@/components/public/air";
 import { DaysToGo } from "@/components/public/days-to-go";
-import { Garland, PaintedArch, Toran } from "@/components/public/garland";
+import { Garland, PaintedArch, Pearls, Toran } from "@/components/public/garland";
 import { HeroMedia } from "@/components/public/hero-media";
 import { ShapeOutline } from "@/components/public/hero-shapes";
 import { InvitationCover } from "@/components/public/invitation-cover";
@@ -83,6 +83,7 @@ export function HeroSection({ snapshot, cover }: { snapshot: SiteSnapshot; cover
       ) : null}
       {suite?.kind === "garland" ? <Garland corners={["top-left", "top-right"]} /> : null}
       {suite?.kind === "toran" ? <Toran /> : null}
+      {suite?.kind === "pearls" ? <Pearls /> : null}
       <div className="ws-hero-inner">
         <div className="ws-hero-photo">
           <div className="ws-hero-frame">

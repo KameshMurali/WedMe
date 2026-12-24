@@ -61,6 +61,13 @@ const FLAMES = Array.from({ length: 13 }, (_, index) => ({
 const FLAME = "M0 0C-7.4-4.6-7.2-12.4 1.4-21.6C1-15.6 7.8-11.6 6.2-4.8C5.4-1.6 2.8-.2 0 0Z";
 const ARCH_FOOT = "M40 118H57M103 118H120M34 124H126M27 131H133";
 
+// Two squares laid across each other: the eight-pointed star that every pattern
+// in Islamic tilework is built out from. A pearl on each point.
+const STAR_POINTS = Array.from({ length: 8 }, (_, index) => {
+  const angle = (index * Math.PI) / 4;
+  return [Number((80 + 71 * Math.cos(angle)).toFixed(2)), Number((80 + 71 * Math.sin(angle)).toFixed(2))] as const;
+});
+
 // The haveli's own doorway, drawn: the cusps of the opening, the moulding that
 // follows them, the gilded bud at the point, and the step it stands on.
 const CUSPS =
@@ -130,6 +137,24 @@ export function Crest({ suite, className }: { suite: Suite; className?: string }
           <path className="ws-crest-rule" d={ARCH_LINE(ARCH.r)} />
           <path className="ws-crest-rule ws-crest-rule-inner" d={ARCH_LINE(ARCH.r - 5)} />
           <path className="ws-crest-rule" d={ARCH_FOOT} />
+        </svg>
+        <span>{initials}</span>
+      </span>
+    );
+  }
+  if (kind === "pearls") {
+    return (
+      <span className={className ? `ws-crest ${className}` : "ws-crest"} aria-hidden="true">
+        <svg viewBox="0 0 160 160" fill="none">
+          {[0, 45].map((turn) => (
+            <g key={turn} transform={`rotate(${turn} 80 80)`}>
+              <rect className="ws-crest-rule" x="33" y="33" width="94" height="94" />
+              <rect className="ws-crest-rule ws-crest-rule-inner" x="38" y="38" width="84" height="84" />
+            </g>
+          ))}
+          {STAR_POINTS.map(([cx, cy]) => (
+            <circle key={`${cx}-${cy}`} className="ws-crest-pearl" cx={cx} cy={cy} r="3.4" />
+          ))}
         </svg>
         <span>{initials}</span>
       </span>

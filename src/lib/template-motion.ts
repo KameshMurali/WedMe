@@ -164,8 +164,8 @@ export const LIVING_SCENES: Record<string, LivingScene> = {
     ],
     cloud: 0.14,
   },
-  "/templates/hero/emerald-pearl-arch.webp": { water: { zone: [0, 0.53, 1, 1], amount: 0.009 }, fire: 0.75 },
-  "/templates/hero/emerald-pearl-wide.webp": { water: { zone: [0, 0.53, 1, 1], amount: 0.005 }, fire: 0.6 },
+  // The pool, its candles, and the lanterns in the arch.
+  "/templates/hero/emerald-pearl-pavilion.webp": { water: { zone: [0.3, 0.7, 0.72, 1], amount: 0.0022 }, fire: 0.8 },
   "/templates/hero/chapel-ivory.webp": { cloud: 0.16, rays: 0.34 },
   "/templates/hero/crimson-gold.webp": {
     sway: [{ zone: [0.5, 0.1, 0.77, 0.52], from: [0.63, 0.04], amount: 0.009, speed: 0.75 }],

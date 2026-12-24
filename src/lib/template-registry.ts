@@ -79,7 +79,9 @@ type TemplateRegistryEntry = {
     //   fresco    the painted wall of a haveli: the couple's photograph through its
     //             doorway, an arcade by night for the wedding day, its flowered
     //             border along the rest
-    suite?: "monogram" | "garland" | "hairline" | "marquee" | "toran" | "lamps" | "fresco";
+    //   pearls    strings of pearls hung over every page, on silk with a lattice of
+    //             stars in it; the same star round the initials. No figures anywhere
+    suite?: "monogram" | "garland" | "hairline" | "marquee" | "toran" | "lamps" | "fresco" | "pearls";
     // A photograph behind the wedding day's name. The words stand on its middle,
     // so the picture has to be dark there.
     scene?: { photo: string; focus: string };
@@ -461,7 +463,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     key: "emerald-pearl",
     tier: "premium",
     name: "Emerald & Pearl",
-    description: "A keel-arched window on solid emerald with pearl lettering, free of figures, for a Nikah and Walima.",
+    description: "Strings of pearls over a keel-arched window on emerald, free of figures, for a Nikah and Walima.",
     mood: "Islamic elegance",
     previewGradient: "linear-gradient(135deg, #f6fbf8 0%, #cfe6d8 45%, #0f5c46 100%)",
     heroVariant: "editorial",
@@ -469,11 +471,10 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       layout: "threshold",
       ground: "primary",
       shape: "keel",
-      photo: "/templates/hero/emerald-pearl-arch.webp",
-      focus: "50% 50%",
-      wide: { photo: "/templates/hero/emerald-pearl-wide.webp", focus: "88% 40%" },
+      photo: "/templates/hero/emerald-pearl-pavilion.webp",
+      focus: "50% 56%",
     },
-    body: { festivities: "alternate" },
+    body: { festivities: "alternate", suite: "pearls" },
     chromeStyle: "veil",
     cardVariant: "glass",
     navigationVariant: "underline",
@@ -488,7 +489,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       textColor: "#12241d",
       mutedColor: "#587168",
       borderRadius: "3px",
-      buttonVariant: "outline",
+      buttonVariant: "solid",
       shadowStyle: "card",
     },
     supportedSections: [

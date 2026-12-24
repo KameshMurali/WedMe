@@ -3284,6 +3284,8 @@
   --mat: 6px;
   --gold: var(--accent-line);
   --plaster: #e6d6b8;
+  --window: url("/templates/haveli/window.svg");
+  --keyline: url("/templates/haveli/keyline.svg");
   --night: color-mix(in srgb, var(--deep) 70%, #0c0405);
   /* The wall's width; how far down it the point of the arch is; the border. */
   --arch: 118vw;
@@ -3552,34 +3554,34 @@
 
 /* --- Photographs: each at a window of the house ------------------------------------------------- */
 
-.ws[data-suite="fresco"][data-suite][data-festivities] .ws-fest-events .ws-event-image {
+.ws:is([data-suite="fresco"], [data-suite="pearls"])[data-suite][data-festivities] .ws-fest-events .ws-event-image {
   aspect-ratio: 9 / 10;
   max-width: 480px;
   margin: 0 auto 26px;
   border: 0;
   outline: 0;
-  -webkit-mask: url("/templates/haveli/window.svg") 50% 50% / 100% 100% no-repeat;
-  mask: url("/templates/haveli/window.svg") 50% 50% / 100% 100% no-repeat;
+  -webkit-mask: var(--window) 50% 50% / 100% 100% no-repeat;
+  mask: var(--window) 50% 50% / 100% 100% no-repeat;
 }
 
-.ws[data-suite="fresco"] .ws-event-image::after {
+.ws:is([data-suite="fresco"], [data-suite="pearls"]) .ws-event-image::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: url("/templates/haveli/keyline.svg") 50% 50% / 100% 100% no-repeat;
+  background: var(--keyline) 50% 50% / 100% 100% no-repeat;
   pointer-events: none;
 }
 
 @media (min-width: 900px) {
-  .ws[data-suite="fresco"][data-suite][data-festivities] .ws-fest-events .ws-event-image {
+  .ws:is([data-suite="fresco"], [data-suite="pearls"])[data-suite][data-festivities] .ws-fest-events .ws-event-image {
     width: min(100%, 560px, 64svh);
     max-width: none;
     margin: 0 auto;
     aspect-ratio: 4 / 5;
   }
 
-  .ws[data-suite="fresco"][data-festivities] .ws-fest-events article[data-image="true"][data-image] {
+  .ws:is([data-suite="fresco"], [data-suite="pearls"])[data-festivities] .ws-fest-events article[data-image="true"][data-image] {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     max-width: 1120px;
     margin-inline: auto;
@@ -3776,6 +3778,410 @@
     to bottom,
     color-mix(in srgb, var(--night) 72%, transparent),
     color-mix(in srgb, var(--night) 72%, transparent) 60%,
+    var(--deep)
+  );
+}
+
+/* THE PEARLS
+   ===========================================================================
+   `suite: "pearls"`. For a Nikah and a Walima, so there is no figure in any of
+   it: strings of pearls with an emerald at the end of each tassel, hung along the
+   top of every page as they are along a palace doorway, over silk with a lattice
+   of eight-pointed stars woven into it. The pearls are a photograph
+   (public/templates/pearl); the silk and the thread are the couple's own. */
+
+.ws[data-suite="pearls"] {
+  --mat: 6px;
+  --gold: var(--accent-line);
+  --window: url("/templates/pearl/window.svg");
+  --keyline: url("/templates/pearl/keyline.svg");
+  /* From tassel to tassel, and how far the last emerald hangs. */
+  --string: 128px;
+  --fall: calc(var(--string) * 0.795);
+}
+
+.ws[data-suite="pearls"] :is(.ws-deep, .ws-card > header) {
+  --gold: var(--deep-thread);
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="pearls"] {
+    --mat: 10px;
+    --string: 210px;
+  }
+}
+
+.ws-pearls {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  height: calc(var(--fall) * 1.1);
+  background: url("/templates/pearl/pearls.webp") 0 0 / var(--string) auto round no-repeat;
+  filter: drop-shadow(0 8px 7px rgb(0 0 0 / 0.32));
+  pointer-events: none;
+}
+
+/* The lattice, woven in: seen where the light falls on it, near the top. */
+.ws[data-suite="pearls"] :is(.ws-hero, .ws-fest-grand, .ws-card > header, main:has(> .ws-pearls))::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--deep-thread) 34%, transparent),
+    color-mix(in srgb, var(--deep-thread) 13%, transparent) 520px
+  );
+  -webkit-mask: url("/templates/pearl/lattice.svg") 50% 0 / 44px;
+  mask: url("/templates/pearl/lattice.svg") 50% 0 / 44px;
+  pointer-events: none;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="pearls"] :is(.ws-hero, .ws-fest-grand, .ws-card > header, main:has(> .ws-pearls))::before {
+    -webkit-mask-size: 64px;
+    mask-size: 64px;
+  }
+}
+
+/* --- The mark: a star of two squares, and a pearl on every point -------------------------- */
+
+.ws-crest-pearl {
+  fill: currentColor;
+}
+
+.ws[data-suite="pearls"] .ws-crest {
+  width: 122px;
+  height: 122px;
+}
+
+.ws[data-suite="pearls"] .ws-crest .ws-crest-rule {
+  stroke-linejoin: miter;
+}
+
+.ws[data-suite="pearls"] .ws-crest > span {
+  font-size: 1.25rem;
+}
+
+.ws[data-suite="pearls"] .ws-crest-row .ws-crest {
+  width: 104px;
+  height: 104px;
+}
+
+.ws[data-suite="pearls"] .ws-crest-row .ws-crest > span {
+  font-size: 1.0625rem;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="pearls"] .ws-crest {
+    width: 176px;
+    height: 176px;
+  }
+
+  .ws[data-suite="pearls"] .ws-crest > span {
+    font-size: 1.75rem;
+  }
+
+  .ws[data-suite="pearls"] .ws-crest-row .ws-crest {
+    width: 148px;
+    height: 148px;
+  }
+
+  .ws[data-suite="pearls"] .ws-crest-row .ws-crest > span {
+    font-size: 1.4375rem;
+  }
+}
+
+/* --- The first screen ------------------------------------------------------------------------ */
+
+/* The window hangs under the pearls, and they leave together. */
+.ws[data-suite="pearls"] .ws-hero[data-layout="threshold"] {
+  --lag: 0%;
+  --photo-h: min(clamp(186px, calc(100svh - 490px), 460px), calc((100vw - 76px) * 1.25));
+}
+
+.ws[data-suite="pearls"] .ws-hero .ws-hero-inner {
+  position: relative;
+  z-index: 1;
+}
+
+.ws[data-suite="pearls"] .ws-hero[data-layout="threshold"] .ws-hero-photo {
+  margin-top: 66px;
+}
+
+.ws[data-suite="pearls"] .ws-names > small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+}
+
+.ws[data-suite="pearls"] .ws-names > small::before,
+.ws[data-suite="pearls"] .ws-names > small::after {
+  content: "";
+  width: clamp(28px, 12cqi, 72px);
+  height: 1px;
+  background: var(--hero-line);
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="pearls"] > .ws-demo ~ main .ws-hero {
+    --stage: clamp(520px, calc(100svh - var(--header-h) - 38px), 860px);
+  }
+
+  .ws[data-suite="pearls"] .ws-hero[data-layout="threshold"] {
+    text-align: center;
+  }
+
+  .ws[data-suite="pearls"] .ws-hero[data-layout="threshold"] .ws-hero-inner {
+    padding-block: 108px 40px;
+  }
+
+  .ws[data-suite="pearls"] .ws-hero[data-layout="threshold"] .ws-hero-photo {
+    height: min(calc(var(--stage) - 172px), 680px);
+    margin: 0 auto;
+  }
+
+  .ws[data-suite="pearls"] .ws-hero[data-layout="threshold"] .ws-hero-words {
+    padding-top: 48px;
+  }
+
+  .ws[data-suite="pearls"] .ws-hero[data-layout="threshold"] .ws-hero-actions.ws-hero-actions {
+    justify-content: center;
+  }
+}
+
+/* A phone held sideways: the window beside the names. */
+@media (max-width: 899.98px) and (max-height: 500px) and (orientation: landscape) {
+  .ws[data-suite="pearls"] .ws-hero {
+    --string: 92px;
+  }
+
+  .ws[data-suite="pearls"] .ws-hero[data-layout="threshold"] .ws-hero-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: center;
+    gap: 20px;
+    padding: 34px var(--pad) 12px;
+  }
+
+  .ws[data-suite="pearls"] .ws-hero[data-layout="threshold"] .ws-hero-words {
+    order: 1;
+    padding: 34px 0 0;
+  }
+
+  .ws[data-suite="pearls"] .ws-hero[data-layout="threshold"] .ws-hero-photo {
+    order: 2;
+    height: clamp(180px, calc(100svh - var(--header-h) - 96px), 320px);
+    margin: 8px auto 0;
+  }
+
+  .ws[data-suite="pearls"] .ws-hero[data-layout="threshold"] .ws-names {
+    --names-max: 2.25rem;
+  }
+
+  .ws[data-suite="pearls"] .ws-hero[data-layout="threshold"] .ws-hero-facts {
+    margin-top: 6px;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+
+  .ws[data-suite="pearls"] .ws-hero[data-layout="threshold"] .ws-hero-actions {
+    margin-top: 8px;
+  }
+
+  .ws[data-suite="pearls"] .ws-btn-hero.ws-btn {
+    min-height: 44px;
+  }
+}
+
+/* --- An inner page: a length of the silk across the top of it --------------------------------------- */
+
+.ws[data-suite="pearls"] main {
+  position: relative;
+}
+
+.ws[data-suite="pearls"] main:has(> .ws-pearls) {
+  --silk: 244px;
+}
+
+.ws[data-suite="pearls"] main:has(> .ws-pearls)::before {
+  inset: 0 0 auto;
+  height: var(--silk);
+  z-index: 1;
+}
+
+.ws[data-suite="pearls"] main:has(> .ws-pearls)::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 0;
+  height: var(--silk);
+  background: var(--deep);
+  border-bottom: 1px solid var(--deep-thread);
+  box-shadow: 0 5px 0 var(--background), 0 6px 0 var(--accent-line);
+  pointer-events: none;
+}
+
+.ws[data-suite="pearls"] .ws-crest-row {
+  position: relative;
+  z-index: 3;
+  height: 250px;
+  padding-top: 118px;
+  color: var(--deep-ink);
+}
+
+.ws[data-suite="pearls"] .ws-crest-row .ws-crest {
+  color: var(--deep-thread);
+}
+
+.ws[data-suite="pearls"] .ws-crest-row .ws-crest > span {
+  color: var(--deep-ink);
+}
+
+.ws[data-suite="pearls"] .ws-crest-row + .ws-page-title {
+  padding-top: 40px;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="pearls"] main:has(> .ws-pearls) {
+    --silk: 356px;
+  }
+
+  .ws[data-suite="pearls"] .ws-crest-row {
+    height: 362px;
+    padding-top: 172px;
+  }
+
+  .ws[data-suite="pearls"] .ws-crest-row + .ws-page-title {
+    padding-top: 64px;
+  }
+}
+
+/* --- The wedding day ------------------------------------------------------------------------------------ */
+
+.ws[data-suite="pearls"] .ws-fest-grand {
+  overflow: hidden;
+  padding-top: calc(var(--fall) + 26px);
+  background:
+    radial-gradient(ellipse 90% 520px at 50% 0, color-mix(in srgb, var(--deep-thread) 16%, transparent), transparent),
+    var(--deep);
+}
+
+.ws[data-suite="pearls"] .ws-fest-grand::after {
+  display: none;
+}
+
+.ws[data-suite="pearls"] .ws-fest-grand > :not(.ws-pearls) {
+  position: relative;
+  z-index: 1;
+}
+
+.ws[data-suite="pearls"] .ws-fest-grand h3 small {
+  color: var(--deep-thread);
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="pearls"] .ws-fest-grand {
+    padding-top: calc(var(--fall) + 44px);
+  }
+}
+
+/* --- The reply card: silk above, paper below ------------------------------------------------------------- */
+
+.ws[data-suite="pearls"] .ws-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.ws[data-suite="pearls"] .ws-card > header {
+  --string: 116px;
+  --fall: calc(var(--string) * 0.795);
+  position: relative;
+  isolation: isolate;
+  margin: 0;
+  padding: calc(var(--fall) + 20px) 20px 40px;
+  color: var(--deep-ink);
+  background:
+    radial-gradient(ellipse 100% 360px at 50% 0, color-mix(in srgb, var(--deep-thread) 16%, transparent), transparent),
+    var(--deep);
+  border-bottom: 1px solid var(--deep-thread);
+  box-shadow: 0 5px 0 var(--surface), 0 6px 0 var(--accent-line);
+}
+
+.ws[data-suite="pearls"] .ws-card > header > :not(.ws-pearls) {
+  position: relative;
+  z-index: 1;
+}
+
+.ws[data-suite="pearls"] .ws-card > header .ws-crest {
+  width: 108px;
+  height: 108px;
+  color: var(--deep-thread);
+}
+
+.ws[data-suite="pearls"] .ws-card > header .ws-crest > span {
+  font-size: 1.125rem;
+}
+
+.ws[data-suite="pearls"] .ws-card > header .ws-crest > span,
+.ws[data-suite="pearls"] .ws-card-facts {
+  color: var(--deep-ink);
+}
+
+.ws[data-suite="pearls"] .ws-card-names small {
+  color: var(--deep-thread);
+}
+
+.ws[data-suite="pearls"] .ws-card h1 {
+  margin-top: 22px;
+  padding-top: 22px;
+  border-top-color: color-mix(in srgb, var(--deep-thread) 60%, transparent);
+}
+
+.ws[data-suite="pearls"] .ws-card > :not(header) {
+  margin: 0 22px;
+  padding-block: 34px 36px;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="pearls"] .ws-card > header {
+    --string: 190px;
+    padding: calc(var(--fall) + 34px) 80px 60px;
+  }
+
+  .ws[data-suite="pearls"] .ws-card > header .ws-crest {
+    width: 160px;
+    height: 160px;
+  }
+
+  .ws[data-suite="pearls"] .ws-card > header .ws-crest > span {
+    font-size: 1.5rem;
+  }
+
+  .ws[data-suite="pearls"] .ws-card > :not(header) {
+    margin: 0 80px;
+    padding-block: 48px 60px;
+  }
+}
+
+/* --- The last screen ---------------------------------------------------------------------------------------- */
+
+.ws[data-suite="pearls"] .ws-reply::after {
+  display: none;
+}
+
+.ws[data-suite="pearls"] .ws-reply {
+  padding-top: calc(var(--fall) + 84px);
+}
+
+.ws[data-suite="pearls"] .ws-reply[data-photo="true"]::before {
+  --dark: color-mix(in srgb, var(--deep) 84%, #020605);
+  inset: -1px;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--dark) 74%, transparent),
+    color-mix(in srgb, var(--dark) 72%, transparent) 60%,
     var(--deep)
   );
 }
