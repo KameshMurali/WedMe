@@ -44,7 +44,7 @@ const steps = [
     ordinal: "02",
     title: "No app. No account. No password.",
     body: [
-      "A guest taps the link and is already in. They see only the ceremonies they were invited to, and answer each one on its own: Mehendi yes, Haldi no, Sangeet yes, Nikkah yes, Reception travelling home by then.",
+      "A guest taps the link and is already in. They see the ceremonies you have planned, and answer each one on its own: Mehendi yes, Haldi no, Sangeet yes, Nikkah yes, Reception travelling home by then.",
       "Eight ceremonies in order, one form, and a real headcount for every single one — instead of a single number for “the wedding” that no caterer can actually use.",
     ],
     link: { href: "/kammonbeginnings/rsvp", label: "Reply on the live demo site" },
