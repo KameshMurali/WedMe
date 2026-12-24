@@ -186,30 +186,31 @@ export const LIVING_SCENES: Record<string, LivingScene> = {
     fire: 0.6,
     rays: 0.12,
   },
-  "/templates/hero/shoreline-blue.webp": {
-    water: { zone: [-0.1, 0.36, 0.5, 0.95], amount: 0.0035, blue: true },
-    sway: [{ zone: [0.2, 0.68, 1.1, 1.1], from: [0.62, 1.1], amount: 0.006, speed: 1.1 }],
+  // The sea to the right of the arch.
+  "/templates/hero/shoreline-blue-terrace.webp": {
+    water: { zone: [0.42, 0.31, 1.1, 0.66], amount: 0.0022, blue: true },
+    sway: [{ zone: [0.24, 0.19, 0.58, 0.42], from: [0.36, 0.46], amount: 0.003, speed: 0.9 }],
+    cloud: 0.06,
   },
-  "/templates/hero/olive-grove.webp": {
+  "/templates/hero/olive-grove-table.webp": {
     sway: [
-      { zone: [0, 0.38, 0.6, 1], from: [0.3, 1], amount: 0.006, speed: 0.9 },
-      { zone: [0.58, 0.14, 0.88, 0.5], from: [0.72, 0.52], amount: 0.006, speed: 0.7 },
+      { zone: [-0.1, -0.1, 0.4, 0.36], from: [0.14, 0.4], amount: 0.004, speed: 0.7 },
+      { zone: [0.62, -0.1, 1.1, 0.36], from: [0.88, 0.4], amount: 0.004, speed: 0.8 },
     ],
-    cloud: 0.16,
-    rays: 0.12,
+    fire: 0.6,
+    rays: 0.1,
   },
-  "/templates/hero/palm-and-teak.webp": {
-    water: { zone: [0.52, 0.56, 1, 0.76], amount: 0.003 },
+  "/templates/hero/palm-and-teak-pavilion.webp": {
+    water: { zone: [0, 0.5, 1, 0.6], amount: 0.002 },
     sway: [
-      { zone: [0.53, 0, 0.78, 0.46], from: [0.62, 0.6], amount: 0.014, speed: 0.85 },
-      { zone: [-0.1, -0.1, 0.54, 0.34], from: [0.28, 0.42], amount: 0.013, speed: 0.7 },
-      { zone: [0.6, 0.76, 1, 1.1], from: [0.8, 1.05], amount: 0.01, speed: 1 },
+      { zone: [-0.1, -0.1, 0.36, 0.34], from: [0.12, 0.3], amount: 0.009, speed: 0.75 },
+      { zone: [0.66, -0.1, 1.1, 0.36], from: [0.9, 0.3], amount: 0.009, speed: 0.85 },
     ],
-    cloud: 0.08,
+    fire: 0.7,
+    cloud: 0.06,
   },
-  "/templates/hero/atoll-white.webp": {
-    water: { zone: [0.42, 0.37, 1.1, 0.56], amount: 0.003, blue: true },
-    sway: [{ zone: [-0.1, -0.1, 0.5, 0.46], from: [0.1, 0.55], amount: 0.01, speed: 0.85 }],
+  "/templates/hero/atoll-white-pavilion.webp": {
+    water: { zone: [-0.1, 0.45, 1.1, 1], amount: 0.0022, blue: true },
     cloud: 0.1,
   },
 };

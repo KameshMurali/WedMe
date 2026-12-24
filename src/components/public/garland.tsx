@@ -72,6 +72,11 @@ export function RoseWindow() {
   return <span className="ws-rose" aria-hidden="true" />;
 }
 
+/** What has been hung over the way in, for a wedding out of doors: flowers, branches or silk. */
+export function Bower() {
+  return <span className="ws-bower" aria-hidden="true" />;
+}
+
 /** Jasmine and roses strung along the top of a doorway (`suite: "kolam"`). */
 export function Swag() {
   return <span className="ws-swag" aria-hidden="true" />;

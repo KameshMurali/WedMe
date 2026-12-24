@@ -6,7 +6,7 @@ import { ArrowUpRight, CalendarPlus, MapPin, Phone } from "lucide-react";
 
 import { Crest } from "@/components/public/crest";
 import { FilmFrame } from "@/components/public/film-frame";
-import { Garland, HangingLamps, Lattice, MoonGate, PaintedArch, Pearls, RiceKolam, RoseWindow, StandingLamps, Swag, Toran } from "@/components/public/garland";
+import { Bower, Garland, HangingLamps, Lattice, MoonGate, PaintedArch, Pearls, RiceKolam, RoseWindow, StandingLamps, Swag, Toran } from "@/components/public/garland";
 import { LivingPhoto } from "@/components/public/living-photo";
 import { PhotoWall } from "@/components/public/photo-wall";
 import { StaggerItem } from "@/components/public/motion-primitives";
@@ -16,7 +16,7 @@ import { audienceLabels } from "@/lib/rsvp-events";
 import type { FestivityLayout } from "@/lib/template-registry";
 import { formatEnumLabel } from "@/lib/utils";
 import { directionsUrl, formatClock, formatClockRange, formatFullDay, groupByDay, splitNames } from "@/lib/wedding-format";
-import { suiteFor, type Suite } from "@/lib/wedding-suite";
+import { isBower, suiteFor, type Suite } from "@/lib/wedding-suite";
 import type { SiteSnapshot } from "@/types";
 
 export { HeroSection } from "@/components/public/hero";
@@ -79,6 +79,7 @@ export function ReplyPage({ snapshot, children }: { snapshot: SiteSnapshot; chil
             {suite.kind === "tracery" ? <RoseWindow /> : null}
             {suite.kind === "moongate" ? <MoonGate /> : null}
             {suite.kind === "lattice" ? <Lattice /> : null}
+            {isBower(suite) ? <Bower /> : null}
             {suite.kind === "kolam" ? <Swag /> : null}
             <Crest suite={suite} />
             <p className="ws-card-names">
@@ -280,6 +281,7 @@ export function EventsSection({
             {grand && suite.kind === "tracery" ? <RoseWindow /> : null}
             {grand && suite.kind === "moongate" ? <MoonGate /> : null}
             {grand && suite.kind === "lattice" ? <Lattice /> : null}
+            {grand && isBower(suite) ? <Bower /> : null}
             {grand && suite.kind === "kolam" ? (
               <>
                 <RiceKolam />

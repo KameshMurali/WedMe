@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { Air } from "@/components/public/air";
 import { DaysToGo } from "@/components/public/days-to-go";
-import { Garland, Lattice, MoonGate, PaintedArch, Pearls, RiceKolam, RoseWindow, Swag, Toran } from "@/components/public/garland";
+import { Bower, Garland, Lattice, MoonGate, PaintedArch, Pearls, RiceKolam, RoseWindow, Swag, Toran } from "@/components/public/garland";
 import { HeroMedia } from "@/components/public/hero-media";
 import { ShapeOutline } from "@/components/public/hero-shapes";
 import { InvitationCover } from "@/components/public/invitation-cover";
@@ -14,7 +14,7 @@ import { airFalls, LIVING_SCENES, motionFor } from "@/lib/template-motion";
 import { findTemplateByKey, type HeroLayout } from "@/lib/template-registry";
 import { formatFullDay, initialsOf, splitNames, textWidthInEms } from "@/lib/wedding-format";
 import { visibleSections } from "@/lib/wedding-sections";
-import { suiteFor } from "@/lib/wedding-suite";
+import { isBower, suiteFor } from "@/lib/wedding-suite";
 import { heroStyle } from "@/lib/wedding-theme";
 import type { SiteSnapshot } from "@/types";
 
@@ -85,6 +85,7 @@ export function HeroSection({ snapshot, cover }: { snapshot: SiteSnapshot; cover
       {suite?.kind === "toran" ? <Toran /> : null}
       {suite?.kind === "pearls" ? <Pearls /> : null}
       {suite?.kind === "tracery" ? <RoseWindow /> : null}
+      {isBower(suite) ? <Bower /> : null}
       {suite?.kind === "kolam" ? (
         <>
           <RiceKolam />

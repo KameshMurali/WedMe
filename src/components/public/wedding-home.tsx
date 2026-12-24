@@ -2,7 +2,7 @@ import type { Route } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
-import { Frieze, Garland, HangingLamps, Lattice, MoonGate, Pearls, RoseWindow, Swag, Toran } from "@/components/public/garland";
+import { Bower, Frieze, Garland, HangingLamps, Lattice, MoonGate, Pearls, RoseWindow, Swag, Toran } from "@/components/public/garland";
 import { hasOwnHeroMedia, HeroSection } from "@/components/public/hero";
 import {
   DressCodeSection,
@@ -18,7 +18,7 @@ import {
 } from "@/components/public/sections";
 import { findTemplateByKey } from "@/lib/template-registry";
 import { splitNames } from "@/lib/wedding-format";
-import { suiteFor } from "@/lib/wedding-suite";
+import { isBower, suiteFor } from "@/lib/wedding-suite";
 import { visibleSections } from "@/lib/wedding-sections";
 import type { SiteSnapshot } from "@/types";
 
@@ -96,6 +96,7 @@ export function WeddingHome({ snapshot, cover }: { snapshot: SiteSnapshot; cover
           {suite?.kind === "tracery" ? <RoseWindow /> : null}
           {suite?.kind === "moongate" ? <MoonGate /> : null}
           {suite?.kind === "lattice" ? <Lattice /> : null}
+          {isBower(suite) ? <Bower /> : null}
           {suite?.kind === "kolam" ? <Swag /> : null}
           <div className="ws-wrap">
             <h2>Will you join us?</h2>

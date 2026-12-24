@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { Arrivals } from "@/components/public/arrivals";
 import { Crest } from "@/components/public/crest";
-import { Frieze, Garland, HangingLamps, Lattice, MoonGate, Pearls, RoseWindow, Swag, Toran } from "@/components/public/garland";
+import { Bower, Frieze, Garland, HangingLamps, Lattice, MoonGate, Pearls, RoseWindow, Swag, Toran } from "@/components/public/garland";
 import { ShapeClip } from "@/components/public/hero-shapes";
 import { SiteActivityTracker } from "@/components/public/site-activity-tracker";
 import { SiteGround } from "@/components/public/site-ground";
@@ -13,7 +13,7 @@ import { motionFor } from "@/lib/template-motion";
 import { findTemplateByKey } from "@/lib/template-registry";
 import { formatFullDay, formatShortDay } from "@/lib/wedding-format";
 import { guestPages, visibleSections } from "@/lib/wedding-sections";
-import { suiteFor } from "@/lib/wedding-suite";
+import { isBower, suiteFor } from "@/lib/wedding-suite";
 import { siteStyle } from "@/lib/wedding-theme";
 import type { SiteSnapshot } from "@/types";
 
@@ -108,6 +108,7 @@ export function SiteShell({
           {suite?.kind === "tracery" && isInnerPage ? <RoseWindow /> : null}
           {suite?.kind === "moongate" && isInnerPage ? <MoonGate /> : null}
           {suite?.kind === "lattice" && isInnerPage ? <Lattice /> : null}
+          {isBower(suite) && isInnerPage ? <Bower /> : null}
           {suite?.kind === "kolam" && isInnerPage ? <Swag /> : null}
           {suite && isInnerPage ? (
             <div className="ws-wrap ws-crest-row">
