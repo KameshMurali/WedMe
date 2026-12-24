@@ -138,15 +138,17 @@ test("the password opens the wedding, and losing the unlock closes it again", as
   );
   await page.locator(`header a[href="/${LOCKED}/events"]:visible`).first().click();
   const menu = await asked;
-  expect(found((await (await menu.response())?.text()) ?? "")).not.toBeNull();
   await expect(page.getByText("Marigold Courtyard").first()).toBeVisible();
 
-  // The very same request from somebody without the unlock. It asks for the
+  // The very same request, with the unlock and then without it. It asks for the
   // page alone and skips the layout, so nothing but the data check can stop it.
   const headers = Object.fromEntries(
     Object.entries(menu.headers()).filter(([name]) => /^(rsc|next-)/.test(name)),
   );
   expect(headers["next-router-state-tree"]).toBeTruthy();
+  const cookie = (await context.cookies()).map(({ name, value }) => `${name}=${value}`).join("; ");
+  const unlocked = await (await request.get(menu.url(), { headers: { ...headers, cookie } })).text();
+  expect(found(unlocked)).not.toBeNull();
   const answer = await (await request.get(menu.url(), { headers })).text();
   expect(answer).toContain(`/unlock/${LOCKED}`);
   expect(found(answer)).toBeNull();
