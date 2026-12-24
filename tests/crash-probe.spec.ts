@@ -2,8 +2,6 @@ import { test } from "@playwright/test";
 
 const OFF: Record<string, string> = {
   "as it is": "",
-  "scene alone": "",
-  "one at a time": "",
   "plain opening": "",
 };
 
