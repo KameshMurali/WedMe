@@ -6237,6 +6237,20 @@
   }
 }
 
+/* A short phone: less of it, so that it ends above the names. */
+@media (max-width: 599.98px) and (max-height: 700px) and (orientation: portrait) {
+  .ws:is([data-suite="pergola"], [data-suite="grove"], [data-suite="canopy"], [data-suite="drape"]) .ws-hero > .ws-bower {
+    --bower: 118vw;
+    --lift: 14px;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 899.98px) and (orientation: portrait) {
+  .ws:is([data-suite="pergola"], [data-suite="grove"], [data-suite="canopy"], [data-suite="drape"]) .ws-hero > .ws-bower {
+    --bower: 116vw;
+  }
+}
+
 /* A photograph taller than it is wide keeps its height on a wide screen: it stands
    to one side with the garland hung over it, and the names have the other side. */
 @media (min-width: 900px) {
@@ -6329,13 +6343,19 @@
 }
 
 @media (max-width: 899.98px) and (max-height: 500px) and (orientation: landscape) {
-  .ws:is([data-suite="pergola"], [data-suite="grove"], [data-suite="canopy"], [data-suite="drape"]) {
-    --bower: 74vw;
+  /* Over the photograph's half, and clear of the names. */
+  .ws:is([data-suite="pergola"], [data-suite="grove"], [data-suite="canopy"], [data-suite="drape"]) .ws-hero > .ws-bower {
+    --bower: 53vw;
     --lift: 12px;
+    left: 47vw;
   }
 
   .ws[data-suite="drape"] {
     --swag: 25vw;
+  }
+
+  .ws[data-suite="drape"] .ws-hero > .ws-bower {
+    left: 50vw;
   }
 
   .ws:is([data-suite="pergola"], [data-suite="grove"], [data-suite="canopy"], [data-suite="drape"]) .ws-hero[data-layout="horizon"] .ws-hero-inner {
@@ -6360,11 +6380,11 @@
 
   .ws:is([data-suite="pergola"], [data-suite="grove"], [data-suite="canopy"], [data-suite="drape"]) .ws-hero[data-layout="horizon"] .ws-hero-words {
     order: 1;
-    padding: 58px var(--pad) 8px;
+    padding: 12px var(--pad) 10px;
   }
 
   .ws:is([data-suite="pergola"], [data-suite="grove"], [data-suite="canopy"], [data-suite="drape"]) .ws-hero[data-layout="horizon"] .ws-names {
-    --names-max: 1.875rem;
+    --names-max: 2.25rem;
   }
 
   .ws:is([data-suite="pergola"], [data-suite="grove"], [data-suite="canopy"], [data-suite="drape"]) .ws-hero[data-layout="horizon"] .ws-hero-facts {
@@ -6642,5 +6662,37 @@
 
   .ws[data-suite="drape"] .ws-reply {
     padding-top: calc(var(--swag) * 0.74 + 110px);
+  }
+}
+
+/* A tablet, or a phone on its side. */
+@media (min-width: 600px) and (max-width: 899.98px) {
+  .ws:is([data-suite="pergola"], [data-suite="grove"], [data-suite="canopy"], [data-suite="drape"]) :is(main, .ws-fest-grand, .ws-reply) > .ws-bower {
+    --bower: 100vw;
+    --lift: 7vw;
+  }
+
+  .ws:is([data-suite="pergola"], [data-suite="grove"], [data-suite="canopy"], [data-suite="drape"]) .ws-crest-row {
+    padding-top: calc(4vw + 48px);
+  }
+
+  .ws:is([data-suite="pergola"], [data-suite="grove"], [data-suite="canopy"], [data-suite="drape"]) .ws-fest-grand > .ws-wrap:first-of-type {
+    padding-top: 132px;
+  }
+
+  .ws:is([data-suite="pergola"], [data-suite="grove"], [data-suite="canopy"], [data-suite="drape"]) .ws-reply {
+    padding-top: 190px;
+  }
+
+  .ws[data-suite="drape"] {
+    --swag: 25vw;
+  }
+
+  .ws[data-suite="drape"] .ws-crest-row {
+    padding-top: calc(var(--swag) * 0.56 + 26px);
+  }
+
+  .ws[data-suite="drape"] .ws-fest-grand > .ws-wrap:first-of-type {
+    padding-top: calc(var(--swag) * 0.74 + 40px);
   }
 }
