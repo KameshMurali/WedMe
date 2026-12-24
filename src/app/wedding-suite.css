@@ -1804,44 +1804,44 @@
 /* Lit from one side, as the wide screens do it: under the picture, the names would
    start below the bottom of the glass. */
 @media (max-width: 899.98px) and (max-height: 500px) and (orientation: landscape) {
-  .ws[data-suite="marquee"] .ws-hero[data-layout="night"] .ws-hero-inner {
+  .ws:is([data-suite="marquee"], [data-suite="lamps"]) .ws-hero[data-layout="night"] .ws-hero-inner {
     position: relative;
     display: grid;
     align-items: center;
     min-height: clamp(260px, calc(100svh - var(--header-h) - 37px), 420px);
   }
 
-  .ws[data-suite="marquee"] .ws-hero[data-layout="night"] .ws-hero-photo {
+  .ws:is([data-suite="marquee"], [data-suite="lamps"]) .ws-hero[data-layout="night"] .ws-hero-photo {
     position: absolute;
     inset: 0 0 0 36%;
     height: auto;
     margin: 0;
   }
 
-  .ws[data-suite="marquee"] .ws-hero[data-layout="night"] .ws-hero-photo {
+  .ws:is([data-suite="marquee"], [data-suite="lamps"]) .ws-hero[data-layout="night"] .ws-hero-photo {
     --dusk: linear-gradient(to right, var(--hero-ground), var(--bare) 46%);
   }
 
-  .ws[data-suite="marquee"] .ws-hero[data-layout="night"] .ws-hero-words {
+  .ws:is([data-suite="marquee"], [data-suite="lamps"]) .ws-hero[data-layout="night"] .ws-hero-words {
     width: 56%;
     padding-block: 14px;
   }
 
-  .ws[data-suite="marquee"] .ws-hero[data-layout="night"] .ws-names {
+  .ws:is([data-suite="marquee"], [data-suite="lamps"]) .ws-hero[data-layout="night"] .ws-names {
     --names-max: 2.75rem;
   }
 
-  .ws[data-suite="marquee"] .ws-hero[data-layout="night"] .ws-hero-facts {
+  .ws:is([data-suite="marquee"], [data-suite="lamps"]) .ws-hero[data-layout="night"] .ws-hero-facts {
     margin-top: 8px;
     font-size: 0.9375rem;
     line-height: 1.45;
   }
 
-  .ws[data-suite="marquee"] .ws-hero[data-layout="night"] .ws-hero-actions {
+  .ws:is([data-suite="marquee"], [data-suite="lamps"]) .ws-hero[data-layout="night"] .ws-hero-actions {
     margin-top: 10px;
   }
 
-  .ws[data-suite="marquee"] .ws-btn-hero.ws-btn {
+  .ws:is([data-suite="marquee"], [data-suite="lamps"]) .ws-btn-hero.ws-btn {
     min-height: 44px;
   }
 }
@@ -3259,8 +3259,8 @@
   inset: -1px;
   background: linear-gradient(
     to bottom,
-    color-mix(in srgb, var(--night) 72%, transparent),
-    color-mix(in srgb, var(--night) 70%, transparent) 56%,
+    color-mix(in srgb, var(--night) 86%, transparent),
+    color-mix(in srgb, var(--night) 74%, transparent) 60%,
     var(--deep)
   );
 }
