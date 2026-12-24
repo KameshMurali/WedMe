@@ -5710,6 +5710,8 @@
 
 .ws[data-suite="kolam"] main {
   position: relative;
+  /* The garland swings a hair past the edge of the page. */
+  overflow-x: clip;
 }
 
 .ws[data-suite="kolam"] main:has(> .ws-swag) {
