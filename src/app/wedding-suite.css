@@ -1756,6 +1756,23 @@
   );
 }
 
+/* The smallest phones have no room for all of it. */
+@media (max-width: 379.98px) {
+  .ws[data-suite="marquee"] .ws-crest::before {
+    left: -75%;
+    width: 250%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--gold) 29.2%,
+      transparent 30.3%,
+      transparent 69.7%,
+      var(--gold) 70.8%,
+      transparent
+    );
+  }
+}
+
 .ws[data-suite="marquee"] .ws-crest::after {
   left: -20%;
   width: 140%;
