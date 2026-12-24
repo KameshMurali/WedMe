@@ -3053,7 +3053,9 @@
   gap: 52px;
 }
 
-.ws[data-suite="lamps"] .ws-event-image {
+.ws[data-suite="lamps"][data-suite][data-festivities] .ws-fest-events .ws-event-image {
+  width: 100%;
+  margin-bottom: 22px;
   aspect-ratio: 6 / 5;
 }
 
@@ -3062,7 +3064,7 @@
     gap: 88px;
   }
 
-  .ws[data-suite="lamps"] .ws-event-image {
+  .ws[data-suite="lamps"][data-suite][data-festivities] .ws-fest-events .ws-event-image {
     height: clamp(400px, 38vw, 68svh);
     margin-bottom: 44px;
     aspect-ratio: auto;
@@ -3075,7 +3077,7 @@
   overflow: hidden;
   padding-block: 64px 76px;
   background:
-    radial-gradient(ellipse 120% 560px at 50% 0, color-mix(in srgb, var(--primary) 34%, transparent), transparent),
+    radial-gradient(ellipse 120% 560px at 50% 0, color-mix(in srgb, var(--deep-thread) 15%, transparent), transparent),
     var(--night);
 }
 
@@ -3159,7 +3161,7 @@
   padding: 40px 20px 48px;
   color: var(--deep-ink);
   background:
-    radial-gradient(ellipse 110% 340px at 50% 0, color-mix(in srgb, var(--primary) 34%, transparent), transparent),
+    radial-gradient(ellipse 110% 340px at 50% 0, color-mix(in srgb, var(--deep-thread) 15%, transparent), transparent),
     var(--night);
 }
 
