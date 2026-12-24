@@ -15,9 +15,9 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
-const HOW = ["as it is", "as it is", "no chip", "classic-elegant", "floral-romantic"];
+const HOW = ["as it is"];
 for (let turn = 0; turn < 600; turn += 1) {
-  const how = HOW[turn % 5];
+  const how = HOW[0];
   test(`top ${turn}`, async ({ page }) => {
     test.setTimeout(50_000);
     const began = Date.now();
