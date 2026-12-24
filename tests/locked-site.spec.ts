@@ -87,8 +87,8 @@ test("the calendar, the unlock page and the sitemap give nothing away", async ({
 
 test("a locked wedding takes no replies, wishes or photographs", async ({ request }) => {
   const guest = `Test Guest ${Date.now()}`;
-  const send = async (slug: string) => [
-    (
+  const send = async (slug: string) => {
+    const replies = [
       await request.post("/api/rsvp", {
         data: {
           slug,
@@ -96,24 +96,21 @@ test("a locked wedding takes no replies, wishes or photographs", async ({ reques
           guestEmail: "guest@example.com",
           guestPhone: "0500001111",
           status: "DECLINED",
-          attendeeCount: 1,
+          attendeeCount: 0,
           selectedEvents: [],
         },
-      })
-    ).status(),
-    (
+      }),
       await request.post("/api/messages", {
-        data: { slug, authorName: "Test Guest", message: "Hello there", visibility: "PUBLIC" },
-      })
-    ).status(),
-    (
+        data: { slug, authorName: guest, message: "Hello there", visibility: "PUBLIC" },
+      }),
       await request.post("/api/uploads/guest", {
-        multipart: { slug, submitterName: "Test Guest", caption: "", message: "", externalUrl: "https://youtu.be/dQw4w9WgXcQ", eventId: "" },
-      })
-    ).status(),
-  ];
-  expect(await send(OPEN)).toEqual([200, 200, 200]);
-  expect(await send(LOCKED)).toEqual([403, 403, 403]);
+        multipart: { slug, submitterName: guest, caption: "Us", message: "Hello", externalUrl: "https://youtu.be/dQw4w9WgXcQ", eventId: "none" },
+      }),
+    ];
+    return Promise.all(replies.map(async (reply) => `${reply.status()} ${Object.values(await reply.json())[0]}`));
+  };
+  for (const reply of await send(OPEN)) expect(reply).toMatch(/^200 /);
+  for (const reply of await send(LOCKED)) expect(reply).toMatch(/^403 This wedding is private/);
 });
 
 /** Everything the site's own menu fetches while a guest moves between pages. */
@@ -140,7 +137,7 @@ test("the password opens the wedding, and losing the unlock closes it again", as
   await expect(page.getByRole("alert").filter({ hasText: /didn't work/ })).toBeVisible();
   await page.locator('input[name="secret"]').fill(PASSWORD);
   await page.getByRole("button", { name: /view the wedding/i }).click();
-  await expect(page).toHaveURL(new RegExp(`/${LOCKED}$`));
+  await page.waitForURL((url) => url.pathname === `/${LOCKED}`);
 
   const seen = recordData(page);
   await page.goto(`/${LOCKED}/rsvp`);
