@@ -15,9 +15,9 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
-const HOW = ["as it is", "as it is", "no chip", "no air"];
-for (let turn = 0; turn < 144; turn += 1) {
-  const how = HOW[turn % 4];
+const HOW = ["as it is", "as it is", "no chip", "classic-elegant", "floral-romantic"];
+for (let turn = 0; turn < 600; turn += 1) {
+  const how = HOW[turn % 5];
   test(`top ${turn}`, async ({ page }) => {
     test.setTimeout(50_000);
     const began = Date.now();
@@ -26,22 +26,23 @@ for (let turn = 0; turn < 144; turn += 1) {
     const told = (end: string) => {
       if (done) return;
       done = true;
-      console.log(`PROBE | ${how} | ${end} ${((Date.now() - began) / 1000).toFixed(1)}s | ${end === "whole" && turn > 3 ? "" : log.join(" ; ")}`);
+      console.log(`PROBE | ${how} | ${end} ${((Date.now() - began) / 1000).toFixed(1)}s | ${end === "whole" && turn > 9 ? "" : log.join(" ; ")}`);
     };
     page.on("crash", () => told("CRASH"));
-    // Said and heard before the page goes on, so the last word before a freeze is not lost.
-    await page.route("**/__say*", (route) => {
-      log.push(`${((Date.now() - began) / 1000).toFixed(1)} ${decodeURIComponent(route.request().url().split("?")[1])}`);
-      return route.fulfill({ status: 200, body: "" });
-    });
+    // Said, and then a wait on the server, so the last word before a freeze is not lost.
+    page.on("console", (m) => m.text().startsWith("W ") && log.push(`${((Date.now() - began) / 1000).toFixed(1)} ${m.text().slice(2)}`));
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.addInitScript((off) => {
       const count: Record<string, number> = {};
+      const began = performance.now();
+      const beat = setInterval(() => (performance.now() - began > 5500 ? clearInterval(beat) : console.log(`W beat ${Math.round(performance.now())}`)), 250);
+      document.addEventListener("load", (e) => e.target instanceof HTMLImageElement && console.log(`W img ${e.target.currentSrc.split("%2F").pop()?.slice(0, 40)} ${e.target.naturalWidth}`), true);
       const say = (what: string, most = 3) => {
         count[what] = (count[what] ?? 0) + 1;
         if (count[what] > most) return;
+        console.log(`W ${what}`);
         const ask = new XMLHttpRequest();
-        ask.open("GET", `/__say?${encodeURIComponent(what)}`, false);
+        ask.open("GET", `/icon.png?${count[what]}${encodeURIComponent(what)}`, false);
         try { ask.send(); } catch {}
       };
       const real = HTMLCanvasElement.prototype.getContext;
@@ -69,7 +70,7 @@ for (let turn = 0; turn < 144; turn += 1) {
       wrap(CanvasRenderingContext2D.prototype, ["getImageData", "putImageData", "drawImage", "clearRect"]);
       wrap(HTMLImageElement.prototype, ["decode"]);
     }, how);
-    await page.goto("/dev/template-gallery/cinematic-modern/home", { waitUntil: "load" });
+    await page.goto(`/dev/template-gallery/${how.includes("-") ? how : "cinematic-modern"}/home`, { waitUntil: "load" });
     try {
       await page.waitForTimeout(5000);
       await page.evaluate(() => document.getAnimations().length);
