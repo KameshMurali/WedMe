@@ -134,11 +134,15 @@ export function Air({ kind }: { kind: AirKind }) {
 
   useEffect(() => {
     const canvas = ref.current;
-    const c = canvas?.getContext("2d");
-    if (!canvas || !c || !motionAllowed()) return;
     const look = LOOKS[kind];
+    // Lights far out of focus are the largest thing drawn here and have no detail in
+    // them: drawn small, off the graphics chip. On it, Safari's engine froze about one
+    // opening in seventy and then closed the page.
+    const blurred = look.shape === "disc";
+    const c = canvas?.getContext("2d", { willReadFrequently: blurred });
+    if (!canvas || !c || !motionAllowed()) return;
     const falling = airFalls(kind);
-    const sharp = Math.min(window.devicePixelRatio || 1, 2);
+    const sharp = blurred ? 0.6 : Math.min(window.devicePixelRatio || 1, 2);
     const between = ([low, high]: [number, number], at = Math.random()) => low + (high - low) * at;
 
     const pictures = look.colors.map((color) => ({
