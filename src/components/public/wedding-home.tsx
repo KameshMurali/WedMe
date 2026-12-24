@@ -33,7 +33,7 @@ import type { SiteSnapshot } from "@/types";
 export function WeddingHome({ snapshot, cover }: { snapshot: SiteSnapshot; cover?: "page" | "stage" }) {
   const show = visibleSections(snapshot);
   const { site } = snapshot;
-  const { hero } = findTemplateByKey(snapshot.theme.templateKey);
+  const { hero, body } = findTemplateByKey(snapshot.theme.templateKey);
   const names = splitNames(site);
   // A headline that is a sentence rather than the two names.
   const sentence =
@@ -63,6 +63,7 @@ export function WeddingHome({ snapshot, cover }: { snapshot: SiteSnapshot; cover
           title="The celebrations"
           suite={suite}
           brief={suite !== null}
+          layout={body.festivities}
           alreadyShown={[hero.photo, designPhoto.photo]}
         />
       ) : null}

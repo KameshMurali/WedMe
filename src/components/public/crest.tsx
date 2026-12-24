@@ -36,6 +36,9 @@ const BRANCHES = [...branch(1), ...branch(-1)];
 const TIP = FOOT + PAIRS * STEP;
 const STEM = `M${onRing(90 - TIP)}A${RING} ${RING} 0 1 1 ${onRing(90 + TIP)}`;
 
+// A frame whose lines run on past its corners, the way a page of print is ruled.
+const RULES = "M22 6V154M138 6V154M6 22H154M6 138H154";
+
 export function Crest({ suite, className }: { suite: Suite; className?: string }) {
   const { initials, kind } = suite;
   if (!initials) return null;
@@ -44,6 +47,23 @@ export function Crest({ suite, className }: { suite: Suite; className?: string }
     return (
       <span className={className ? `ws-crest ${className}` : "ws-crest"} aria-hidden="true">
         <span>{initials}</span>
+      </span>
+    );
+  }
+  if (kind === "hairline") {
+    // Four rules crossing at the corners, a fifth between the two letters.
+    const letters = initials.split(" & ");
+    return (
+      <span className={className ? `ws-crest ${className}` : "ws-crest"} aria-hidden="true">
+        <svg viewBox="0 0 160 160" fill="none">
+          <path className="ws-crest-rule" d={letters.length > 1 ? `${RULES}M80 6V154` : RULES} />
+          <path className="ws-crest-rule ws-crest-rule-inner" d="M29 29H131V131H29Z" />
+        </svg>
+        <span className="ws-crest-letters">
+          {letters.map((letter, index) => (
+            <b key={index}>{letter}</b>
+          ))}
+        </span>
       </span>
     );
   }

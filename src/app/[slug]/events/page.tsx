@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/json-ld";
 import { EventsSection, NothingYet, PageTitle } from "@/components/public/sections";
 import { SiteShell } from "@/components/public/site-shell";
+import { findTemplateByKey } from "@/lib/template-registry";
 import { visibleSections } from "@/lib/wedding-sections";
 import { suiteFor } from "@/lib/wedding-suite";
 import { getPublishedSiteSnapshot } from "@/server/services/site-snapshot";
@@ -71,7 +72,7 @@ export default async function EventsPage({ params }: { params: Promise<{ slug: s
       ))}
       <SiteShell snapshot={snapshot} activeHref={`/${slug}/events`}>
         <PageTitle title="The celebrations" />
-        {show.events ? <EventsSection events={snapshot.events} slug={slug} suite={suiteFor(snapshot)} /> : <NothingYet slug={slug} />}
+        {show.events ? <EventsSection events={snapshot.events} slug={slug} suite={suiteFor(snapshot)} layout={findTemplateByKey(snapshot.theme.templateKey).body.festivities} /> : <NothingYet slug={slug} />}
       </SiteShell>
     </>
   );

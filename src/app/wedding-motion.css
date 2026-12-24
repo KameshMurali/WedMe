@@ -132,7 +132,7 @@
     animation-delay: -5s, var(--leave-at, 1.25s);
   }
 
-  .ws-opening[data-stage="wait"] :is(.ws-floor path, .ws-branch-stem) {
+  .ws-opening[data-stage="wait"] :is(.ws-floor path, .ws-branch-stem, .ws-rules path) {
     stroke-dashoffset: 1.01;
   }
 
@@ -455,59 +455,62 @@
     --leave-at: 0.8s;
   }
 
-  /* One line across a white page. */
   .ws-panel {
     inset: 0;
     background: var(--panel, var(--wall));
   }
 
+  /* Gold rules drawn across the dark until they cross, the initials between
+     them; then the dark parts down the middle. */
   .ws-opening[data-opening="line"] {
-    --panel: var(--background);
-    --wall-ink: var(--text);
-    --gone: 2.7s;
+    --leave-at: 1.5s;
+    --gone: 3s;
   }
 
   .ws-opening[data-opening="line"] .ws-panel {
-    bottom: 50%;
-    animation: ws-part-up 1.25s 1.35s cubic-bezier(0.76, 0, 0.2, 1) forwards;
+    right: 50%;
+    animation: ws-part-left 1.2s 1.6s cubic-bezier(0.76, 0, 0.2, 1) forwards;
   }
 
   .ws-opening[data-opening="line"] .ws-panel + .ws-panel {
+    right: 0;
+    left: 50%;
+    animation-name: ws-part-right;
+  }
+
+  @keyframes ws-part-left {
+    to {
+      transform: translateX(-101%);
+    }
+  }
+
+  @keyframes ws-part-right {
+    to {
+      transform: translateX(101%);
+    }
+  }
+
+  .ws-rules {
+    left: 50%;
     top: 50%;
-    bottom: 0;
-    animation-name: ws-part-down;
+    width: clamp(230px, 58cqmin, 460px);
+    aspect-ratio: 1;
+    overflow: visible;
+    transform: translate(-50%, -50%);
+    animation: ws-fade 0.45s 1.5s ease-in forwards;
   }
 
-  @keyframes ws-part-up {
-    to {
-      transform: translateY(-101%);
-    }
+  .ws-rules path {
+    stroke: var(--metal);
+    stroke-width: 0.32;
+    stroke-dasharray: 1.01;
+    animation: ws-draw 1.05s 0.1s cubic-bezier(0.6, 0, 0.2, 1) backwards;
   }
 
-  @keyframes ws-part-down {
-    to {
-      transform: translateY(101%);
-    }
-  }
-
-  .ws-opening[data-opening="line"] .ws-streak {
-    inset: calc(50% - 0.5px) 0 auto;
-    height: 1px;
-    background: var(--text);
-    animation:
-      ws-stretch 1.1s 0.15s cubic-bezier(0.7, 0, 0.2, 1) backwards,
-      ws-fade 0.3s 1.35s forwards;
-  }
-
-  @keyframes ws-stretch {
-    from {
-      transform: scaleX(0);
-    }
-  }
-
-  .ws-opening[data-opening="line"] .ws-seal {
-    top: calc(50% - 1em);
-    font-size: clamp(1.75rem, 6cqmin, 2.75rem);
+  .ws-rules .ws-rules-inner {
+    stroke-width: 0.22;
+    opacity: 0.5;
+    animation-delay: 0.45s;
   }
 
   /* A film: a slit of light, then the frame, then the whole picture. */

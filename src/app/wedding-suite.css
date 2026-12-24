@@ -1212,6 +1212,476 @@
   }
 }
 
+/* THE HAIRLINE
+   ===========================================================================
+   `suite: "hairline"`. The quiet one. The same set of pieces, held by nothing
+   but fine gold rules that run on past the corner where they meet, the way a
+   page of good print is ruled. What a guest reads starts at one left edge from
+   the first screen to the last; only the moments of ceremony (the invitation,
+   the wedding day, the reply) are set down the middle, inside a frame. */
+
+.ws[data-suite="hairline"] {
+  --mat: 0px;
+  --gold: var(--accent-line);
+}
+
+.ws[data-suite="hairline"] .ws-deep {
+  --gold: var(--accent-line);
+}
+
+/* The frame: four rules, --in from the edge of the box, crossing. */
+.ws[data-suite="hairline"] :is(.ws-fest-grand, .ws-reply, .ws-card)::after {
+  --in: 12px;
+  inset: 0;
+  border: 0;
+  background:
+    linear-gradient(var(--gold), var(--gold)) 0 var(--in) / 100% 1px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) 0 calc(100% - var(--in)) / 100% 1px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) var(--in) 0 / 1px 100% no-repeat,
+    linear-gradient(var(--gold), var(--gold)) calc(100% - var(--in)) 0 / 1px 100% no-repeat;
+  pointer-events: none;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="hairline"] :is(.ws-fest-grand, .ws-reply)::after {
+    --in: 32px;
+  }
+}
+
+/* --- The mark ----------------------------------------------------------------- */
+
+.ws-crest-rule {
+  stroke: currentColor;
+  stroke-width: 1.1;
+  vector-effect: non-scaling-stroke;
+}
+
+.ws-crest-rule-inner {
+  opacity: 0.45;
+}
+
+.ws-crest > .ws-crest-letters {
+  display: flex;
+  width: 72.5%;
+  font-size: 1.75rem;
+  letter-spacing: 0;
+}
+
+.ws-crest-letters > b {
+  flex: 1 1 0;
+  font-weight: inherit;
+  text-align: center;
+}
+
+.ws[data-suite="hairline"] .ws-crest-row .ws-crest {
+  width: 80px;
+  height: 80px;
+  margin-inline: 0;
+}
+
+.ws[data-suite="hairline"] .ws-crest-row .ws-crest-letters {
+  font-size: 1.25rem;
+}
+
+.ws[data-suite="hairline"] .ws-invite .ws-crest {
+  width: 132px;
+  height: 132px;
+}
+
+.ws[data-suite="hairline"] .ws-invite .ws-crest-letters {
+  font-size: 2.25rem;
+}
+
+@media (min-width: 900px) {
+  .ws-crest > .ws-crest-letters {
+    font-size: 2.375rem;
+  }
+
+  .ws[data-suite="hairline"] .ws-invite .ws-crest {
+    width: 184px;
+    height: 184px;
+  }
+
+  .ws[data-suite="hairline"] .ws-invite .ws-crest-letters {
+    font-size: 3.125rem;
+  }
+}
+
+/* --- The first screen ------------------------------------------------------------ */
+
+/* Two of the rules again, outside the photograph on the sides it does not run
+   off, crossing at its free corner. */
+.ws[data-suite="hairline"] .ws-hero[data-layout="edge"] {
+  --photo-h: clamp(210px, calc(100svh - 456px), 440px);
+  --off: 9px;
+  --past: 11px;
+}
+
+.ws[data-suite="hairline"] .ws-hero[data-layout="edge"] .ws-hero-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 calc((var(--off) + var(--past)) * -1) calc((var(--off) + var(--past)) * -1);
+  background:
+    linear-gradient(var(--hero-line), var(--hero-line)) var(--past) 0 / 1px 100% no-repeat,
+    linear-gradient(var(--hero-line), var(--hero-line)) 0 calc(100% - var(--past)) / 100% 1px no-repeat;
+  pointer-events: none;
+}
+
+.ws[data-suite="hairline"] .ws-hero[data-layout="edge"] .ws-hero-words {
+  padding-top: 36px;
+}
+
+.ws[data-suite="hairline"] .ws-hero[data-layout="edge"] .ws-names {
+  --names-max: 3.375rem;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="hairline"] .ws-hero[data-layout="edge"] {
+    --off: 20px;
+    --past: 32px;
+  }
+
+  /* Under the sample's banner there is a line less of the window. */
+  .ws[data-suite="hairline"] > .ws-demo ~ main .ws-hero {
+    --stage: clamp(520px, calc(100svh - var(--header-h) - 38px), 860px);
+  }
+
+  /* The names begin where the header's do. */
+  .ws[data-suite="hairline"] .ws-hero[data-layout="edge"] .ws-hero-inner {
+    grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+    padding-left: max(0px, calc(50% - 620px - var(--pad)));
+  }
+
+  .ws[data-suite="hairline"] .ws-hero[data-layout="edge"] .ws-hero-photo {
+    height: calc(var(--stage) - 60px);
+  }
+
+  .ws[data-suite="hairline"] .ws-hero[data-layout="edge"] .ws-hero-words {
+    align-self: center;
+    padding-block: 0 60px;
+  }
+
+  .ws[data-suite="hairline"] .ws-hero[data-layout="edge"] .ws-names {
+    --names-max: clamp(3.25rem, 6.6vw, 6.75rem);
+  }
+
+  .ws[data-suite="hairline"] .ws-hero[data-layout="edge"] .ws-hero-facts {
+    margin-top: 36px;
+    padding-top: 28px;
+    border-top: 1px solid var(--hero-line);
+  }
+}
+
+/* A phone held sideways: beside each other, or the names are under the fold. */
+@media (max-width: 899.98px) and (max-height: 500px) and (orientation: landscape) {
+  .ws[data-suite="hairline"] .ws-hero[data-layout="edge"] .ws-hero-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .ws[data-suite="hairline"] .ws-hero[data-layout="edge"] .ws-hero-words {
+    order: 1;
+    padding-block: 12px;
+  }
+
+  .ws[data-suite="hairline"] .ws-hero[data-layout="edge"] .ws-hero-photo {
+    order: 2;
+    height: clamp(200px, calc(100svh - var(--header-h) - 66px), 320px);
+    margin: 0 0 24px;
+  }
+
+  .ws[data-suite="hairline"] .ws-hero[data-layout="edge"] .ws-names {
+    --names-max: 2.875rem;
+  }
+
+  .ws[data-suite="hairline"] .ws-hero[data-layout="edge"] .ws-hero-facts {
+    margin-top: 10px;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+
+  .ws[data-suite="hairline"] .ws-hero[data-layout="edge"] .ws-hero-actions {
+    margin-top: 10px;
+  }
+
+  .ws[data-suite="hairline"] .ws-btn-hero.ws-btn {
+    min-height: 44px;
+  }
+}
+
+/* --- Headings: at the left edge, and the rule runs on from them -------------------- */
+
+.ws[data-suite="hairline"][data-suite] :is(.ws-section h2, .ws-page-title h1, .ws-page-title) {
+  text-align: left;
+}
+
+.ws[data-suite="hairline"][data-suite] :is(.ws-section h2, .ws-page-title h1)::after {
+  width: 100%;
+  height: 1px;
+  margin: 18px 0 0;
+  background: var(--gold);
+  clip-path: none;
+}
+
+.ws[data-suite="hairline"][data-suite] :is(.ws-page-title p, .ws-lead, .ws-section-action, .ws-notes) {
+  margin-inline: 0;
+  text-align: left;
+}
+
+.ws[data-suite="hairline"][data-suite] .ws-nothing {
+  text-align: left;
+}
+
+.ws[data-suite="hairline"][data-suite] .ws-fest .ws-section-action {
+  justify-content: flex-start;
+}
+
+.ws[data-suite="hairline"] .ws-crest-row {
+  padding-top: 32px;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="hairline"][data-suite] :is(.ws-section:not([data-split="true"]) h2, .ws-page-title h1) {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+  }
+
+  .ws[data-suite="hairline"][data-suite] :is(.ws-section:not([data-split="true"]) h2, .ws-page-title h1)::after {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 40px;
+    margin: 0.16em 0 0;
+  }
+
+  /* An inner page's title, its rule, and the mark at the end of it. */
+  .ws[data-suite="hairline"] .ws-crest-row {
+    position: relative;
+    z-index: 1;
+    height: 0;
+    padding-top: 0;
+  }
+
+  .ws[data-suite="hairline"] .ws-crest-row .ws-crest {
+    position: absolute;
+    top: 64px;
+    right: var(--pad);
+    width: 128px;
+    height: 128px;
+  }
+
+  .ws[data-suite="hairline"] .ws-crest-row .ws-crest-letters {
+    font-size: 2.125rem;
+  }
+
+  .ws[data-suite="hairline"][data-suite] .ws-page-title {
+    padding-top: 64px;
+  }
+
+  .ws[data-suite="hairline"][data-suite] .ws-page-title h1 {
+    min-height: 128px;
+    padding-right: 128px;
+  }
+
+  .ws[data-suite="hairline"] .ws-section[data-split="true"] > .ws-wrap {
+    display: grid;
+  }
+}
+
+.ws[data-suite="hairline"] .ws-section:is([data-section="story"], [data-section="travel"], [data-section="gifts"]) {
+  border-block-color: color-mix(in srgb, var(--gold) 38%, transparent);
+}
+
+/* --- Photographs: no mat and no frame ------------------------------------------------ */
+
+.ws[data-suite="hairline"][data-suite] :is(.ws-event-image, .ws-chapter-image, .ws-film, .ws-wall li, .ws-memories-media) {
+  border: 0;
+  outline: 0;
+}
+
+.ws[data-suite="hairline"][data-suite] .ws-wall {
+  gap: 6px;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="hairline"][data-suite] .ws-wall {
+    gap: 12px;
+  }
+}
+
+/* --- The celebrations ------------------------------------------------------------------ */
+
+.ws[data-suite="hairline"] .ws-fest-day:not(.ws-fest-grand) h3 {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 0 16px;
+  margin-bottom: 22px;
+  text-align: left;
+}
+
+.ws[data-suite="hairline"] .ws-fest-day:not(.ws-fest-grand) h3 small {
+  font-size: 1.0625rem;
+}
+
+/* The wedding day by candlelight: the dark, with a little warmth from above. */
+.ws[data-suite="hairline"] .ws-fest-grand {
+  padding-block: 64px 68px;
+  background-image: radial-gradient(
+    ellipse 90% 520px at 50% 0,
+    color-mix(in srgb, var(--accent-line) 20%, transparent),
+    transparent
+  );
+}
+
+.ws[data-suite="hairline"] .ws-fest-grand .ws-crest {
+  width: 116px;
+  height: 116px;
+}
+
+.ws[data-suite="hairline"] .ws-fest-grand h3 {
+  font-size: clamp(3.25rem, 2.2rem + 4.6vw, 6.5rem);
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="hairline"] .ws-fest-day:not(.ws-fest-grand) h3 {
+    margin-bottom: 40px;
+  }
+
+  .ws[data-suite="hairline"] .ws-fest-grand {
+    padding-block: 112px 128px;
+  }
+
+  .ws[data-suite="hairline"] .ws-fest-grand .ws-crest {
+    width: 152px;
+    height: 152px;
+  }
+
+  /* On the light days, set down by hand; on the wedding day, level. */
+  .ws[data-suite="hairline"][data-festivities="pair"]
+    .ws-fest-day:not(.ws-fest-grand)
+    .ws-fest-events:not([data-count="1"])
+    .ws-event:nth-child(even) {
+    margin-top: 96px;
+  }
+}
+
+/* --- Schedule, story --------------------------------------------------------------------- */
+
+.ws[data-suite="hairline"] .ws-section:is([data-section="schedule"], [data-section="questions"]) .ws-section-body {
+  max-width: none;
+}
+
+.ws[data-suite="hairline"][data-suite] .ws-chapters:not(.ws-chapters-long) {
+  text-align: left;
+}
+
+.ws[data-suite="hairline"][data-suite] .ws-chapters:not(.ws-chapters-long) .ws-chapter-text > p:last-child {
+  margin-inline: 0;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="hairline"][data-suite] .ws-chapters:not(.ws-chapters-long)[data-count="3"] > li:nth-child(2) {
+    margin-top: 72px;
+  }
+
+  .ws[data-suite="hairline"][data-suite] .ws-chapters:not(.ws-chapters-long)[data-count="3"] > li:nth-child(3) {
+    margin-top: 144px;
+  }
+}
+
+/* --- What to wear: lengths of cloth --------------------------------------------------------- */
+
+.ws[data-suite="hairline"][data-suite] .ws-dress > li {
+  text-align: left;
+}
+
+.ws[data-suite="hairline"][data-suite] .ws-dress > li > p:last-child {
+  margin-inline: 0;
+}
+
+.ws[data-suite="hairline"][data-suite] .ws-swatches {
+  justify-content: flex-start;
+}
+
+.ws[data-suite="hairline"][data-suite] .ws-swatches li {
+  width: 44px;
+  height: 76px;
+  border-radius: 0;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 14%, transparent);
+}
+
+.ws[data-suite="hairline"][data-suite] .ws-swatches li + li {
+  margin-left: 6px;
+}
+
+/* --- Gifts ------------------------------------------------------------------------------------- */
+
+@media (min-width: 900px) {
+  .ws[data-suite="hairline"][data-suite] .ws-gifts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    margin-top: 28px;
+  }
+
+  .ws[data-suite="hairline"][data-suite] .ws-gifts li {
+    border-width: 1px 0 0;
+    background: none;
+  }
+
+  .ws[data-suite="hairline"][data-suite] .ws-gifts li:last-child {
+    border-bottom-width: 1px;
+  }
+
+  .ws[data-suite="hairline"][data-suite] .ws-gifts a {
+    padding: 26px 56px 26px 0;
+  }
+
+  .ws[data-suite="hairline"][data-suite] .ws-gifts svg {
+    right: 6px;
+    top: 32px;
+  }
+}
+
+/* --- The reply card, and every other form --------------------------------------------------------- */
+
+/* Its own edges are the rules, and they run on past it. */
+.ws[data-suite="hairline"] .ws-card {
+  border: 0;
+  outline: 0;
+}
+
+.ws[data-suite="hairline"] .ws-card::after {
+  content: "";
+  position: absolute;
+  --in: 12px;
+  inset: -12px;
+}
+
+.ws[data-suite="hairline"] .ws-card-page {
+  padding-block: 44px 12px;
+}
+
+.ws[data-suite="hairline"][data-suite] .ws-section > .ws-wrap > :is(.ws-form, .ws-done) {
+  margin-inline: 0;
+  outline: 0;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="hairline"] .ws-card::after {
+    --in: 36px;
+    inset: -36px;
+  }
+
+  .ws[data-suite="hairline"] .ws-card-page {
+    padding-block: 96px 36px;
+  }
+
+  .ws[data-suite="hairline"][data-suite] .ws-section > .ws-wrap > :is(.ws-form, .ws-done) {
+    max-width: 860px;
+  }
+}
+
 @media print {
   .ws [data-arrive] {
     animation: none !important;
@@ -1220,7 +1690,7 @@
 
   .ws-crest,
   .ws-garland,
-  .ws[data-suite] .ws-fest-grand::after {
+  .ws[data-suite] :is(.ws-fest-grand, .ws-card, .ws-hero-photo)::after {
     display: none;
   }
 }

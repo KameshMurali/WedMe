@@ -122,7 +122,21 @@ export const LIVING_SCENES: Record<string, LivingScene> = {
     ],
     cloud: 0.1,
   },
-  "/templates/hero/minimal-luxury.webp": { cloud: 0.3 },
+  // Strings of jasmine and long cloth in a still hall: they barely move.
+  "/templates/hero/minimal-luxury-mandap.webp": {
+    sway: [
+      { zone: [0.53, 0.33, 0.64, 0.84], from: [0.58, 0.33], amount: 0.0035, speed: 0.6 },
+      { zone: [0.78, 0.31, 0.86, 0.86], from: [0.82, 0.31], amount: 0.0035, speed: 0.7 },
+    ],
+    cloud: 0.35,
+  },
+  "/templates/hero/minimal-luxury-aisle.webp": {
+    sway: [
+      { zone: [0.48, 0, 0.82, 0.48], from: [0.66, 0], amount: 0.004, speed: 0.6 },
+      { zone: [0.13, 0.04, 0.24, 0.88], from: [0.18, 0.04], amount: 0.004, speed: 0.5 },
+    ],
+    cloud: 0.3,
+  },
   "/templates/hero/cinematic-modern.webp": { fire: 1 },
   "/templates/hero/traditional-celebration.webp": {
     sway: [

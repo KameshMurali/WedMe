@@ -13,6 +13,7 @@ import { StaggerItem } from "@/components/public/motion-primitives";
 import { googleCalendarUrl } from "@/lib/calendar";
 import { LIVING_SCENES } from "@/lib/template-motion";
 import { audienceLabels } from "@/lib/rsvp-events";
+import type { FestivityLayout } from "@/lib/template-registry";
 import { formatEnumLabel } from "@/lib/utils";
 import { directionsUrl, formatClock, formatClockRange, formatFullDay, groupByDay, splitNames } from "@/lib/wedding-format";
 import { suiteFor, type Suite } from "@/lib/wedding-suite";
@@ -221,6 +222,7 @@ export function EventsSection({
   title,
   suite = null,
   brief = false,
+  layout,
   alreadyShown = [],
 }: {
   events: SiteSnapshot["events"];
@@ -229,6 +231,8 @@ export function EventsSection({
   suite?: Suite | null;
   // On a page that goes on to other things: when and where, and a way to the rest.
   brief?: boolean;
+  // How the design sets them out, so each photograph is fetched as large as it is drawn.
+  layout?: FestivityLayout;
   // Pictures a guest has seen further up this same page.
   alreadyShown?: string[];
 }) {
@@ -272,7 +276,7 @@ export function EventsSection({
                     <article data-image={Boolean(image)} data-side={photographs % 2 ? "left" : "right"}>
                       {image ? (
                         <div className="ws-event-image">
-                          <Image src={image} alt="" fill sizes="(min-width: 900px) 60vw, 100vw" className="ws-cover-fit ws-drift" />
+                          <Image src={image} alt="" fill sizes={layout === "wide" ? "100vw" : "(min-width: 900px) 60vw, 100vw"} className="ws-cover-fit ws-drift" />
                         </div>
                       ) : null}
                       <div className="ws-event-text">

@@ -293,6 +293,22 @@ function Ripple() {
   );
 }
 
+// Gold rules drawn across the dark until they cross, a frame round the initials.
+function Rules() {
+  return (
+    <>
+      <span className="ws-panel" />
+      <span className="ws-panel" />
+      <svg className="ws-rules" viewBox="0 0 100 100" fill="none">
+        {["M4 16H96", "M96 84H4", "M16 96V4", "M84 4V96"].map((d) => (
+          <path key={d} d={d} pathLength={1} />
+        ))}
+        <path className="ws-rules-inner" d="M19.5 19.5H80.5V80.5H19.5Z" pathLength={1} />
+      </svg>
+    </>
+  );
+}
+
 export function OpeningArt({ kind }: { kind: OpeningKind }) {
   const shape = DOORWAY[kind];
   if (shape) return <Doorway kind={kind} shape={shape} />;
@@ -313,8 +329,10 @@ export function OpeningArt({ kind }: { kind: OpeningKind }) {
       return <Fronds />;
     case "ripple":
       return <Ripple />;
+    case "line":
+      return <Rules />;
     default:
-      // line, film and curtain: two panels, and what is drawn between them.
+      // film and curtain: two panels, and what is drawn between them.
       return (
         <>
           <span className="ws-panel" />

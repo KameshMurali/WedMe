@@ -19,7 +19,7 @@ import { SiteShell } from "@/components/public/site-shell";
 import { WeddingHome } from "@/components/public/wedding-home";
 import { devHarnessEnabled } from "@/lib/dev-harness";
 import { rsvpEvents } from "@/lib/rsvp-events";
-import { templateRegistry } from "@/lib/template-registry";
+import { findTemplateByKey, templateRegistry } from "@/lib/template-registry";
 import { suiteFor } from "@/lib/wedding-suite";
 import { demoSiteSnapshot } from "@/server/services/demo-site";
 import type { SiteSnapshot } from "@/types";
@@ -109,7 +109,7 @@ function ViewBody({ snapshot, view }: { snapshot: SiteSnapshot; view: View }) {
       return (
         <>
           <PageTitle title="The celebrations" />
-          <EventsSection events={snapshot.events} slug={slug} suite={suiteFor(snapshot)} />
+          <EventsSection events={snapshot.events} slug={slug} suite={suiteFor(snapshot)} layout={findTemplateByKey(snapshot.theme.templateKey).body.festivities} />
         </>
       );
     case "schedule":

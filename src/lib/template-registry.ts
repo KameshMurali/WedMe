@@ -68,7 +68,8 @@ type TemplateRegistryEntry = {
     // Styled in app/wedding-suite.css.
     //   monogram  a laurel round the initials, gold line, ivory mat
     //   garland   roses: a wreath round the initials, sprays in the corners
-    suite?: "monogram" | "garland";
+    //   hairline  fine gold rules that cross at the corners, and nothing else
+    suite?: "monogram" | "garland" | "hairline";
     // The one dark tone, kept near the main colour instead of taken nearly to
     // black. Still dark enough for ivory words (lib/wedding-theme.ts).
     deep?: "rich";
@@ -201,17 +202,18 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     key: "minimal-luxury",
     tier: "free",
     name: "Minimal Luxury",
-    description: "Small type, a great deal of space, and one large photograph that runs off the page.",
+    description: "Roman lettering and fine gold rules on ivory, with one large photograph that runs off the page.",
     mood: "Modern luxury",
     previewGradient: "linear-gradient(135deg, #ffffff 0%, #f1f0ed 50%, #c8c0b4 100%)",
     heroVariant: "split",
     hero: {
       layout: "edge",
       ground: "page",
-      photo: "/templates/hero/minimal-luxury.webp",
-      focus: "58% 50%",
+      photo: "/templates/hero/minimal-luxury-mandap.webp",
+      focus: "96% 50%",
+      wide: { photo: "/templates/hero/minimal-luxury-aisle.webp", focus: "86% 50%" },
     },
-    body: { festivities: "wide" },
+    body: { festivities: "pair", suite: "hairline" },
     chromeStyle: "grid",
     cardVariant: "outline",
     navigationVariant: "ghost",
@@ -219,14 +221,14 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       paletteKey: "stone",
       headingFontKey: "roman",
       bodyFontKey: "body",
-      primaryColor: "#2f2b28",
-      accentColor: "#9f8360",
+      primaryColor: "#33261c",
+      accentColor: "#a8875a",
       backgroundColor: "#fcfbf8",
       surfaceColor: "#ffffff",
       textColor: "#1f1a17",
       mutedColor: "#6e6862",
       borderRadius: "3px",
-      buttonVariant: "outline",
+      buttonVariant: "solid",
       shadowStyle: "none",
     },
     supportedSections: [
