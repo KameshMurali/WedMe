@@ -2993,10 +2993,10 @@
   position: absolute;
   inset: auto 0 -1px;
   z-index: 3;
-  height: 14px;
+  height: 15px;
   border: 0;
   background: var(--page);
-  mask: url("/templates/lamps/steps.svg") 50% 100% / 42px 14px repeat-x;
+  mask: url("/templates/lamps/steps.svg") 50% 0 / 42px 17.5px repeat-x;
   pointer-events: none;
 }
 
@@ -3004,8 +3004,8 @@
   .ws[data-suite="lamps"] .ws-hero::after,
   .ws[data-suite="lamps"] .ws-fest-grand::after,
   .ws[data-suite="lamps"] .ws-card > header::after {
-    height: 20px;
-    mask-size: 60px 20px;
+    height: 21px;
+    mask-size: 60px 25px;
   }
 }
 
@@ -3256,6 +3256,7 @@
 }
 
 .ws[data-suite="lamps"] .ws-reply[data-photo="true"]::before {
+  inset: -1px;
   background: linear-gradient(
     to bottom,
     color-mix(in srgb, var(--night) 72%, transparent),
