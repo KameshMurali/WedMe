@@ -177,10 +177,14 @@ export const LIVING_SCENES: Record<string, LivingScene> = {
     ],
     fire: 0.7,
   },
-  "/templates/hero/kolam-blush-light.webp": {
-    sway: [{ zone: [0.6, -0.1, 0.9, 0.42], from: [0.76, 0.6], amount: 0.008, speed: 0.8 }],
-    fire: 0.7,
-    cloud: 0.12,
+  // The two plantains at the front, and the lamps by the kolam.
+  "/templates/hero/kolam-blush-courtyard.webp": {
+    sway: [
+      { zone: [0, 0.38, 0.26, 0.6], from: [0.16, 0.66], amount: 0.005, speed: 0.8 },
+      { zone: [0.7, 0.38, 1, 0.6], from: [0.84, 0.66], amount: 0.005, speed: 0.7 },
+    ],
+    fire: 0.6,
+    rays: 0.12,
   },
   "/templates/hero/shoreline-blue.webp": {
     water: { zone: [-0.1, 0.36, 0.5, 0.95], amount: 0.0035, blue: true },

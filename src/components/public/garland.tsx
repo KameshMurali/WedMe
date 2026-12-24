@@ -72,6 +72,16 @@ export function RoseWindow() {
   return <span className="ws-rose" aria-hidden="true" />;
 }
 
+/** Jasmine and roses strung along the top of a doorway (`suite: "kolam"`). */
+export function Swag() {
+  return <span className="ws-swag" aria-hidden="true" />;
+}
+
+/** The kolam on the floor under it: loops of rice flour round a grid of dots. */
+export function RiceKolam() {
+  return <span className="ws-rice" aria-hidden="true" />;
+}
+
 /** A wall of pierced gypsum with the light behind it (`suite: "lattice"`). */
 export function Lattice() {
   return <span className="ws-lattice" aria-hidden="true" />;

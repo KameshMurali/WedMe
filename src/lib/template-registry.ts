@@ -87,7 +87,9 @@ type TemplateRegistryEntry = {
     //             through it, the wedding day's name on the moon inside it
     //   lattice   a wall of pierced gypsum, as in the old houses of the Gulf: pale by
     //             day on the first screen, dark with the light behind it after that
-    suite?: "monogram" | "garland" | "hairline" | "marquee" | "toran" | "lamps" | "fresco" | "pearls" | "tracery" | "moongate" | "lattice";
+    //   kolam     jasmine and roses along the top of every page, and a kolam of loops
+    //             and dots on a red floor under the wedding day
+    suite?: "monogram" | "garland" | "hairline" | "marquee" | "toran" | "lamps" | "fresco" | "pearls" | "tracery" | "moongate" | "lattice" | "kolam";
     // A photograph behind the wedding day's name. The words stand on its middle,
     // so the picture has to be dark there.
     scene?: { photo: string; focus: string };
@@ -665,7 +667,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     key: "kolam-blush",
     tier: "premium",
     name: "Kolam Blush",
-    description: "A kolam drawn in one line above your names, on warm greige and rose, with a face made for Tamil script.",
+    description: "Jasmine strung over a kolam of loops and dots, on warm greige and rose, with a face made for Tamil script.",
     mood: "Tamil invitation",
     previewGradient: "linear-gradient(135deg, #f6f1ec 0%, #e3d7cd 45%, #c2687f 100%)",
     heroVariant: "editorial",
@@ -673,10 +675,10 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       layout: "field",
       ground: "page",
       figure: "kolam",
-      photo: "/templates/hero/kolam-blush-light.webp",
-      focus: "88% 50%",
+      photo: "/templates/hero/kolam-blush-courtyard.webp",
+      focus: "50% 70%",
     },
-    body: { festivities: "pair" },
+    body: { festivities: "pair", suite: "kolam", deep: "rich" },
     chromeStyle: "wash",
     cardVariant: "soft",
     navigationVariant: "underline",

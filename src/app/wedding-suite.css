@@ -5458,3 +5458,452 @@
     var(--deep)
   );
 }
+
+/* THE KOLAM
+   ===========================================================================
+   `suite: "kolam"`. On the morning of a Tamil wedding there are two things at the
+   door before anybody arrives: jasmine and roses strung along the top of it, and a
+   kolam on the red floor under it. So the garland hangs over every page, and the
+   wedding day stands inside the largest kolam. The garland is a photograph; the
+   kolam is drawn, one loop round every dot, the way it is with the fingers
+   (public/templates/kolam). */
+
+.ws[data-suite="kolam"] {
+  --mat: 6px;
+  --gold: var(--accent-line);
+  /* From one tassel to the next, and how low the garland hangs. */
+  --swag: 176px;
+  --fall: calc(var(--swag) * 0.601);
+  /* Red oxide, polished: the couple's own colour, and earth. */
+  --floor: color-mix(in srgb, var(--deep) 42%, #6d2618);
+  --flour: #fff8ee;
+}
+
+.ws[data-suite="kolam"] :is(.ws-deep, .ws-card > header) {
+  --gold: var(--deep-thread);
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="kolam"] {
+    --mat: 10px;
+    --swag: 318px;
+  }
+}
+
+.ws-swag {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  height: calc(var(--fall) + 4px);
+  background: url("/templates/kolam/swag.webp") 50% 0 / var(--swag) auto repeat-x;
+  filter: drop-shadow(0 7px 7px rgb(50 10 5 / 0.34));
+  pointer-events: none;
+}
+
+.ws-rice {
+  position: absolute;
+  aspect-ratio: 1;
+  background: var(--flour);
+  -webkit-mask: url("/templates/kolam/ring.svg") 50% 50% / 100% 100% no-repeat;
+  mask: url("/templates/kolam/ring.svg") 50% 50% / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+/* The garland, moved by whoever walks under it. */
+@media (prefers-reduced-motion: no-preference) {
+  .ws-swag {
+    transform-origin: 50% -40px;
+    animation: ws-swag 7s ease-in-out infinite alternate;
+  }
+
+  .ws[data-still="true"] .ws-swag {
+    animation-play-state: paused;
+  }
+
+  @keyframes ws-swag {
+    from {
+      transform: skewX(-0.8deg);
+    }
+    to {
+      transform: skewX(0.8deg);
+    }
+  }
+}
+
+/* --- The mark: a kolam for one door --------------------------------------------------------- */
+
+.ws[data-suite="kolam"] .ws-crest {
+  width: 128px;
+  height: 128px;
+}
+
+.ws[data-suite="kolam"] .ws-crest > span {
+  font-size: 1.0625rem;
+  letter-spacing: 0;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="kolam"] .ws-crest {
+    width: 180px;
+    height: 180px;
+  }
+
+  .ws[data-suite="kolam"] .ws-crest > span {
+    font-size: 1.5rem;
+  }
+}
+
+/* --- The first screen: the garland, and the kolam in the paper ---------------------------------- */
+
+.ws[data-suite="kolam"] .ws-hero {
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.ws[data-suite="kolam"] .ws-hero .ws-kolam {
+  display: none;
+}
+
+.ws[data-suite="kolam"] .ws-hero > .ws-rice {
+  top: calc(var(--fall) * 0.4);
+  left: 50%;
+  z-index: -1;
+  width: min(128vw, 600px);
+  background: var(--primary);
+  -webkit-mask-image: url("/templates/kolam/field.svg");
+  mask-image: url("/templates/kolam/field.svg");
+  opacity: 0.17;
+  translate: -50% 0;
+}
+
+.ws[data-suite="kolam"] .ws-hero[data-layout="field"] .ws-hero-words {
+  padding-top: calc(var(--fall) + 26px);
+  padding-bottom: 24px;
+}
+
+/* What is left of the screen, and never less than a photograph. */
+.ws[data-suite="kolam"] .ws-hero[data-layout="field"] .ws-hero-photo {
+  height: clamp(230px, calc(100svh - 530px), 460px);
+  border-top: 1px solid var(--accent-line);
+}
+
+.ws[data-suite="kolam"] .ws-names > small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+}
+
+.ws[data-suite="kolam"] .ws-names > small::before,
+.ws[data-suite="kolam"] .ws-names > small::after {
+  content: "";
+  width: clamp(28px, 12cqi, 72px);
+  height: 1px;
+  background: var(--hero-line);
+}
+
+@media (max-width: 899.98px) and (max-height: 700px) and (orientation: portrait) {
+  .ws[data-suite="kolam"] {
+    --swag: 140px;
+  }
+
+  .ws[data-suite="kolam"] .ws-hero[data-layout="field"] .ws-hero-words {
+    padding-top: calc(var(--fall) + 14px);
+  }
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="kolam"] .ws-hero[data-figure="kolam"] {
+    text-align: center;
+  }
+
+  .ws[data-suite="kolam"] > .ws-demo ~ main .ws-hero {
+    --stage: clamp(520px, calc(100svh - var(--header-h) - 38px), 860px);
+  }
+
+  .ws[data-suite="kolam"] .ws-hero[data-figure="kolam"] .ws-hero-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    max-width: none;
+    padding: 0;
+    gap: 0;
+  }
+
+  .ws[data-suite="kolam"] .ws-hero > .ws-rice {
+    top: 54%;
+    left: 25%;
+    width: min(50vw, 800px);
+    translate: -50% -50%;
+  }
+
+  .ws[data-suite="kolam"] .ws-hero[data-figure="kolam"] .ws-hero-photo {
+    align-self: stretch;
+    height: auto;
+    min-height: var(--stage);
+    border-top: 0;
+    border-left: 1px solid var(--accent-line);
+  }
+
+  .ws[data-suite="kolam"] .ws-hero[data-figure="kolam"] .ws-hero-frame {
+    position: absolute;
+    inset: 0;
+    border-radius: 0;
+  }
+
+  .ws[data-suite="kolam"] .ws-hero[data-figure="kolam"] .ws-hero-words {
+    padding: calc(var(--fall) * 0.72) clamp(32px, 4vw, 80px) 24px;
+  }
+
+  .ws[data-suite="kolam"] .ws-hero[data-figure="kolam"] .ws-hero-actions {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 899.98px) and (max-height: 500px) and (orientation: landscape) {
+  .ws[data-suite="kolam"] {
+    --swag: 141px;
+  }
+
+  .ws[data-suite="kolam"] .ws-hero[data-layout="field"] .ws-hero-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  }
+
+  .ws[data-suite="kolam"] .ws-hero[data-layout="field"] .ws-hero-photo {
+    order: 2;
+    height: auto;
+    min-height: clamp(260px, calc(100svh - var(--header-h) - 37px), 420px);
+    border-top: 0;
+    border-left: 1px solid var(--accent-line);
+  }
+
+  .ws[data-suite="kolam"] .ws-hero[data-layout="field"] .ws-hero-frame {
+    position: absolute;
+    inset: 0;
+  }
+
+  .ws[data-suite="kolam"] .ws-hero[data-layout="field"] .ws-hero-words {
+    order: 1;
+    padding: calc(var(--fall) * 0.94) var(--pad) 10px;
+  }
+
+  .ws[data-suite="kolam"] .ws-hero[data-layout="field"] .ws-names {
+    --names-max: 1.875rem;
+  }
+
+  .ws[data-suite="kolam"] .ws-hero[data-layout="field"] .ws-hero-facts {
+    margin-top: 6px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  .ws[data-suite="kolam"] .ws-hero[data-layout="field"] .ws-hero-actions {
+    margin-top: 8px;
+  }
+
+  .ws[data-suite="kolam"] .ws-hero > .ws-rice {
+    left: 27%;
+    width: 50vw;
+  }
+}
+
+/* --- An inner page: the garland over the red floor, and a border of kolam ---------------------------- */
+
+.ws[data-suite="kolam"] main {
+  position: relative;
+}
+
+.ws[data-suite="kolam"] main:has(> .ws-swag) {
+  --band: calc(var(--fall) + 44px);
+}
+
+.ws[data-suite="kolam"] main:has(> .ws-swag)::before,
+.ws[data-suite="kolam"] .ws-card > header::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 0;
+  height: var(--band);
+  background: var(--floor);
+  pointer-events: none;
+}
+
+.ws[data-suite="kolam"] main:has(> .ws-swag)::after,
+.ws[data-suite="kolam"] .ws-fest-grand::after,
+.ws[data-suite="kolam"] .ws-card > header::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--band) - 32px) 0 auto;
+  z-index: 1;
+  height: 24px;
+  border: 0;
+  background: var(--flour);
+  -webkit-mask: url("/templates/kolam/border.svg") 50% 0 / 24px 24px round;
+  mask: url("/templates/kolam/border.svg") 50% 0 / 24px 24px round;
+  opacity: 0.86;
+  pointer-events: none;
+}
+
+.ws[data-suite="kolam"] .ws-crest-row {
+  position: relative;
+  padding-top: calc(var(--fall) + 44px + 26px);
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="kolam"] .ws-crest-row {
+    padding-top: calc(var(--fall) + 44px + 44px);
+  }
+}
+
+/* --- The wedding day: inside the kolam ------------------------------------------------------------------- */
+
+.ws[data-suite="kolam"] .ws-fest-grand {
+  --rice: 520px;
+  --band: calc(var(--fall) + var(--rice) + 32px);
+  overflow: hidden;
+  padding-top: 0;
+  /* The floor is laid in squares, on the turn. */
+  background:
+    linear-gradient(45deg, transparent 49.4%, rgb(30 4 0 / 0.34) 49.5% 50.5%, transparent 50.6%) 50% 0 / 92px 92px,
+    linear-gradient(-45deg, transparent 49.4%, rgb(30 4 0 / 0.34) 49.5% 50.5%, transparent 50.6%) 50% 0 / 92px 92px,
+    radial-gradient(ellipse 110% 640px at 50% 260px, color-mix(in srgb, var(--floor) 78%, #c4684a), var(--floor));
+}
+
+.ws[data-suite="kolam"] .ws-fest-grand::after {
+  display: none;
+}
+
+.ws[data-suite="kolam"] .ws-fest-grand > .ws-rice {
+  top: calc(var(--fall) * 0.62);
+  left: 50%;
+  width: var(--rice);
+  filter: drop-shadow(0 0 1px rgb(255 248 238 / 0.5));
+  translate: -50% 0;
+}
+
+.ws[data-suite="kolam"] .ws-fest-grand > .ws-wrap:first-of-type {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-content: center;
+  min-height: var(--rice);
+  margin-top: calc(var(--fall) * 0.62);
+}
+
+.ws[data-suite="kolam"] .ws-fest-grand .ws-crest {
+  display: none;
+}
+
+.ws[data-suite="kolam"][data-suite][data-festivities] .ws-fest-grand h3 {
+  margin: 0;
+  font-size: 2.5rem;
+  color: var(--flour);
+}
+
+.ws[data-suite="kolam"] .ws-fest-grand h3 small {
+  color: color-mix(in srgb, var(--flour) 82%, #f0b070);
+}
+
+.ws[data-suite="kolam"] .ws-fest-grand > .ws-fest-events {
+  position: relative;
+  margin-top: 24px;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="kolam"] .ws-fest-grand {
+    --rice: 860px;
+  }
+
+  .ws[data-suite="kolam"][data-suite][data-festivities] .ws-fest-grand h3 {
+    font-size: 4.75rem;
+  }
+
+  .ws[data-suite="kolam"] .ws-fest-grand > .ws-fest-events {
+    margin-top: 56px;
+  }
+}
+
+/* --- The reply card ------------------------------------------------------------------------------------------ */
+
+.ws[data-suite="kolam"] .ws-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.ws[data-suite="kolam"] .ws-card > header {
+  --swag: 164px;
+  --fall: calc(var(--swag) * 0.601);
+  --band: 100%;
+  position: relative;
+  isolation: isolate;
+  margin: 0;
+  padding: calc(var(--fall) + 18px) 20px 62px;
+  color: var(--flour);
+}
+
+.ws[data-suite="kolam"] .ws-card > header::after {
+  inset: auto 0 9px;
+}
+
+.ws[data-suite="kolam"] .ws-card > header > :not(.ws-swag) {
+  position: relative;
+  z-index: 2;
+}
+
+.ws[data-suite="kolam"] .ws-card > header .ws-crest {
+  width: 112px;
+  height: 112px;
+  color: var(--flour);
+}
+
+.ws[data-suite="kolam"] .ws-card > header .ws-crest > span,
+.ws[data-suite="kolam"] .ws-card-facts {
+  color: var(--flour);
+}
+
+.ws[data-suite="kolam"] .ws-card-names small {
+  color: var(--deep-thread);
+}
+
+.ws[data-suite="kolam"] .ws-card h1 {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top-color: color-mix(in srgb, var(--flour) 42%, transparent);
+}
+
+.ws[data-suite="kolam"] .ws-card > :not(header) {
+  margin: 0 22px;
+  padding-block: 30px 36px;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="kolam"] .ws-card > header {
+    --swag: 253px;
+    padding: calc(var(--fall) + 24px) 80px 76px;
+  }
+
+  .ws[data-suite="kolam"] .ws-card > header .ws-crest {
+    width: 156px;
+    height: 156px;
+  }
+
+  .ws[data-suite="kolam"] .ws-card > :not(header) {
+    margin: 0 80px;
+    padding-block: 44px 60px;
+  }
+}
+
+/* --- The last screen ------------------------------------------------------------------------------------------- */
+
+.ws[data-suite="kolam"] .ws-reply {
+  padding-top: calc(var(--fall) + 88px);
+}
+
+.ws[data-suite="kolam"] .ws-reply[data-photo="true"]::before {
+  inset: -1px;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--floor) 74%, transparent),
+    color-mix(in srgb, var(--floor) 70%, transparent) 60%,
+    var(--deep)
+  );
+}
