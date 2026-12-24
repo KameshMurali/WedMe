@@ -13,3 +13,12 @@ export function Garland({ corners }: { corners: Corner[] }) {
     </span>
   );
 }
+
+/**
+ * A toran: the string of marigolds, jasmine and mango leaves hung over a doorway
+ * for a wedding (`suite: "toran"`). One length of it, repeated a whole number of
+ * times, so it always ends where it is tied.
+ */
+export function Toran() {
+  return <span className="ws-toran" aria-hidden="true" />;
+}

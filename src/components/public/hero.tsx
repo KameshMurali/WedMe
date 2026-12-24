@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { Air } from "@/components/public/air";
 import { DaysToGo } from "@/components/public/days-to-go";
-import { Garland } from "@/components/public/garland";
+import { Garland, Toran } from "@/components/public/garland";
 import { HeroMedia } from "@/components/public/hero-media";
 import { ShapeOutline } from "@/components/public/hero-shapes";
 import { InvitationCover } from "@/components/public/invitation-cover";
@@ -54,6 +54,7 @@ export function HeroSection({ snapshot, cover }: { snapshot: SiteSnapshot; cover
   const own = hasOwnHeroMedia(snapshot);
   const base = `/${site.slug}`;
   const now = new Date();
+  const suite = suiteFor(snapshot);
 
   const first = textWidthInEms(names.first, theme.headingFontKey);
   const second = names.second ? textWidthInEms(names.second, theme.headingFontKey) : 0;
@@ -80,7 +81,7 @@ export function HeroSection({ snapshot, cover }: { snapshot: SiteSnapshot; cover
           <OpeningArt kind={opening} />
         </InvitationCover>
       ) : null}
-      {suiteFor(snapshot)?.kind === "garland" ? <Garland corners={["top-left", "top-right"]} /> : null}
+      {suite?.kind === "garland" ? <Garland corners={["top-left", "top-right"]} /> : null}
       <div className="ws-hero-inner">
         <div className="ws-hero-photo">
           <div className="ws-hero-frame">
@@ -95,6 +96,7 @@ export function HeroSection({ snapshot, cover }: { snapshot: SiteSnapshot; cover
             />
             {airFalls(air) ? null : <Air kind={air} />}
           </div>
+          {suite?.kind === "toran" ? <Toran /> : null}
           {hero.shape ? <ShapeOutline shape={hero.shape} /> : null}
           {snapshot.ownerPreview && !own ? (
             <p className="ws-owner-hint">Only you see this: add your own photo in Settings.</p>

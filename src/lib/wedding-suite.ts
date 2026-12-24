@@ -5,7 +5,7 @@ import type { SiteSnapshot } from "@/types";
 /** What a design with its own set of stationery needs on each piece of it. */
 export type Suite = {
   // Which set it is. The markup is shared; each is drawn in wedding-suite.css.
-  kind: "monogram" | "garland" | "hairline" | "marquee";
+  kind: "monogram" | "garland" | "hairline" | "marquee" | "toran";
   initials: string;
   // The day that is given the dark ground, as groupByDay() keys it.
   weddingDay: string;

@@ -2262,3 +2262,435 @@
     color: #1b1114;
   }
 }
+
+/* THE TORAN
+   ===========================================================================
+   `suite: "toran"`. A house is ready for a wedding when there are fresh flowers
+   over the door. So every threshold of this site has them: the first screen, the
+   wedding day, the reply card, the last screen and each inner page. Between
+   them, photographs mounted on the wedding silk, and the row of points woven
+   along the edge of it. The garland is a photograph (public/templates/toran);
+   silk, thread and paper are the couple's own palette. */
+
+.ws[data-suite="toran"] {
+  --page: var(--background);
+  --mat: 7px;
+  --gold: var(--accent-line);
+  /* One length, from knot to knot. */
+  --length: 104px;
+  --fall: calc(var(--length) * 1.05);
+  --points: 13px;
+}
+
+.ws[data-suite="toran"] .ws-deep,
+.ws[data-suite="toran"] .ws-card > header {
+  --gold: var(--deep-thread);
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="toran"] {
+    --mat: 12px;
+    --length: 168px;
+    --points: 18px;
+  }
+}
+
+/* --- The garland -------------------------------------------------------------- */
+
+.ws-toran {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  height: calc(var(--fall) * 1.12);
+  background: url("/templates/toran/toran.webp") 0 0 / var(--length) auto round no-repeat;
+  filter: drop-shadow(0 7px 7px rgb(0 0 0 / 0.3));
+  pointer-events: none;
+}
+
+/* It is tied along the top, and the air reaches the rest. */
+@media (prefers-reduced-motion: no-preference) {
+  .ws-toran {
+    inset-inline: -4px;
+    transform-origin: 50% 0;
+    animation: ws-breeze 6s ease-in-out infinite alternate;
+  }
+
+  .ws[data-still="true"] .ws-toran {
+    animation-play-state: paused;
+  }
+
+  @keyframes ws-breeze {
+    from {
+      transform: skewX(-0.7deg);
+    }
+    to {
+      transform: skewX(0.8deg);
+    }
+  }
+}
+
+/* --- The mark --------------------------------------------------------------------- */
+
+.ws-crest-beads {
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 0.01 1.99;
+  opacity: 0.7;
+}
+
+.ws[data-suite="toran"] .ws-crest {
+  width: 118px;
+  height: 118px;
+}
+
+.ws[data-suite="toran"] .ws-invite .ws-crest {
+  width: 136px;
+  height: 136px;
+}
+
+.ws[data-suite="toran"] .ws-crest-row .ws-crest {
+  width: 104px;
+  height: 104px;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="toran"] .ws-crest {
+    width: 164px;
+    height: 164px;
+  }
+
+  .ws[data-suite="toran"] .ws-invite .ws-crest {
+    width: 188px;
+    height: 188px;
+  }
+
+  .ws[data-suite="toran"] .ws-crest-row .ws-crest {
+    width: 132px;
+    height: 132px;
+  }
+}
+
+/* --- The points along the silk ------------------------------------------------------ */
+
+.ws[data-suite="toran"] :is(.ws-hero, .ws-fest-grand)::after,
+.ws[data-suite="toran"] .ws-card > header::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  height: calc(var(--points) + 7px);
+  border: 0;
+  background:
+    linear-gradient(var(--gold), var(--gold)) 0 0 / 100% 1px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) 0 4px / 100% 1px no-repeat,
+    conic-gradient(from 153.4deg at 50% 0, var(--page) 53.2deg, transparent 53.8deg) 50% 100% / var(--points)
+      var(--points) round no-repeat;
+  pointer-events: none;
+}
+
+.ws[data-suite="toran"] .ws-hero {
+  --gold: var(--hero-line);
+}
+
+/* --- The first screen ------------------------------------------------------------------ */
+
+.ws[data-suite="toran"] .ws-hero {
+  /* Tied to the foot of the photograph, so the photograph leaves with it. */
+  --lag: 0%;
+}
+
+.ws[data-suite="toran"] .ws-hero-photo {
+  z-index: 3;
+}
+
+.ws[data-suite="toran"] .ws-hero .ws-toran {
+  top: 100%;
+}
+
+.ws[data-suite="toran"] .ws-hero[data-own="true"] .ws-hero-photo {
+  height: calc(var(--photo-h) - 78px);
+}
+
+.ws[data-suite="toran"] .ws-hero[data-own="true"] .ws-hero-words {
+  padding-block: calc(var(--fall) + 10px) 52px;
+}
+
+/* The design's own picture is a mandap standing empty, and dark inside: the names
+   stand in it. A couple's photograph never has words laid over it. */
+.ws[data-suite="toran"] .ws-hero[data-own="false"] {
+  --photo-h: clamp(430px, calc(100svh - var(--header-h) - 150px), 640px);
+}
+
+.ws[data-suite="toran"] .ws-hero[data-own="false"] .ws-toran {
+  display: none;
+}
+
+.ws[data-suite="toran"] .ws-hero[data-own="false"] .ws-hero-photo {
+  height: var(--photo-h);
+}
+
+.ws[data-suite="toran"] .ws-hero[data-own="false"] .ws-hero-inner {
+  position: relative;
+}
+
+.ws[data-suite="toran"] .ws-hero[data-own="false"] .ws-hero-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, var(--hero-ground), transparent 26%),
+    radial-gradient(ellipse 62% 34% at 50% 44%, rgb(12 6 6 / 0.66), rgb(12 6 6 / 0.4) 60%, transparent);
+  pointer-events: none;
+}
+
+.ws[data-suite="toran"] .ws-hero[data-own="false"] .ws-hero-words {
+  z-index: 4;
+  margin-top: calc(var(--photo-h) * -0.68);
+  padding-block: 0 48px;
+}
+
+.ws[data-suite="toran"] .ws-hero[data-own="false"] .ws-names {
+  text-shadow: 0 2px 18px rgb(0 0 0 / 0.55);
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="toran"] .ws-hero[data-own="true"] .ws-hero-photo {
+    height: calc(var(--stage) - 452px);
+    min-height: 220px;
+  }
+
+  .ws[data-suite="toran"] .ws-hero[data-own="true"] .ws-hero-words {
+    padding-block: calc(var(--fall) + 6px) 62px;
+  }
+
+  .ws[data-suite="toran"] .ws-hero[data-own="false"] .ws-hero-photo {
+    height: var(--stage);
+    min-height: 0;
+  }
+
+  .ws[data-suite="toran"] .ws-hero[data-own="false"] .ws-hero-photo::after {
+    background:
+      linear-gradient(to top, var(--hero-ground), transparent 16%),
+      radial-gradient(ellipse 26% 46% at 50% 54%, rgb(12 6 6 / 0.6), rgb(12 6 6 / 0.34) 62%, transparent);
+  }
+
+  .ws[data-suite="toran"] .ws-hero[data-own="false"] .ws-hero-words {
+    position: absolute;
+    inset: auto 0 0;
+    top: 29%;
+    width: min(100%, 620px);
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  /* One under the other, between the curtains. */
+  .ws[data-suite="toran"] .ws-hero[data-own="false"] .ws-names {
+    font-size: min(clamp(3.25rem, 5.4vw, 5rem), calc(100cqi / var(--names-ems)));
+  }
+
+  .ws[data-suite="toran"] .ws-hero[data-own="false"] .ws-names > * {
+    display: block;
+  }
+
+  .ws[data-suite="toran"] .ws-hero[data-own="false"] .ws-names > small {
+    margin-inline: 0;
+  }
+
+  .ws[data-suite="toran"] .ws-hero[data-own="false"] :is(.ws-hero-facts, .ws-hero-actions) {
+    margin-top: 22px;
+  }
+}
+
+/* A phone held sideways: beside each other, or the names are under the fold. */
+@media (max-width: 899.98px) and (max-height: 500px) and (orientation: landscape) {
+  .ws[data-suite="toran"] .ws-hero[data-own="true"] .ws-hero-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .ws[data-suite="toran"] .ws-hero[data-own="true"] .ws-hero-photo {
+    order: 2;
+    height: auto;
+    min-height: 250px;
+  }
+
+  .ws[data-suite="toran"] .ws-hero .ws-toran {
+    --length: 74px;
+    display: none;
+  }
+
+  .ws[data-suite="toran"] .ws-hero[data-own="true"] .ws-hero-words {
+    padding-block: 14px 34px;
+  }
+
+  .ws[data-suite="toran"] .ws-hero[data-own="false"] {
+    --photo-h: 330px;
+  }
+
+  .ws[data-suite="toran"] .ws-hero[data-own="false"] .ws-hero-words {
+    margin-top: -292px;
+    padding-bottom: 34px;
+  }
+
+  .ws[data-suite="toran"] .ws-hero .ws-names {
+    --names-max: 2.625rem;
+  }
+
+  .ws[data-suite="toran"] .ws-hero .ws-hero-facts {
+    margin-top: 8px;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+
+  .ws[data-suite="toran"] .ws-hero .ws-hero-actions {
+    margin-top: 10px;
+  }
+
+  .ws[data-suite="toran"] .ws-btn-hero.ws-btn {
+    min-height: 44px;
+  }
+}
+
+/* --- An inner page: through the same door -------------------------------------------------- */
+
+.ws[data-suite="toran"] main {
+  position: relative;
+}
+
+.ws[data-suite="toran"] main > .ws-toran {
+  --length: 92px;
+  filter: drop-shadow(0 5px 5px rgb(60 20 10 / 0.2));
+}
+
+.ws[data-suite="toran"] .ws-crest-row {
+  padding-top: 122px;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="toran"] main > .ws-toran {
+    --length: 138px;
+  }
+
+  .ws[data-suite="toran"] .ws-crest-row {
+    padding-top: 176px;
+  }
+}
+
+/* --- Photographs, on silk ---------------------------------------------------------------------- */
+
+.ws[data-suite="toran"] :is(.ws-event-image, .ws-chapter-image) {
+  border-color: var(--deep);
+}
+
+.ws[data-suite="toran"] .ws-section[data-section="story"] .ws-chapter-image {
+  border-color: var(--deep);
+}
+
+/* The thread inside the silk. */
+.ws[data-suite="toran"] :is(.ws-event-image, .ws-chapter-image)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--deep-thread) 80%, transparent);
+  pointer-events: none;
+}
+
+.ws[data-suite="toran"] .ws-wall li {
+  border-width: 0;
+}
+
+/* --- The wedding day -------------------------------------------------------------------------------- */
+
+.ws[data-suite="toran"] .ws-fest-grand {
+  overflow: hidden;
+  padding-block: calc(var(--fall) + 34px) 92px;
+  background:
+    radial-gradient(ellipse 90% 460px at 50% 0, color-mix(in srgb, var(--deep-thread) 17%, transparent), transparent),
+    var(--deep);
+}
+
+.ws[data-suite="toran"] .ws-fest-grand h3 small {
+  color: var(--deep-thread);
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="toran"] .ws-fest-grand {
+    padding-block: calc(var(--fall) + 56px) 148px;
+  }
+}
+
+/* --- The reply card: silk above, paper below --------------------------------------------------------- */
+
+.ws[data-suite="toran"] .ws-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.ws[data-suite="toran"] .ws-card > header {
+  position: relative;
+  margin: 0;
+  padding: calc(var(--fall) + 22px) 20px 48px;
+  color: var(--deep-ink);
+  background:
+    radial-gradient(ellipse 100% 320px at 50% 0, color-mix(in srgb, var(--deep-thread) 18%, transparent), transparent),
+    var(--deep);
+}
+
+.ws[data-suite="toran"] .ws-card > header::after {
+  --page: var(--surface);
+}
+
+.ws[data-suite="toran"] .ws-card > header .ws-crest {
+  color: var(--deep-thread);
+}
+
+.ws[data-suite="toran"] .ws-card > header .ws-crest > span,
+.ws[data-suite="toran"] .ws-card-facts {
+  color: var(--deep-ink);
+}
+
+.ws[data-suite="toran"] .ws-card-names small {
+  color: var(--deep-thread);
+}
+
+.ws[data-suite="toran"] .ws-card h1 {
+  margin-top: 22px;
+  padding-top: 22px;
+  border-top-color: color-mix(in srgb, var(--deep-thread) 60%, transparent);
+}
+
+.ws[data-suite="toran"] .ws-card > :not(header) {
+  margin: 0 22px;
+  padding-block: 30px 36px;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="toran"] .ws-card > header {
+    --length: 126px;
+    padding: calc(var(--fall) + 34px) 80px 68px;
+  }
+
+  .ws[data-suite="toran"] .ws-card > :not(header) {
+    margin: 0 80px;
+    padding-block: 44px 60px;
+  }
+}
+
+/* --- The last screen ------------------------------------------------------------------------------------ */
+
+.ws[data-suite="toran"] .ws-reply {
+  padding-top: calc(var(--fall) + 72px);
+}
+
+.ws[data-suite="toran"] .ws-reply::after {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="toran"] .ws-reply {
+    padding-top: calc(var(--fall) + 104px);
+  }
+}

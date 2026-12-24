@@ -71,7 +71,9 @@ type TemplateRegistryEntry = {
     //   hairline  fine gold rules that cross at the corners, and nothing else
     //   marquee   a lens ring round the initials with light across it, each
     //             celebration a film poster, the wedding day on a lit set
-    suite?: "monogram" | "garland" | "hairline" | "marquee";
+    //   toran     marigolds strung over every doorway: the opening, the wedding
+    //             day, the reply card; a lotus ring round the initials
+    suite?: "monogram" | "garland" | "hairline" | "marquee" | "toran";
     // A photograph behind the wedding day's name. The words stand on its middle,
     // so the picture has to be dark there.
     scene?: { photo: string; focus: string };
@@ -308,17 +310,17 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     key: "traditional-celebration",
     tier: "free",
     name: "Traditional Celebration",
-    description: "Marigold swags hung across the top of a dark, lamp-lit page, with your names in a classical serif.",
+    description: "A lamp-lit mandap hung with silk and marigolds, and a fresh garland over every doorway after it.",
     mood: "Festive heritage",
     previewGradient: "linear-gradient(135deg, #fff6ec 0%, #f4d8b2 45%, #c45d24 100%)",
     heroVariant: "celebration",
     hero: {
       layout: "canopy",
       ground: "primary",
-      photo: "/templates/hero/traditional-celebration.webp",
-      focus: "50% 0%",
+      photo: "/templates/hero/traditional-celebration-mandap.webp",
+      focus: "50% 40%",
     },
-    body: { festivities: "pair" },
+    body: { festivities: "pair", suite: "toran", deep: "rich" },
     chromeStyle: "radiant",
     cardVariant: "shadow",
     navigationVariant: "underline",
@@ -326,12 +328,12 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       paletteKey: "saffron",
       headingFontKey: "display",
       bodyFontKey: "body",
-      primaryColor: "#7a3417",
+      primaryColor: "#7b1e26",
       accentColor: "#c08a45",
       backgroundColor: "#fff7ef",
       surfaceColor: "#fffdf8",
-      textColor: "#341b14",
-      mutedColor: "#7d5b4d",
+      textColor: "#351619",
+      mutedColor: "#7a5750",
       borderRadius: "3px",
       buttonVariant: "solid",
       shadowStyle: "card",
