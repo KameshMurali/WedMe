@@ -85,7 +85,9 @@ type TemplateRegistryEntry = {
     //             wedding day whole, over the other pages by half
     //   moongate  the round gate of a Chinese garden, carved and gilded: the couple
     //             through it, the wedding day's name on the moon inside it
-    suite?: "monogram" | "garland" | "hairline" | "marquee" | "toran" | "lamps" | "fresco" | "pearls" | "tracery" | "moongate";
+    //   lattice   a wall of pierced gypsum, as in the old houses of the Gulf: pale by
+    //             day on the first screen, dark with the light behind it after that
+    suite?: "monogram" | "garland" | "hairline" | "marquee" | "toran" | "lamps" | "fresco" | "pearls" | "tracery" | "moongate" | "lattice";
     // A photograph behind the wedding day's name. The words stand on its middle,
     // so the picture has to be dark there.
     scene?: { photo: string; focus: string };
@@ -614,7 +616,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     key: "desert-neutral",
     tier: "premium",
     name: "Desert Neutral",
-    description: "A stepped doorway on warm sand, oud brown and muted brass, for Khaleeji and wider Arabic celebrations.",
+    description: "A stepped doorway in a wall of carved gypsum, oud brown and brass, for Khaleeji and wider Arabic celebrations.",
     mood: "Arabic understatement",
     previewGradient: "linear-gradient(135deg, #fdfaf5 0%, #e6d7c1 45%, #6f5137 100%)",
     heroVariant: "editorial",
@@ -622,10 +624,10 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       layout: "threshold",
       ground: "sand",
       shape: "stepped",
-      photo: "/templates/hero/desert-neutral.webp",
-      focus: "51% 50%",
+      photo: "/templates/hero/desert-neutral-majlis.webp",
+      focus: "50% 62%",
     },
-    body: { festivities: "alternate" },
+    body: { festivities: "alternate", suite: "lattice", deep: "rich" },
     chromeStyle: "horizon",
     cardVariant: "glass",
     navigationVariant: "ghost",
@@ -640,7 +642,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       textColor: "#241a12",
       mutedColor: "#7a6a58",
       borderRadius: "3px",
-      buttonVariant: "outline",
+      buttonVariant: "solid",
       shadowStyle: "card",
     },
     supportedSections: [

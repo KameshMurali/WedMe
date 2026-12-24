@@ -64,6 +64,10 @@ const ARCH_FOOT = "M40 118H57M103 118H120M34 124H126M27 131H133";
 // One of the twelve lights of a rose window, its cusped head towards the rim.
 const LIGHT = "M73.6 40.4L70 20.6A6.4 6.4 0 0 1 74.6 13.4Q78 12.2 80 9.6Q82 12.2 85.4 13.4A6.4 6.4 0 0 1 90 20.6L86.4 40.4";
 
+// The ten-pointed star that the lattice is cut from: one line, laid over and over itself.
+const DECAGRAM = "M80.0 5.0L151.3 103.2L35.9 140.7L35.9 19.3L151.3 56.8L80.0 155.0L8.7 56.8L124.1 19.3L124.1 140.7L8.7 103.2Z";
+const DECAGON = "M80.0 5.0L124.1 19.3L151.3 56.8L151.3 103.2L124.1 140.7L80.0 155.0L35.9 140.7L8.7 103.2L8.7 56.8L35.9 19.3Z";
+
 // A plum blossom, which flowers in the snow: five petals, and a second line inside.
 const BLOSSOM = "M47.1 34.7A34.5 34.5 0 0 1 112.9 34.7A34.5 34.5 0 0 1 133.3 97.3A34.5 34.5 0 0 1 80.0 136.0A34.5 34.5 0 0 1 26.7 97.3A34.5 34.5 0 0 1 47.1 34.7Z";
 const BLOSSOM_INNER = "M50.3 39.1A31.3 31.3 0 0 1 109.7 39.1A31.3 31.3 0 0 1 128.0 95.6A31.3 31.3 0 0 1 80.0 130.5A31.3 31.3 0 0 1 32.0 95.6A31.3 31.3 0 0 1 50.3 39.1Z";
@@ -146,6 +150,17 @@ export function Crest({ suite, className }: { suite: Suite; className?: string }
           <path className="ws-crest-rule" d={ARCH_LINE(ARCH.r)} />
           <path className="ws-crest-rule ws-crest-rule-inner" d={ARCH_LINE(ARCH.r - 5)} />
           <path className="ws-crest-rule" d={ARCH_FOOT} />
+        </svg>
+        <span>{initials}</span>
+      </span>
+    );
+  }
+  if (kind === "lattice") {
+    return (
+      <span className={className ? `ws-crest ${className}` : "ws-crest"} aria-hidden="true">
+        <svg viewBox="0 0 160 160" fill="none">
+          <path className="ws-crest-rule" d={DECAGRAM} />
+          <path className="ws-crest-rule ws-crest-rule-inner" d={DECAGON} />
         </svg>
         <span>{initials}</span>
       </span>

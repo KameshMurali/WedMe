@@ -169,7 +169,14 @@ export const LIVING_SCENES: Record<string, LivingScene> = {
   "/templates/hero/chapel-ivory-aisle.webp": { cloud: 0.2, rays: 0.3 },
   // The lanterns along the eaves, and the candles on the tea table.
   "/templates/hero/crimson-gold-courtyard.webp": { fire: 0.7, cloud: 0.08 },
-  "/templates/hero/desert-neutral.webp": { fire: 0.9 },
+  // The lanterns, and the palms either side of the wind tower.
+  "/templates/hero/desert-neutral-majlis.webp": {
+    sway: [
+      { zone: [0.13, 0.24, 0.42, 0.44], from: [0.27, 0.42], amount: 0.003, speed: 0.6 },
+      { zone: [0.58, 0.24, 0.87, 0.44], from: [0.73, 0.42], amount: 0.003, speed: 0.7 },
+    ],
+    fire: 0.7,
+  },
   "/templates/hero/kolam-blush-light.webp": {
     sway: [{ zone: [0.6, -0.1, 0.9, 0.42], from: [0.76, 0.6], amount: 0.008, speed: 0.8 }],
     fire: 0.7,

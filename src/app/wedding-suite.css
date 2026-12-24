@@ -3554,7 +3554,7 @@
 
 /* --- Photographs: each at a window of the house ------------------------------------------------- */
 
-.ws:is([data-suite="fresco"], [data-suite="pearls"], [data-suite="tracery"], [data-suite="moongate"])[data-suite][data-festivities] .ws-fest-events .ws-event-image {
+.ws:is([data-suite="fresco"], [data-suite="pearls"], [data-suite="tracery"], [data-suite="moongate"], [data-suite="lattice"])[data-suite][data-festivities] .ws-fest-events .ws-event-image {
   aspect-ratio: 9 / 10;
   max-width: 480px;
   margin: 0 auto 26px;
@@ -3564,7 +3564,7 @@
   mask: var(--window) 50% 50% / 100% 100% no-repeat;
 }
 
-.ws:is([data-suite="fresco"], [data-suite="pearls"], [data-suite="tracery"], [data-suite="moongate"]) .ws-event-image::after {
+.ws:is([data-suite="fresco"], [data-suite="pearls"], [data-suite="tracery"], [data-suite="moongate"], [data-suite="lattice"]) .ws-event-image::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -3574,14 +3574,14 @@
 }
 
 @media (min-width: 900px) {
-  .ws:is([data-suite="fresco"], [data-suite="pearls"], [data-suite="tracery"], [data-suite="moongate"])[data-suite][data-festivities] .ws-fest-events .ws-event-image {
+  .ws:is([data-suite="fresco"], [data-suite="pearls"], [data-suite="tracery"], [data-suite="moongate"], [data-suite="lattice"])[data-suite][data-festivities] .ws-fest-events .ws-event-image {
     width: min(100%, 560px, 64svh);
     max-width: none;
     margin: 0 auto;
     aspect-ratio: 4 / 5;
   }
 
-  .ws:is([data-suite="fresco"], [data-suite="pearls"], [data-suite="tracery"], [data-suite="moongate"])[data-festivities] .ws-fest-events article[data-image="true"][data-image] {
+  .ws:is([data-suite="fresco"], [data-suite="pearls"], [data-suite="tracery"], [data-suite="moongate"], [data-suite="lattice"])[data-festivities] .ws-fest-events article[data-image="true"][data-image] {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     max-width: 1120px;
     margin-inline: auto;
@@ -3909,15 +3909,15 @@
   margin-top: 66px;
 }
 
-.ws:is([data-suite="pearls"], [data-suite="tracery"], [data-suite="moongate"]) .ws-names > small {
+.ws:is([data-suite="pearls"], [data-suite="tracery"], [data-suite="moongate"], [data-suite="lattice"]) .ws-names > small {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.6em;
 }
 
-.ws:is([data-suite="pearls"], [data-suite="tracery"], [data-suite="moongate"]) .ws-names > small::before,
-.ws:is([data-suite="pearls"], [data-suite="tracery"], [data-suite="moongate"]) .ws-names > small::after {
+.ws:is([data-suite="pearls"], [data-suite="tracery"], [data-suite="moongate"], [data-suite="lattice"]) .ws-names > small::before,
+.ws:is([data-suite="pearls"], [data-suite="tracery"], [data-suite="moongate"], [data-suite="lattice"]) .ws-names > small::after {
   content: "";
   width: clamp(28px, 12cqi, 72px);
   height: 1px;
@@ -3925,7 +3925,7 @@
 }
 
 @media (min-width: 900px) {
-  .ws:is([data-suite="pearls"], [data-suite="tracery"], [data-suite="moongate"]) > .ws-demo ~ main .ws-hero {
+  .ws:is([data-suite="pearls"], [data-suite="tracery"], [data-suite="moongate"], [data-suite="lattice"]) > .ws-demo ~ main .ws-hero {
     --stage: clamp(520px, calc(100svh - var(--header-h) - 38px), 860px);
   }
 
@@ -3946,7 +3946,7 @@
     padding-top: 48px;
   }
 
-  .ws:is([data-suite="pearls"], [data-suite="tracery"], [data-suite="moongate"]) .ws-hero[data-layout="threshold"] .ws-hero-actions.ws-hero-actions {
+  .ws:is([data-suite="pearls"], [data-suite="tracery"], [data-suite="moongate"], [data-suite="lattice"]) .ws-hero[data-layout="threshold"] .ws-hero-actions.ws-hero-actions {
     justify-content: center;
   }
 }
@@ -3990,7 +3990,7 @@
     margin-top: 8px;
   }
 
-  .ws:is([data-suite="pearls"], [data-suite="tracery"], [data-suite="moongate"]) .ws-btn-hero.ws-btn {
+  .ws:is([data-suite="pearls"], [data-suite="tracery"], [data-suite="moongate"], [data-suite="lattice"]) .ws-btn-hero.ws-btn {
     min-height: 44px;
   }
 }
@@ -4084,7 +4084,7 @@
     var(--deep);
 }
 
-.ws:is([data-suite="pearls"], [data-suite="tracery"], [data-suite="moongate"]) .ws-fest-grand::after {
+.ws:is([data-suite="pearls"], [data-suite="tracery"], [data-suite="moongate"], [data-suite="lattice"]) .ws-fest-grand::after {
   display: none;
 }
 
@@ -4093,7 +4093,7 @@
   z-index: 1;
 }
 
-.ws:is([data-suite="pearls"], [data-suite="tracery"], [data-suite="moongate"]) .ws-fest-grand h3 small {
+.ws:is([data-suite="pearls"], [data-suite="tracery"], [data-suite="moongate"], [data-suite="lattice"]) .ws-fest-grand h3 small {
   color: var(--deep-thread);
 }
 
@@ -4136,20 +4136,20 @@
   color: var(--deep-thread);
 }
 
-.ws:is([data-suite="pearls"], [data-suite="tracery"], [data-suite="moongate"]) .ws-card > header .ws-crest > span {
+.ws:is([data-suite="pearls"], [data-suite="tracery"], [data-suite="moongate"], [data-suite="lattice"]) .ws-card > header .ws-crest > span {
   font-size: 1.125rem;
 }
 
-.ws:is([data-suite="pearls"], [data-suite="tracery"], [data-suite="moongate"]) .ws-card > header .ws-crest > span,
-.ws:is([data-suite="pearls"], [data-suite="tracery"], [data-suite="moongate"]) .ws-card-facts {
+.ws:is([data-suite="pearls"], [data-suite="tracery"], [data-suite="moongate"], [data-suite="lattice"]) .ws-card > header .ws-crest > span,
+.ws:is([data-suite="pearls"], [data-suite="tracery"], [data-suite="moongate"], [data-suite="lattice"]) .ws-card-facts {
   color: var(--deep-ink);
 }
 
-.ws:is([data-suite="pearls"], [data-suite="tracery"], [data-suite="moongate"]) .ws-card-names small {
+.ws:is([data-suite="pearls"], [data-suite="tracery"], [data-suite="moongate"], [data-suite="lattice"]) .ws-card-names small {
   color: var(--deep-thread);
 }
 
-.ws:is([data-suite="pearls"], [data-suite="tracery"], [data-suite="moongate"]) .ws-card h1 {
+.ws:is([data-suite="pearls"], [data-suite="tracery"], [data-suite="moongate"], [data-suite="lattice"]) .ws-card h1 {
   margin-top: 22px;
   padding-top: 22px;
   border-top-color: color-mix(in srgb, var(--deep-thread) 60%, transparent);
@@ -4171,7 +4171,7 @@
     height: 160px;
   }
 
-  .ws:is([data-suite="pearls"], [data-suite="tracery"], [data-suite="moongate"]) .ws-card > header .ws-crest > span {
+  .ws:is([data-suite="pearls"], [data-suite="tracery"], [data-suite="moongate"], [data-suite="lattice"]) .ws-card > header .ws-crest > span {
     font-size: 1.5rem;
   }
 
@@ -4183,7 +4183,7 @@
 
 /* --- The last screen ---------------------------------------------------------------------------------------- */
 
-.ws:is([data-suite="pearls"], [data-suite="tracery"], [data-suite="moongate"]) .ws-reply::after {
+.ws:is([data-suite="pearls"], [data-suite="tracery"], [data-suite="moongate"], [data-suite="lattice"]) .ws-reply::after {
   display: none;
 }
 
@@ -4987,6 +4987,470 @@
     to bottom,
     color-mix(in srgb, var(--dark) 78%, transparent),
     color-mix(in srgb, var(--dark) 70%, transparent) 60%,
+    var(--deep)
+  );
+}
+
+/* THE LATTICE
+   ===========================================================================
+   `suite: "lattice"`. The old houses of the Gulf are shaded by walls of pierced
+   gypsum, and after dark every one of them is lit from inside. So the couple are
+   seen by day through a doorway in such a wall; the wedding day, the reply card
+   and the head of every other page are the same wall at night, with the lamps
+   behind it. One tile of it is a photograph (public/templates/gypsum), and the
+   light is ours. */
+
+.ws[data-suite="lattice"] {
+  --mat: 6px;
+  --gold: var(--accent-line);
+  --window: url("/templates/gypsum/window.svg");
+  --keyline: url("/templates/gypsum/keyline.svg");
+  /* One repeat of the pattern, and how deep a band of it is. */
+  --tile: 118px;
+  --band: 150px;
+  --night: color-mix(in srgb, var(--deep) 62%, #0c0603);
+}
+
+.ws[data-suite="lattice"] :is(.ws-deep, .ws-card > header) {
+  --gold: var(--deep-thread);
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="lattice"] {
+    --mat: 10px;
+    --tile: 176px;
+    --band: 214px;
+  }
+}
+
+.ws-lattice {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 0;
+  height: var(--band);
+  overflow: hidden;
+  background: var(--night);
+  pointer-events: none;
+}
+
+.ws-lattice::before,
+.ws-lattice::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+/* The lamps behind. */
+.ws-lattice::before {
+  background: radial-gradient(
+    ellipse 62% 120% at 50% 100%,
+    #ffdf9e,
+    #f3a94c 34%,
+    rgb(176 92 32 / 0.72) 62%,
+    rgb(60 28 12 / 0) 100%
+  );
+}
+
+/* The wall in front of them, in its own shadow. */
+.ws-lattice::after {
+  background: url("/templates/gypsum/lattice.webp") calc(50% + var(--tile) * 0.5) 50% / var(--tile) repeat;
+  filter: brightness(0.34) sepia(0.45) saturate(1.5);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ws-lattice::before {
+    animation: ws-lamplight 6.5s ease-in-out infinite alternate;
+  }
+
+  .ws[data-still="true"] .ws-lattice::before {
+    animation-play-state: paused;
+  }
+
+  @keyframes ws-lamplight {
+    0% {
+      opacity: 0.74;
+    }
+    38% {
+      opacity: 0.95;
+    }
+    55% {
+      opacity: 0.86;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+}
+
+/* --- The mark: the star the pattern is cut from -------------------------------------------- */
+
+.ws[data-suite="lattice"] .ws-crest {
+  width: 122px;
+  height: 122px;
+}
+
+.ws[data-suite="lattice"] .ws-crest .ws-crest-rule {
+  stroke-linejoin: miter;
+}
+
+.ws[data-suite="lattice"] .ws-crest > span {
+  font-size: 1.0625rem;
+  letter-spacing: 0;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="lattice"] .ws-crest {
+    width: 172px;
+    height: 172px;
+  }
+
+  .ws[data-suite="lattice"] .ws-crest > span {
+    font-size: 1.5rem;
+  }
+}
+
+/* --- The first screen: a doorway in the wall, by day ------------------------------------------ */
+
+.ws[data-suite="lattice"] .ws-hero[data-layout="threshold"] {
+  --lag: 0%;
+  --photo-h: clamp(214px, calc(100svh - 428px), 112vw);
+  /* The plaster round the doorway, and the doorway. */
+  --jamb: 13px;
+  --door: min(calc(var(--photo-h) - 34px), 98vw);
+}
+
+.ws[data-suite="lattice"] .ws-hero[data-layout="threshold"] .ws-hero-photo {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  height: var(--photo-h);
+  margin: 0;
+  aspect-ratio: auto;
+  border-bottom: 5px solid #e9dcc5;
+  box-shadow: 0 1px 0 var(--accent-line);
+}
+
+.ws[data-suite="lattice"] .ws-hero .ws-lattice {
+  z-index: -2;
+  height: 100%;
+  background: #b98652;
+}
+
+.ws[data-suite="lattice"] .ws-hero .ws-lattice::before {
+  background: linear-gradient(to bottom, #8fa3b4, #d9a77a 42%, #c98449 78%, #a9683a);
+  animation: none;
+}
+
+.ws[data-suite="lattice"] .ws-hero .ws-lattice::after {
+  background-position: 50% 0;
+  filter: none;
+}
+
+/* The doorway stands on the floor, with a frame of plain plaster. */
+.ws[data-suite="lattice"] .ws-hero[data-layout="threshold"] .ws-hero-frame {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: calc(var(--door) * 0.8);
+  height: var(--door);
+  translate: -50% 0;
+}
+
+.ws[data-suite="lattice"] .ws-hero-photo::before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  z-index: -1;
+  width: calc(var(--door) * 0.8 + var(--jamb) * 2);
+  height: calc(var(--door) + var(--jamb));
+  background: linear-gradient(100deg, #f8efdf, #e9dabf 60%, #d9c5a2);
+  clip-path: polygon(0 100%, 0 12%, 9% 12%, 9% 6%, 18% 6%, 18% 0, 82% 0, 82% 6%, 91% 6%, 91% 12%, 100% 12%, 100% 100%);
+  translate: -50% 0;
+}
+
+.ws[data-suite="lattice"] .ws-hero .ws-outline {
+  inset: auto auto 0 50%;
+  width: calc(var(--door) * 0.8);
+  height: var(--door);
+  translate: -50% 0;
+  stroke: #9c7440;
+  stroke-width: 0.5;
+}
+
+.ws[data-suite="lattice"] .ws-hero[data-layout="threshold"] .ws-film-toggle {
+  right: 8%;
+  bottom: 18px;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="lattice"] .ws-hero[data-layout="threshold"] {
+    --jamb: 24px;
+    --door: min(calc(var(--stage) - 76px), 54vw);
+    text-align: center;
+  }
+
+  .ws[data-suite="lattice"] .ws-hero[data-layout="threshold"] .ws-hero-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+    max-width: none;
+    padding: 0;
+    gap: 0;
+  }
+
+  .ws[data-suite="lattice"] .ws-hero[data-layout="threshold"] .ws-hero-photo {
+    align-self: stretch;
+    order: 3;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    min-height: var(--stage);
+    border: 0;
+    box-shadow: -1px 0 0 var(--accent-line);
+  }
+
+  .ws[data-suite="lattice"] .ws-hero[data-layout="threshold"] .ws-hero-words.ws-hero-words {
+    order: 1;
+    padding: 40px clamp(32px, 4vw, 80px);
+  }
+}
+
+@media (max-width: 899.98px) and (max-height: 500px) and (orientation: landscape) {
+  .ws[data-suite="lattice"] .ws-hero[data-layout="threshold"] {
+    --photo-h: clamp(250px, calc(100svh - var(--header-h) - 37px), 420px);
+    --door: calc(var(--photo-h) - 34px);
+  }
+
+  .ws[data-suite="lattice"] .ws-hero[data-layout="threshold"] .ws-hero-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .ws[data-suite="lattice"] .ws-hero[data-layout="threshold"] .ws-hero-photo {
+    order: 2;
+  }
+
+  .ws[data-suite="lattice"] .ws-hero[data-layout="threshold"] .ws-hero-words {
+    order: 1;
+    padding: 12px var(--pad);
+  }
+
+  .ws[data-suite="lattice"] .ws-hero[data-layout="threshold"] .ws-names {
+    --names-max: 2.375rem;
+  }
+
+  .ws[data-suite="lattice"] .ws-hero[data-layout="threshold"] .ws-hero-facts {
+    margin-top: 8px;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+
+  .ws[data-suite="lattice"] .ws-hero[data-layout="threshold"] .ws-hero-actions {
+    margin-top: 10px;
+  }
+}
+
+/* --- An inner page: under the lit wall ----------------------------------------------------------- */
+
+.ws[data-suite="lattice"] main {
+  position: relative;
+}
+
+.ws[data-suite="lattice"] :is(main, .ws-reply) > .ws-lattice {
+  border-bottom: 1px solid var(--deep-thread);
+}
+
+.ws[data-suite="lattice"] main > .ws-lattice {
+  box-shadow: 0 5px 0 var(--background), 0 6px 0 var(--accent-line);
+}
+
+/* The mark, on a plaque let into the wall. */
+.ws[data-suite="lattice"] .ws-crest-row {
+  position: relative;
+  z-index: 2;
+  padding-top: calc(var(--band) - 74px);
+}
+
+.ws[data-suite="lattice"] .ws-crest-row .ws-crest {
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  background: var(--background);
+  box-shadow: 0 0 0 1px var(--accent-line), 0 0 0 6px var(--background), 0 0 0 7px var(--accent-line);
+}
+
+.ws[data-suite="lattice"] .ws-crest-row .ws-crest > span {
+  font-size: 1.125rem;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="lattice"] .ws-crest-row {
+    padding-top: calc(var(--band) - 98px);
+  }
+
+  .ws[data-suite="lattice"] .ws-crest-row .ws-crest {
+    width: 176px;
+    height: 176px;
+  }
+
+  .ws[data-suite="lattice"] .ws-crest-row .ws-crest > span {
+    font-size: 1.5rem;
+  }
+}
+
+/* --- The wedding day: the whole wall alight, and its name in the doorway ------------------------------ */
+
+.ws[data-suite="lattice"] .ws-fest-grand {
+  --band: 470px;
+  --niche: 392px;
+  overflow: hidden;
+  padding-top: 0;
+  background: var(--deep);
+}
+
+.ws[data-suite="lattice"] .ws-fest-grand > .ws-lattice {
+  border-bottom: 1px solid var(--deep-thread);
+  box-shadow: 0 5px 0 var(--deep), 0 6px 0 var(--deep-thread);
+}
+
+.ws[data-suite="lattice"] .ws-fest-grand > .ws-lattice::before {
+  background: radial-gradient(
+    ellipse 90% 84% at 50% 62%,
+    #ffe2a6,
+    #f3a94c 42%,
+    rgb(176 92 32 / 0.78) 70%,
+    rgb(60 28 12 / 0.1) 100%
+  );
+}
+
+.ws[data-suite="lattice"] .ws-fest-grand > .ws-wrap:first-of-type {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  box-sizing: border-box;
+  width: min(calc(var(--niche) * 0.8), calc(100% - 56px));
+  height: var(--niche);
+  margin: calc(var(--band) - var(--niche)) auto 56px;
+  padding: 36px 20px 20px;
+  background: var(--deep);
+  clip-path: polygon(0 100%, 0 12%, 9% 12%, 9% 6%, 18% 6%, 18% 0, 82% 0, 82% 6%, 91% 6%, 91% 12%, 100% 12%, 100% 100%);
+}
+
+.ws[data-suite="lattice"] .ws-fest-grand > .ws-wrap:first-of-type::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--keyline) 50% 50% / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+.ws[data-suite="lattice"][data-suite][data-festivities] .ws-fest-grand h3 {
+  margin: 14px auto 0;
+  text-align: center;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="lattice"] .ws-fest-grand {
+    --band: 600px;
+    --niche: 512px;
+  }
+
+  .ws[data-suite="lattice"] .ws-fest-grand > .ws-lattice::before {
+    background: radial-gradient(
+      ellipse 52% 92% at 50% 58%,
+      #ffe2a6,
+      #f3a94c 42%,
+      rgb(176 92 32 / 0.78) 70%,
+      rgb(60 28 12 / 0.1) 100%
+    );
+  }
+
+  .ws[data-suite="lattice"] .ws-fest-grand > .ws-wrap:first-of-type {
+    width: calc(var(--niche) * 0.82);
+    margin-bottom: 96px;
+  }
+}
+
+/* --- The reply card: the wall above, paper below --------------------------------------------------------- */
+
+.ws[data-suite="lattice"] .ws-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.ws[data-suite="lattice"] .ws-card > header {
+  --band: 132px;
+  position: relative;
+  isolation: isolate;
+  margin: 0;
+  padding: calc(var(--band) - 58px) 20px 40px;
+  color: var(--deep-ink);
+  background: var(--deep);
+  border-bottom: 1px solid var(--deep-thread);
+  box-shadow: 0 5px 0 var(--surface), 0 6px 0 var(--accent-line);
+}
+
+.ws[data-suite="lattice"] .ws-card > header > .ws-lattice {
+  border-bottom: 1px solid var(--deep-thread);
+}
+
+.ws[data-suite="lattice"] .ws-card > header > :not(.ws-lattice) {
+  position: relative;
+  z-index: 2;
+}
+
+.ws[data-suite="lattice"] .ws-card > header .ws-crest {
+  width: 116px;
+  height: 116px;
+  margin-bottom: 22px;
+  border-radius: 50%;
+  color: var(--deep-thread);
+  background: var(--deep);
+  box-shadow: 0 0 0 1px var(--deep-thread), 0 0 0 5px var(--deep), 0 0 0 6px var(--deep-thread);
+}
+
+.ws[data-suite="lattice"] .ws-card > :not(header) {
+  margin: 0 22px;
+  padding-block: 34px 36px;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="lattice"] .ws-card > header {
+    --band: 210px;
+    padding: calc(var(--band) - 82px) 80px 60px;
+  }
+
+  .ws[data-suite="lattice"] .ws-card > header .ws-crest {
+    width: 164px;
+    height: 164px;
+    margin-bottom: 30px;
+  }
+
+  .ws[data-suite="lattice"] .ws-card > :not(header) {
+    margin: 0 80px;
+    padding-block: 48px 60px;
+  }
+}
+
+/* --- The last screen ----------------------------------------------------------------------------------------- */
+
+.ws[data-suite="lattice"] .ws-reply {
+  padding-top: calc(var(--band) + 72px);
+}
+
+.ws[data-suite="lattice"] .ws-reply > .ws-lattice {
+  z-index: 1;
+}
+
+.ws[data-suite="lattice"] .ws-reply[data-photo="true"]::before {
+  inset: -1px;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--night) 72%, transparent),
+    color-mix(in srgb, var(--night) 72%, transparent) 60%,
     var(--deep)
   );
 }

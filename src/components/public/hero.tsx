@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { Air } from "@/components/public/air";
 import { DaysToGo } from "@/components/public/days-to-go";
-import { Garland, MoonGate, PaintedArch, Pearls, RoseWindow, Toran } from "@/components/public/garland";
+import { Garland, Lattice, MoonGate, PaintedArch, Pearls, RoseWindow, Toran } from "@/components/public/garland";
 import { HeroMedia } from "@/components/public/hero-media";
 import { ShapeOutline } from "@/components/public/hero-shapes";
 import { InvitationCover } from "@/components/public/invitation-cover";
@@ -87,6 +87,7 @@ export function HeroSection({ snapshot, cover }: { snapshot: SiteSnapshot; cover
       {suite?.kind === "tracery" ? <RoseWindow /> : null}
       <div className="ws-hero-inner">
         <div className="ws-hero-photo">
+          {suite?.kind === "lattice" ? <Lattice /> : null}
           <div className="ws-hero-frame">
             <HeroMedia
               src={site.heroImageUrl ?? hero.photo}
