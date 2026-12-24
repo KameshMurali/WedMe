@@ -8,7 +8,25 @@ const OFF: Record<string, string> = {
   "no streaks": ".ws-crest::before,.ws-crest::after{display:none!important}",
   "no grid": ".ws[data-suite] .ws-fest-events article[data-image][data-image][data-image],.ws[data-suite] article[data-image] .ws-event-text[class],.ws[data-suite] article[data-image] .ws-event-text[class] > div{display:block!important}",
   "no graphics chip": "",
+  "no scene shade": ".ws-fest-scene::after{display:none!important}",
+  "no poster shade": ".ws-event-image::after{display:none!important}",
+  "no heading streak": ".ws h2::after,.ws h1::after{display:none!important}",
+  "no names writing": ".ws h4,.ws h3{animation:none!important;mask-image:none!important;-webkit-mask-image:none!important;opacity:1!important}",
 };
+
+test.beforeEach(async ({ page }) => {
+  await page.route(
+    (url) => url.pathname.startsWith("/dev/template-gallery/"),
+    async (route) => {
+      if (route.request().resourceType() !== "document") return route.continue();
+      const response = await route.fetch();
+      const headers = response.headers();
+      const csp = headers["content-security-policy"];
+      if (csp) headers["content-security-policy"] = csp.replace(/;?\s*upgrade-insecure-requests/, "");
+      await route.fulfill({ response, headers });
+    },
+  );
+});
 
 for (const size of [{ width: 390, height: 664 }, { width: 1280, height: 800 }]) {
   for (const [what, css] of Object.entries(OFF)) {
