@@ -50,6 +50,14 @@ const pricingFaqSchema = {
     },
     {
       "@type": "Question",
+      name: "Can I keep my wedding website private?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Yes. On Together and Forever you can lock the whole site with a password that you share with your guests. On every plan you can ask search engines not to list it.",
+      },
+    },
+    {
+      "@type": "Question",
       name: "Why are prices different in different countries?",
       acceptedAnswer: {
         "@type": "Answer",
@@ -163,6 +171,10 @@ export default async function PricingPage() {
           <Faq
             q="What happens after my wedding year ends on Together?"
             a="Your site stays online and moves to the free Hello plan. Everything you made stays. To add events, change to a paid design or set a new password, you can upgrade to Forever."
+          />
+          <Faq
+            q="Can I keep my wedding website private?"
+            a="Yes. On Together and Forever you can lock the whole site with a password that you share with your guests. On every plan you can ask search engines not to list it."
           />
           <Faq
             q="Why are prices different in different countries?"
