@@ -2395,21 +2395,19 @@
 
 /* --- The first screen ------------------------------------------------------------------ */
 
+/* On a phone the garland is tied to the foot of the photograph, so the photograph
+   leaves with it. */
 .ws[data-suite="toran"] .ws-hero {
-  /* Tied to the foot of the photograph, so the photograph leaves with it. */
   --lag: 0%;
+  --strip: max(150px, calc(var(--photo-h) - 132px));
 }
 
-.ws[data-suite="toran"] .ws-hero-photo {
-  z-index: 3;
-}
-
-.ws[data-suite="toran"] .ws-hero .ws-toran {
-  top: 100%;
+.ws[data-suite="toran"] .ws-hero > .ws-toran {
+  top: var(--strip);
 }
 
 .ws[data-suite="toran"] .ws-hero[data-own="true"] .ws-hero-photo {
-  height: max(150px, calc(var(--photo-h) - 132px));
+  height: var(--strip);
 }
 
 .ws[data-suite="toran"] .ws-hero[data-own="true"] .ws-hero-words {
@@ -2422,7 +2420,7 @@
   --photo-h: clamp(430px, calc(100svh - var(--header-h) - 150px), 640px);
 }
 
-.ws[data-suite="toran"] .ws-hero[data-own="false"] .ws-toran {
+.ws[data-suite="toran"] .ws-hero[data-own="false"] > .ws-toran {
   display: none;
 }
 
@@ -2460,13 +2458,56 @@
     --stage: clamp(520px, calc(100svh - var(--header-h) - 38px), 860px);
   }
 
+  /* The garland from one side of the screen to the other, and the two under it: the
+     couple's photograph on its silk, their names beside it. */
+  .ws[data-suite="toran"] .ws-hero > .ws-toran {
+    top: 0;
+  }
+
+  .ws[data-suite="toran"] .ws-hero[data-own="true"] .ws-hero-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+    align-items: center;
+    gap: clamp(32px, 4vw, 72px);
+    max-width: calc(1240px + 2 * var(--pad));
+    min-height: var(--stage);
+    margin-inline: auto;
+    padding: 0 var(--pad);
+  }
+
   .ws[data-suite="toran"] .ws-hero[data-own="true"] .ws-hero-photo {
-    height: calc(var(--stage) - 452px);
-    min-height: 220px;
+    order: 2;
+    height: calc(var(--stage) - var(--fall) * 0.62 - 74px);
+    min-height: 0;
+    margin: calc(var(--fall) * 0.62) 0 50px;
+    padding: var(--mat);
+    background: color-mix(in srgb, #fff 7%, var(--hero-ground));
+    outline: 1px solid var(--hero-line);
   }
 
   .ws[data-suite="toran"] .ws-hero[data-own="true"] .ws-hero-words {
-    padding-block: calc(var(--fall) + 6px) 62px;
+    order: 1;
+    max-width: none;
+    margin: 0;
+    padding: calc(var(--fall) * 0.86) 0 48px;
+    text-align: center;
+  }
+
+  .ws[data-suite="toran"] .ws-hero[data-own="true"] .ws-names {
+    --names-max: clamp(3.5rem, 6.2vw, 6rem);
+    font-size: min(var(--names-max), calc(100cqi / var(--names-ems)));
+  }
+
+  .ws[data-suite="toran"] .ws-hero[data-own="true"] .ws-names > * {
+    display: block;
+  }
+
+  .ws[data-suite="toran"] .ws-hero[data-own="true"] .ws-names > small {
+    margin-inline: 0;
+  }
+
+  .ws[data-suite="toran"] .ws-hero[data-own="true"] .ws-hero-actions {
+    justify-content: center;
   }
 
   .ws[data-suite="toran"] .ws-hero[data-own="false"] .ws-hero-photo {
@@ -2521,8 +2562,7 @@
     min-height: 250px;
   }
 
-  .ws[data-suite="toran"] .ws-hero .ws-toran {
-    --length: 74px;
+  .ws[data-suite="toran"] .ws-hero > .ws-toran {
     display: none;
   }
 
