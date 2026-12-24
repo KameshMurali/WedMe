@@ -141,9 +141,9 @@ function glowOf(image: HTMLImageElement) {
         for (let dx = -4; dx <= 4; dx += 1) {
           const [px, py] = [x + dx, y + dy];
           if (px < 0 || py < 0 || px > 63 || py > 35) continue;
-          const near = Math.exp(-(dx * dx + dy * dy) / 9);
-          sum += light[py * 64 + px] * near;
-          weight += near;
+          const seen = Math.exp(-(dx * dx + dy * dy) / 9);
+          sum += light[py * 64 + px] * seen;
+          weight += seen;
         }
       }
       const at = (y * 64 + x) * 4;
@@ -168,11 +168,11 @@ export function LivingPhoto({ scene }: { scene: LivingScene }) {
     let stop = () => {};
     let gone = false;
 
-    const begin = () => {
-      if (gone || !image.naturalWidth) return;
+    // Builds the picture and sets it going. Answers how to put it out again.
+    const light = () => {
       const gl = canvas.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power" });
-      const made = gl && program(gl);
-      if (!gl || !made) return;
+      const made = gl && !gl.isContextLost() && program(gl);
+      if (!gl || !made) return null;
       gl.useProgram(made);
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
@@ -186,7 +186,7 @@ export function LivingPhoto({ scene }: { scene: LivingScene }) {
         const glow = scene.fire ? glowOf(image) : null;
         if (glow) texture(gl, 1, glow);
       } catch {
-        return;
+        return null;
       }
       gl.uniform1i(at("photo"), 0);
       gl.uniform1i(at("glow"), 1);
@@ -229,10 +229,69 @@ export function LivingPhoto({ scene }: { scene: LivingScene }) {
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         canvas.dataset.live = "true";
       });
-      stop = () => {
+      return () => {
         rest();
         sizes.disconnect();
-        gl.getExtension("WEBGL_lose_context")?.loseContext();
+      };
+    };
+
+    // The graphics chip is held only while the picture is on the screen, and given
+    // back after: a phone has little to give. And never before the browser has
+    // unpacked the photograph: handed one it had not drawn yet, from below the
+    // screen, Safari's engine froze and then closed the page.
+    const begin = () => {
+      if (gone || !image.naturalWidth) return;
+      let out: (() => void) | null = null;
+      let seen = false;
+      let handle: WEBGL_lose_context | null = null;
+
+      const put = () => {
+        out?.();
+        out = null;
+        // The still photograph underneath is what shows from here.
+        delete canvas.dataset.live;
+      };
+      const lost = (event: Event) => {
+        // Without this the browser never gives it back.
+        event.preventDefault();
+        put();
+        // Back on the screen before the loss was even told: ask once it is over.
+        if (seen) window.setTimeout(() => seen && handle?.restoreContext(), 0);
+      };
+      const restored = () => {
+        if (seen && !out) out = light();
+      };
+      canvas.addEventListener("webglcontextlost", lost);
+      canvas.addEventListener("webglcontextrestored", restored);
+
+      const take = async () => {
+        await image.decode().catch(() => {});
+        if (gone || !seen || out) return;
+        if (handle && canvas.getContext("webgl")?.isContextLost()) {
+          handle.restoreContext();
+          return;
+        }
+        out = light();
+        handle ??= canvas.getContext("webgl")?.getExtension("WEBGL_lose_context") ?? null;
+      };
+
+      const watch = new IntersectionObserver(([entry]) => {
+        seen = entry.isIntersecting;
+        if (seen) void take();
+        else if (out) {
+          put();
+          handle?.loseContext();
+        }
+      });
+      watch.observe(canvas);
+
+      stop = () => {
+        seen = false;
+        watch.disconnect();
+        canvas.removeEventListener("webglcontextlost", lost);
+        canvas.removeEventListener("webglcontextrestored", restored);
+        put();
+        handle?.loseContext();
       };
     };
 

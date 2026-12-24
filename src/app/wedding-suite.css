@@ -1928,7 +1928,7 @@
 .ws[data-suite="marquee"] article[data-image="true"] .ws-event-image::after {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: -1px;
   background: linear-gradient(
     to top,
     color-mix(in srgb, var(--deep) 94%, transparent),

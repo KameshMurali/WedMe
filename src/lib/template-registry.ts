@@ -256,7 +256,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     key: "cinematic-modern",
     tier: "free",
     name: "Cinematic Modern",
-    description: "A dark page lit by one photograph or film, like the first frame of a picture.",
+    description: "A palace courtyard by candlelight, and each celebration set out like a film poster.",
     mood: "Cinematic celebration",
     previewGradient: "linear-gradient(135deg, #1f1c2c 0%, #3a2f4f 45%, #7f5f89 100%)",
     heroVariant: "cinematic",
