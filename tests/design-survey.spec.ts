@@ -32,7 +32,7 @@ const SIZES = [
 test.beforeEach(async ({ page, browserName }) => {
   if (browserName !== "webkit") return;
   await page.route(
-    (url) => url.pathname.startsWith(DEMO),
+    (url) => url.pathname.startsWith("/dev/template-gallery/"),
     async (route) => {
       if (route.request().resourceType() !== "document") return route.continue();
       const response = await route.fetch();
@@ -246,6 +246,8 @@ for (const design of templateRegistry.map((entry) => entry.key)) {
     await page.setViewportSize({ width: 1440, height: 800 });
     await page.goto(`/dev/template-gallery/${design}/home`, { waitUntil: "load" });
     await page.waitForTimeout(1500);
+    // Without its scripts a page has nothing waiting, and this would pass on nothing.
+    expect(await page.locator('[data-arrive="wait"]').count(), "the page is running").toBeGreaterThan(0);
     const seen = await page.evaluate(() => document.documentElement.scrollHeight);
     const late = new Set<string>();
     for (let y = 0; y < seen - 800; y += 560) {
