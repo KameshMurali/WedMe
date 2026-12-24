@@ -131,19 +131,15 @@ const homepageFaqs = [
   },
   {
     q: "What happens to my wedding website after the wedding?",
-    a: "On the free Hello plan your site remains as an editable draft indefinitely. On the Together plan it archives for 6 months after your wedding year ends. On the Forever plan your site and gallery stay live permanently, a lasting digital memory of your celebration.",
+    a: "Your site stays online. Together gives you every paid feature for 18 months, and after that your site moves to the free plan: what you made stays, and adding events or changing to a paid design needs an upgrade. On Forever, every feature stays with no end date.",
   },
   {
     q: "Does ToNewBeginning include AI features?",
-    a: "Yes. On the Together and Forever plans, AI helps you draft your story, FAQs, and guest guidance from a few short answers. Forever additionally includes AI translations so guests can read your site in Tamil, Hindi, and more.",
-  },
-  {
-    q: "Can family gift the Forever plan to the couple?",
-    a: "Yes, and it is designed to feel like a real gift. A parent or sibling can purchase Forever and we send a card-style email to the couple, not a billing receipt.",
+    a: "Yes. AI helps you draft your story, FAQs, and guest guidance from a few rough notes, and you edit the result. The free plan includes 10 drafts. Together and Forever include it throughout your planning.",
   },
   {
     q: "How does RSVP work for large wedding guest lists?",
-    a: "RSVPs can be submitted by any guest without an account. Together and Forever plans allow unlimited responses. You can also create invite groups with access codes to restrict who can view private site content.",
+    a: "RSVPs can be submitted by any guest without an account. Together and Forever plans allow unlimited responses. On those plans you can also lock your site with a password that you share with your guests.",
   },
   {
     q: "Is the platform only for a specific kind of wedding?",
@@ -165,7 +161,7 @@ const featureHighlights = [
   {
     title: "Every ceremony gets its stage",
     description:
-      "Haldi at home, Sangeet in a ballroom, ceremony at dawn. Each event carries its own timing, venue map, dress code, and guest list. Nothing gets squeezed into a single \"wedding day\".",
+      "Haldi at home, Sangeet in a ballroom, ceremony at dawn. Each event carries its own timing, venue map, dress code, and RSVPs. Nothing gets squeezed into a single \"wedding day\".",
     icon: HeartHandshake,
   },
   {
@@ -177,7 +173,7 @@ const featureHighlights = [
   {
     title: "Sixteen designs, zero rebuilds",
     description:
-      "Sixteen designs, each built for a tradition rather than recoloured from one. Switch any time and your story, events, and photos flow into the new look instantly.",
+      "Sixteen designs, each built for a tradition rather than recoloured from one. Five are free and all sixteen come with a paid plan. Switch any time and your story, events, and photos flow into the new look.",
     icon: Palette,
   },
 ];
