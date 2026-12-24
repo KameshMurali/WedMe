@@ -48,7 +48,8 @@ export function PhotoWall({ photos }: { photos: WallPhoto[] }) {
                 src={photo.url}
                 alt={photo.altText ?? photo.title ?? `Photograph ${index + 1}`}
                 fill
-                sizes="(min-width: 900px) 50vw, 60vw"
+                // Every third one runs the whole width of a phone; the first is also the largest on a laptop.
+                sizes={`(min-width: 900px) ${index === 0 ? 75 : 50}vw, ${index % 3 === 0 ? 100 : 60}vw`}
                 className="ws-cover-fit"
               />
             </button>
