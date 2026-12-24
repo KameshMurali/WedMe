@@ -157,6 +157,11 @@ function glowOf(image: HTMLImageElement) {
   return small;
 }
 
+/** One of the movements a part of the page arrives with (wedding-motion.css). */
+function arriving(one: Animation) {
+  return one.playState === "running" && /^ws-(write|unveil|ink|stretch|land)$/.test((one as CSSAnimation).animationName ?? "");
+}
+
 export function LivingPhoto({ scene }: { scene: LivingScene }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -280,10 +285,17 @@ export function LivingPhoto({ scene }: { scene: LivingScene }) {
         handle ??= canvas.getContext("webgl")?.getExtension("WEBGL_lose_context") ?? null;
       };
 
+      // Not in the middle of anything still arriving: words being written, a picture
+      // being uncovered. They would stop dead while this is built.
+      const settled = () => {
+        if (document.getAnimations().some(arriving)) turn = window.setTimeout(settled, 500);
+        else void take();
+      };
+
       const watch = new IntersectionObserver(([entry]) => {
         seen = entry.isIntersecting;
         window.clearTimeout(turn);
-        if (seen) turn = window.setTimeout(() => void take(), patience);
+        if (seen) turn = window.setTimeout(settled, patience);
         else if (out) {
           put();
           handle?.loseContext();
