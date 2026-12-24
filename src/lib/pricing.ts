@@ -97,7 +97,7 @@ export type Plan = {
   tagline: string;
   pitch: string; // body copy used on the pricing card
   highlights: string[]; // bullet list
-  badge?: string; // e.g. "Most chosen", "Best value"
+  badge?: string; // e.g. "For most weddings", "Best value"
   ctaLabel: string;
   recurrence: "free" | "wedding-year" | "lifetime";
   prices: Record<CurrencyCode, PriceAmount>;
@@ -136,10 +136,11 @@ export const plans: Plan[] = [
     pitch:
       "Build a draft, share your story, see your wedding take shape. Free forever. Upgrade only when your celebration gets serious.",
     highlights: [
-      "Branded ToNewBeginning subdomain",
+      "Your own link on wed.tonewbeginning.com",
       "Up to 2 wedding events",
       "Up to 50 RSVPs",
       "Gallery, story timeline, FAQs",
+      "Five designs and 10 AI writing drafts",
     ],
     ctaLabel: "Create your account",
     recurrence: "free",
@@ -156,10 +157,12 @@ export const plans: Plan[] = [
     name: "Together",
     tagline: "For your wedding year",
     pitch:
-      "One payment for the full year of your wedding: 12 months of unlimited everything, plus 6 months of post-wedding archive so guests can revisit.",
+      "One payment covers 18 months: your wedding year, and six more for guests to come back to the photos and wishes.",
     highlights: [
-      "AI-assisted content drafting",
-      "Unlimited events, RSVPs, uploads",
+      "Unlimited events and RSVPs",
+      "All sixteen designs",
+      "Password lock for your site",
+      "AI writing help throughout your planning",
       // "Password protection + invite codes" was advertised here while no
       // password gate existed anywhere in the codebase. sitePasswordHash was
       // written and never read; every public route served a PASSWORD_PROTECTED
@@ -168,9 +171,9 @@ export const plans: Plan[] = [
       // guarantee the product does not provide is the one claim that cannot
       // wait for the feature, so it comes out until the gate is real. Restore
       // it only once a locked site actually refuses to render.
-      "Priority email support",
+      "Email support",
     ],
-    badge: "Most chosen",
+    badge: "For most weddings",
     ctaLabel: "Choose Together",
     recurrence: "wedding-year",
     prices: {
@@ -186,14 +189,12 @@ export const plans: Plan[] = [
     name: "Forever",
     tagline: "Your wedding lives on",
     pitch:
-      "Pay once, your site lives forever. Everything in Together, plus anniversary refresh emails, lifetime archive, AI content help, and a real human concierge for setup.",
+      "Pay once and keep everything in Together with no end date. Your site stays online and yours to edit, long after the last dance.",
     highlights: [
       "Everything in Together",
-      "Lifetime hosting & archive",
-      "Anniversary refresh emails",
-      "AI-assisted content & translations",
-      "1:1 concierge setup call",
-      "Giftable, perfect from family",
+      "Lifetime hosting for your site and photos",
+      "Every paid feature, with no end date",
+      "One payment, nothing to renew",
     ],
     badge: "Best value",
     ctaLabel: "Choose Forever",

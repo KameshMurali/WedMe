@@ -1,6 +1,6 @@
 import type { Route } from "next";
 import Link from "next/link";
-import { Check, Clock, Gift } from "lucide-react";
+import { Check, Clock } from "lucide-react";
 
 import { PaddleCheckoutButton } from "@/components/marketing/paddle-checkout-button";
 import { WaitlistForm } from "@/components/marketing/waitlist-form";
@@ -157,12 +157,6 @@ export function PricingCard({
             />
           </>
         )}
-        {plan.key === "forever" ? (
-          <p className="inline-flex items-center justify-center gap-2 text-xs text-[color:var(--muted)]">
-            <Gift className="h-3.5 w-3.5" />
-            Giftable: a family member can buy this for the couple
-          </p>
-        ) : null}
       </div>
 
       {/* Only once the discount is chargeable. A deadline on an offer that

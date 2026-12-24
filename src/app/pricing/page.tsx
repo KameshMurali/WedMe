@@ -45,15 +45,7 @@ const pricingFaqSchema = {
       name: "What happens after my wedding year ends on Together?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Your site automatically moves to a read-only archive for 6 months. After that you can upgrade to Forever to keep it live, or download a permanent backup.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "Can someone else gift me Forever?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Yes. A parent or sibling can buy Forever and apply it to your wedding website. We send a card-style email so it feels like a real gift, not a billing receipt.",
+        text: "Your site stays online and moves to the free Hello plan. Everything you made stays. To add events, change to a paid design or set a new password, you can upgrade to Forever.",
       },
     },
     {
@@ -69,7 +61,7 @@ const pricingFaqSchema = {
       name: "Do I lose work if I never upgrade?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "No. Hello is free forever for drafts and small celebrations. You only need to upgrade when you outgrow it: more events, more guests, or AI help drafting your content.",
+        text: "No. Hello is free forever, and you can publish on it. You only need to upgrade when you outgrow it: more events, more guests, more designs, or a password on your site.",
       },
     },
   ],
@@ -128,8 +120,8 @@ export default async function PricingPage() {
           </p>
           <p className="mt-3">
             Weddings have a date. Your plan should too. <strong className="text-[color:var(--text)]">Together</strong> covers
-            the wedding year + 6 months of post-wedding archive. <strong className="text-[color:var(--text)]">Forever</strong>{" "}
-            keeps your site alive past anniversaries, with refresh emails and a lifetime archive.
+            18 months: the wedding year and the six months after it. <strong className="text-[color:var(--text)]">Forever</strong>{" "}
+            keeps every feature, with no end date.
           </p>
         </div>
       </div>
@@ -152,11 +144,11 @@ export default async function PricingPage() {
       <div className="mt-14 grid gap-6 md:grid-cols-3">
         <Reassurance
           title="Cancel anytime? There is nothing to cancel"
-          body="No recurring billing. Together is one payment for the wedding year. Forever is one payment, period."
+          body="No recurring billing. Together is one payment for 18 months. Forever is one payment, period."
         />
         <Reassurance
           title="Your photos stay yours"
-          body="Export your gallery any time. If you stop using us, we hand back a zipped backup. No hostage data."
+          body="You own everything you and your guests upload, and you can download your RSVP list as a spreadsheet any time."
         />
         <Reassurance
           title="Made with the same care your wedding deserves"
@@ -170,11 +162,7 @@ export default async function PricingPage() {
         <div className="mt-8 grid gap-5 md:grid-cols-2">
           <Faq
             q="What happens after my wedding year ends on Together?"
-            a="Your site automatically moves to a read-only archive for 6 months. After that you can upgrade to Forever to keep it live, or download a permanent backup."
-          />
-          <Faq
-            q="Can someone else gift me Forever?"
-            a="Yes. A parent or sibling can buy Forever and apply it to your wedding website. We send a card-style email so it feels like a real gift, not a billing receipt."
+            a="Your site stays online and moves to the free Hello plan. Everything you made stays. To add events, change to a paid design or set a new password, you can upgrade to Forever."
           />
           <Faq
             q="Why are prices different in different countries?"
@@ -182,7 +170,7 @@ export default async function PricingPage() {
           />
           <Faq
             q="Do I lose work if I never upgrade?"
-            a="No. Hello is free forever for drafts and small celebrations. You only need to upgrade when you outgrow it (more events, more guests, AI help drafting your content)."
+            a="No. Hello is free forever, and you can publish on it. You only need to upgrade when you outgrow it: more events, more guests, more designs, or a password on your site."
           />
         </div>
       </div>
@@ -196,8 +184,8 @@ export default async function PricingPage() {
           Build your wedding workspace today. Decide on a plan when it feels right.
         </h3>
         <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[color:var(--muted)]">
-          Hello is free forever. You can build a complete draft, share it for feedback, and only upgrade once you&apos;re ready
-          to publish to your full guest list.
+          Hello is free forever. You can build your site, publish it and share the link, and only upgrade when you need
+          more events, more guests or more designs.
         </p>
         <div className="mt-7">
           <Link
