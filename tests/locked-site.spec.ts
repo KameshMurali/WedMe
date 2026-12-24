@@ -113,18 +113,6 @@ test("a locked wedding takes no replies, wishes or photographs", async ({ reques
   for (const reply of await send(LOCKED)) expect(reply).toMatch(/^403 This wedding is private/);
 });
 
-/** Everything the site's own menu fetches while a guest moves between pages. */
-function recordData(page: Page) {
-  const seen: Array<Promise<string>> = [];
-  page.on("response", (response) => {
-    if (response.headers()["content-type"]?.includes("text/x-component")) seen.push(response.text().catch(() => ""));
-  });
-  return {
-    clear: () => void (seen.length = 0),
-    text: async () => (await Promise.all(seen)).join(""),
-  };
-}
-
 async function unlock(page: Page, slug: string, password: string) {
   await page.goto(`/${slug}/rsvp`);
   await expect(page).toHaveURL(new RegExp(`/unlock/${slug}$`));
@@ -132,30 +120,41 @@ async function unlock(page: Page, slug: string, password: string) {
   await page.getByRole("button", { name: /view the wedding/i }).click();
 }
 
-test("the password opens the wedding, and losing the unlock closes it again", async ({ page, context }) => {
+test("the password opens the wedding, and losing the unlock closes it again", async ({ page, context, request }) => {
   await unlock(page, LOCKED, "a wrong guess");
   await expect(page.getByRole("alert").filter({ hasText: /didn't work/ })).toBeVisible();
   await page.locator('input[name="secret"]').fill(PASSWORD);
   await page.getByRole("button", { name: /view the wedding/i }).click();
   await page.waitForURL((url) => url.pathname === `/${LOCKED}`);
-
-  const seen = recordData(page);
   await page.goto(`/${LOCKED}/rsvp`);
   await expect(page).toHaveTitle(/Anvika/);
 
-  // Still unlocked: the menu brings the celebrations, address and all.
+  // Unlocked: the menu brings the celebrations, address and all.
+  const asked = page.waitForRequest(
+    (sent) =>
+      new URL(sent.url()).pathname === `/${LOCKED}/events` &&
+      sent.headers().rsc === "1" &&
+      !sent.headers()["next-router-prefetch"],
+  );
   await page.locator(`header a[href="/${LOCKED}/events"]:visible`).first().click();
+  const menu = await asked;
+  expect(found((await (await menu.response())?.text()) ?? "")).not.toBeNull();
   await expect(page.getByText("Marigold Courtyard").first()).toBeVisible();
-  expect(found(await seen.text())).not.toBeNull();
 
-  // The unlock runs out while the page is still open.
+  // The very same request from somebody without the unlock. It asks for the
+  // page alone and skips the layout, so nothing but the data check can stop it.
+  const headers = Object.fromEntries(
+    Object.entries(menu.headers()).filter(([name]) => /^(rsc|next-)/.test(name)),
+  );
+  expect(headers["next-router-state-tree"]).toBeTruthy();
+  const answer = await (await request.get(menu.url(), { headers })).text();
+  expect(answer).toContain(`/unlock/${LOCKED}`);
+  expect(found(answer)).toBeNull();
+
+  // And the unlock running out while the page is still open.
   await context.clearCookies();
-  seen.clear();
   await page.locator(`header a[href="/${LOCKED}/schedule"]:visible`).first().click();
   await expect(page).toHaveURL(new RegExp(`/unlock/${LOCKED}$`));
-  const after = await seen.text();
-  expect(after).toContain(`/unlock/${LOCKED}`);
-  expect(found(after)).toBeNull();
 });
 
 test("a couple cannot lock their wedding without a password", async ({ page, request }) => {
