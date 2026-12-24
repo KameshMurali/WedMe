@@ -2384,7 +2384,7 @@
   background:
     linear-gradient(var(--gold), var(--gold)) 0 0 / 100% 1px no-repeat,
     linear-gradient(var(--gold), var(--gold)) 0 4px / 100% 1px no-repeat,
-    conic-gradient(from 153.4deg at 50% 0, var(--page) 53.2deg, transparent 53.8deg) 50% 100% / var(--points)
+    conic-gradient(from 153.4deg at 50% 0, var(--page) 52.6deg, transparent 54.2deg) 50% 100% / var(--points)
       var(--points) round no-repeat;
   pointer-events: none;
 }
@@ -2455,6 +2455,11 @@
 }
 
 @media (min-width: 900px) {
+  /* Under the sample's banner there is a line less of the window. */
+  .ws[data-suite="toran"] > .ws-demo ~ main .ws-hero {
+    --stage: clamp(520px, calc(100svh - var(--header-h) - 38px), 860px);
+  }
+
   .ws[data-suite="toran"] .ws-hero[data-own="true"] .ws-hero-photo {
     height: calc(var(--stage) - 452px);
     min-height: 220px;
@@ -2606,7 +2611,7 @@
 
 .ws[data-suite="toran"] .ws-fest-grand {
   overflow: hidden;
-  padding-block: calc(var(--fall) + 34px) 92px;
+  padding-block: calc(var(--fall) + 26px) 92px;
   background:
     radial-gradient(ellipse 90% 460px at 50% 0, color-mix(in srgb, var(--deep-thread) 17%, transparent), transparent),
     var(--deep);
@@ -2618,7 +2623,7 @@
 
 @media (min-width: 900px) {
   .ws[data-suite="toran"] .ws-fest-grand {
-    padding-block: calc(var(--fall) + 56px) 148px;
+    padding-block: calc(var(--fall) + 40px) 148px;
   }
 }
 
@@ -2632,7 +2637,7 @@
 .ws[data-suite="toran"] .ws-card > header {
   position: relative;
   margin: 0;
-  padding: calc(var(--fall) + 22px) 20px 48px;
+  padding: calc(var(--fall) + 8px) 20px 48px;
   color: var(--deep-ink);
   background:
     radial-gradient(ellipse 100% 320px at 50% 0, color-mix(in srgb, var(--deep-thread) 18%, transparent), transparent),
@@ -2670,7 +2675,7 @@
 @media (min-width: 900px) {
   .ws[data-suite="toran"] .ws-card > header {
     --length: 126px;
-    padding: calc(var(--fall) + 34px) 80px 68px;
+    padding: calc(var(--fall) + 4px) 80px 68px;
   }
 
   .ws[data-suite="toran"] .ws-card > :not(header) {
@@ -2687,6 +2692,17 @@
 
 .ws[data-suite="toran"] .ws-reply::after {
   display: none;
+}
+
+/* The silk's red is too light a tone to read ivory words on, over a pale sky. */
+.ws[data-suite="toran"] .ws-reply[data-photo="true"]::before {
+  --dark: color-mix(in srgb, var(--deep) 58%, #0b0504);
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--dark) 62%, transparent),
+    color-mix(in srgb, var(--dark) 72%, transparent) 58%,
+    var(--deep)
+  );
 }
 
 @media (min-width: 900px) {
