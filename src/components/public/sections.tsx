@@ -245,6 +245,13 @@ export function EventsSection({
   // a photograph; seen five times it is wallpaper.
   const shownImages = new Set<string>(alreadyShown);
   let photographs = 0;
+  // A poster is upright and most photographs are not, so more is fetched than shows.
+  const imageSizes =
+    suite?.kind === "marquee"
+      ? "(min-width: 900px) 80vw, 170vw"
+      : layout === "wide"
+        ? "100vw"
+        : "(min-width: 900px) 60vw, 100vw";
 
   return (
     <section className="ws-section ws-fest" id="celebrations">
@@ -259,6 +266,20 @@ export function EventsSection({
         return (
           <section key={day.key} className={grand ? "ws-fest-day ws-fest-grand ws-deep" : "ws-fest-day"}>
             {grand && suite.kind === "garland" ? <Garland corners={["top-left", "bottom-right"]} /> : null}
+            {grand && suite.scene ? (
+              <div className="ws-fest-scene" aria-hidden="true">
+                <Image
+                  src={suite.scene.photo}
+                  alt=""
+                  fill
+                  // Upright on a phone, and cropped to it from a landscape picture.
+                  sizes="(min-width: 900px) 100vw, 280vw"
+                  className="ws-cover-fit"
+                  style={{ objectPosition: suite.scene.focus }}
+                />
+                {LIVING_SCENES[suite.scene.photo] ? <LivingPhoto scene={LIVING_SCENES[suite.scene.photo]} /> : null}
+              </div>
+            ) : null}
             <div className="ws-wrap">
               {grand ? <Crest suite={suite} /> : null}
               <h3>
@@ -277,7 +298,7 @@ export function EventsSection({
                     <article data-image={Boolean(image)} data-side={photographs % 2 ? "left" : "right"}>
                       {image ? (
                         <div className="ws-event-image">
-                          <Image src={image} alt="" fill sizes={layout === "wide" ? "100vw" : "(min-width: 900px) 60vw, 100vw"} className="ws-cover-fit ws-drift" />
+                          <Image src={image} alt="" fill sizes={imageSizes} className="ws-cover-fit ws-drift" />
                         </div>
                       ) : null}
                       <div className="ws-event-text">

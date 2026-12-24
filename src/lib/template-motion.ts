@@ -137,7 +137,12 @@ export const LIVING_SCENES: Record<string, LivingScene> = {
     ],
     cloud: 0.3,
   },
-  "/templates/hero/cinematic-modern.webp": { fire: 1 },
+  // The pool in front of the mandap, and every candle along it.
+  "/templates/hero/cinematic-modern-palace.webp": {
+    water: { zone: [0.3, 0.68, 0.7, 1], amount: 0.0016 },
+    fire: 0.8,
+  },
+  "/templates/hero/cinematic-modern-aisle.webp": { fire: 1 },
   "/templates/hero/traditional-celebration.webp": {
     sway: [
       { zone: [0.02, 0.2, 0.98, 0.98], from: [0.5, 0.02], amount: 0.006, speed: 0.7 },

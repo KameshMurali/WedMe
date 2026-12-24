@@ -1697,3 +1697,493 @@
     display: none;
   }
 }
+
+/* THE MARQUEE
+   ===========================================================================
+   `suite: "marquee"`. The same set of pieces, lit instead of ruled. The mark is
+   a lens with the streak of light a lamp leaves across a frame; each celebration
+   is a film poster, its name on the foot of its own photograph; the wedding day
+   opens on a lit set (`body.scene`); and the reply card is the ticket.
+
+   Words that stand on a photograph take the deep tokens, never the page's: a
+   couple may turn the page pale, and a photograph stays as dark as it was. */
+
+.ws[data-suite="marquee"] {
+  /* The page's own ground, by a name the dark parts do not take over. */
+  --page: var(--background);
+  --mat: 0px;
+  --gold: var(--accent-line);
+  --flare: var(--primary-text);
+  --notch: 26px;
+}
+
+.ws[data-suite="marquee"] .ws-deep,
+.ws[data-suite="marquee"] .ws-card > header {
+  --gold: var(--deep-thread);
+  --flare: var(--deep-ink);
+}
+
+/* --- The mark ----------------------------------------------------------------- */
+
+.ws-crest-marks {
+  stroke: currentColor;
+  stroke-width: 5;
+  stroke-dasharray: 0.3 1.7;
+  opacity: 0.62;
+}
+
+.ws[data-suite="marquee"] .ws-crest::before,
+.ws[data-suite="marquee"] .ws-crest::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  pointer-events: none;
+}
+
+/* The streak: out of the dark, behind the glass, and away again. */
+.ws[data-suite="marquee"] .ws-crest::before {
+  left: -100%;
+  width: 300%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--gold) 32.6%,
+    transparent 33.6%,
+    transparent 66.4%,
+    var(--gold) 67.4%,
+    transparent
+  );
+}
+
+.ws[data-suite="marquee"] .ws-crest::after {
+  left: -20%;
+  width: 140%;
+  height: 11px;
+  margin-top: -5px;
+  background:
+    radial-gradient(closest-side, var(--flare), transparent) 0 0 / 26% 100% no-repeat,
+    radial-gradient(closest-side, var(--flare), transparent) 100% 0 / 26% 100% no-repeat;
+}
+
+.ws[data-suite="marquee"] .ws-crest > span {
+  letter-spacing: 0.02em;
+}
+
+.ws[data-suite="marquee"] .ws-invite .ws-crest {
+  width: 120px;
+  height: 120px;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="marquee"] .ws-invite .ws-crest {
+    width: 160px;
+    height: 160px;
+  }
+}
+
+/* --- Headings: the same streak, small ------------------------------------------- */
+
+.ws[data-suite="marquee"][data-suite] :is(.ws-section h2, .ws-page-title h1)::after,
+.ws[data-suite="marquee"] .ws-card h1::before {
+  content: "";
+  display: block;
+  width: min(260px, 70vw);
+  height: 9px;
+  margin: 16px auto 0;
+  background:
+    radial-gradient(closest-side, var(--flare), transparent) 50% 0 / 34% 100% no-repeat,
+    linear-gradient(90deg, transparent, var(--gold), transparent) 0 50% / 100% 1px no-repeat;
+  clip-path: none;
+}
+
+.ws[data-suite="marquee"] .ws-section:is([data-section="story"], [data-section="travel"], [data-section="gifts"]) {
+  border-image: linear-gradient(90deg, transparent, color-mix(in srgb, var(--gold) 70%, transparent), transparent) 1;
+}
+
+/* --- Photographs: no mount, the picture is the light ------------------------------ */
+
+.ws[data-suite="marquee"][data-suite] :is(.ws-event-image, .ws-chapter-image, .ws-film, .ws-wall li, .ws-memories-media) {
+  border: 0;
+  outline: 0;
+}
+
+.ws[data-suite="marquee"][data-suite] .ws-wall {
+  gap: 6px;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="marquee"][data-suite] .ws-wall {
+    gap: 12px;
+  }
+
+  .ws[data-suite="marquee"][data-suite][data-suite] .ws-chapters:not(.ws-chapters-long) > li:nth-child(n) .ws-chapter-image {
+    aspect-ratio: 3 / 2;
+  }
+}
+
+/* --- The celebrations: posters ------------------------------------------------------ */
+
+.ws[data-suite="marquee"][data-suite] .ws-fest-day h3 {
+  padding-top: 0;
+  border-top: 0;
+  font-family: var(--font-heading-face), Georgia, serif;
+  letter-spacing: 0.04em;
+}
+
+.ws[data-suite="marquee"][data-suite] .ws-fest-day h3::before {
+  display: none;
+}
+
+.ws[data-suite="marquee"] .ws-fest-day h3 small {
+  font-size: 1.0625rem;
+  letter-spacing: 0;
+}
+
+/* The name, the line under it and the picture share one box; what a guest needs
+   to know stands under it, on the page. */
+.ws[data-suite="marquee"][data-suite] .ws-fest-events article[data-image="true"][data-image] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr auto auto auto auto;
+  align-items: start;
+  gap: 0;
+}
+
+.ws[data-suite="marquee"][data-suite] article[data-image="true"] :is(.ws-event-text, .ws-event-text > div:first-child) {
+  display: contents;
+}
+
+.ws[data-suite="marquee"][data-suite][data-festivities] .ws-fest-events article[data-image="true"] .ws-event-image {
+  grid-area: 1 / 1 / 4 / 2;
+  aspect-ratio: 5 / 6;
+  margin-bottom: 0;
+}
+
+.ws[data-suite="marquee"] article[data-image="true"] .ws-event-image::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--deep) 94%, transparent),
+    color-mix(in srgb, var(--deep) 78%, transparent) 20%,
+    color-mix(in srgb, var(--deep) 34%, transparent) 42%,
+    transparent 62%
+  );
+}
+
+.ws[data-suite="marquee"] article[data-image="true"] :is(h4, .ws-event-sub) {
+  position: relative;
+  z-index: 1;
+  padding-inline: 22px;
+  color: var(--deep-ink);
+}
+
+.ws[data-suite="marquee"][data-suite] .ws-event h4 {
+  grid-row: 2;
+  font-family: var(--font-heading-face), Georgia, serif;
+  font-size: clamp(1.75rem, 1.45rem + 1.3vw, 2.625rem);
+  letter-spacing: 0;
+}
+
+.ws[data-suite="marquee"] article[data-image="true"] h4 span {
+  color: var(--deep-thread);
+}
+
+.ws[data-suite="marquee"][data-suite] .ws-event .ws-event-sub {
+  grid-row: 3;
+  margin-top: 2px;
+}
+
+.ws[data-suite="marquee"] article[data-image="true"] .ws-event-sub {
+  padding-bottom: 22px;
+}
+
+.ws[data-suite="marquee"] .ws-event .ws-event-about {
+  grid-row: 4;
+  margin-top: 22px;
+}
+
+.ws[data-suite="marquee"][data-suite] article[data-image="true"] .ws-event-details {
+  grid-row: 5;
+}
+
+.ws[data-suite="marquee"][data-suite] article[data-image="true"] .ws-event-details dl {
+  margin-top: 14px;
+}
+
+.ws[data-suite="marquee"] article[data-image="true"] dl > div:first-child {
+  border-top: 0;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="marquee"] article[data-image="true"] :is(h4, .ws-event-sub) {
+    padding-inline: 36px;
+  }
+
+  .ws[data-suite="marquee"] article[data-image="true"] .ws-event-sub {
+    padding-bottom: 34px;
+  }
+
+  /* One celebration has the whole screen, as wide as a film is. */
+  .ws[data-suite="marquee"][data-suite][data-festivities] .ws-fest-events[data-count="1"] article[data-image="true"] .ws-event-image {
+    aspect-ratio: 2.2;
+  }
+
+  .ws[data-suite="marquee"][data-suite] .ws-fest-events[data-count="1"] article[data-image="true"] h4 {
+    font-size: clamp(3rem, 4.4vw, 4rem);
+  }
+
+  .ws[data-suite="marquee"][data-suite] .ws-fest-events[data-count="1"] article[data-image="true"] dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(40px, 5vw, 80px);
+  }
+
+  .ws[data-suite="marquee"][data-suite] .ws-fest-events[data-count="1"] article[data-image="true"] dl > div:nth-child(2) {
+    border-top: 0;
+  }
+}
+
+/* --- The wedding day: a lit set --------------------------------------------------------- */
+
+.ws-fest-scene {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 600px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 58%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 58%, transparent);
+  pointer-events: none;
+}
+
+/* The middle, where the words stand, kept in the dark. */
+.ws-fest-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 58% 40% at 50% 40%,
+    color-mix(in srgb, var(--deep) 74%, transparent),
+    color-mix(in srgb, var(--deep) 46%, transparent) 60%,
+    transparent
+  );
+}
+
+/* No edge to it: the page goes dark, and comes up again after. */
+.ws[data-suite="marquee"] .ws-fest-grand {
+  padding-block: 76px 64px;
+  background: linear-gradient(
+    to bottom,
+    var(--page),
+    var(--deep) 180px,
+    var(--deep) calc(100% - 140px),
+    var(--page)
+  );
+}
+
+.ws[data-suite="marquee"] .ws-fest-grand::after {
+  display: none;
+}
+
+.ws[data-suite="marquee"] .ws-fest-grand > :not(.ws-fest-scene) {
+  position: relative;
+  z-index: 1;
+}
+
+.ws[data-suite="marquee"] .ws-fest-grand .ws-crest {
+  width: 124px;
+  height: 124px;
+}
+
+.ws[data-suite="marquee"][data-suite] .ws-fest-grand h3 {
+  margin-block: 26px 96px;
+  font-size: clamp(2.1rem, 11.4vw, 7rem);
+  letter-spacing: 0.03em;
+}
+
+.ws[data-suite="marquee"] .ws-fest-grand h3 small {
+  margin-top: 10px;
+  font-size: 1.1875rem;
+  color: var(--deep-ink);
+}
+
+@media (min-width: 900px) {
+  .ws-fest-scene {
+    height: clamp(680px, 60vw, 980px);
+  }
+
+  .ws-fest-scene::after {
+    background: radial-gradient(
+      ellipse 34% 40% at 50% 40%,
+      color-mix(in srgb, var(--deep) 70%, transparent),
+      color-mix(in srgb, var(--deep) 36%, transparent) 60%,
+      transparent
+    );
+  }
+
+  .ws[data-suite="marquee"] .ws-fest-grand {
+    padding-block: 120px 112px;
+  }
+
+  .ws[data-suite="marquee"] .ws-fest-grand .ws-crest {
+    width: 168px;
+    height: 168px;
+  }
+
+  .ws[data-suite="marquee"][data-suite] .ws-fest-grand h3 {
+    margin-block: 36px clamp(110px, 11vw, 180px);
+  }
+
+  .ws[data-suite="marquee"] .ws-fest-grand h3 small {
+    margin-top: 14px;
+    font-size: 1.375rem;
+  }
+}
+
+/* --- What to wear: a strip of the reel ----------------------------------------------------- */
+
+.ws[data-suite="marquee"][data-suite] .ws-swatches {
+  gap: 4px;
+}
+
+.ws[data-suite="marquee"][data-suite] .ws-swatches li {
+  width: 58px;
+  height: 40px;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 18%, transparent);
+}
+
+.ws[data-suite="marquee"][data-suite] .ws-swatches li + li {
+  margin-left: 0;
+}
+
+/* --- The reply: the ticket --------------------------------------------------------------------- */
+
+.ws[data-suite="marquee"] .ws-card {
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  outline: 0;
+  border-radius: 6px;
+}
+
+.ws[data-suite="marquee"] .ws-card > header {
+  position: relative;
+  margin: 0;
+  padding: 44px 22px 38px;
+  color: var(--deep-ink);
+  background:
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--deep) 52%, transparent),
+      color-mix(in srgb, var(--deep) 66%, transparent) 46%,
+      color-mix(in srgb, var(--deep) 90%, transparent)
+    ),
+    var(--deep) url("/templates/hero/cinematic-modern-card.webp") 50% 0 / cover no-repeat;
+}
+
+/* A bite out of each side, where the stub tears off. */
+.ws[data-suite="marquee"] .ws-card > header::before,
+.ws[data-suite="marquee"] .ws-card > header::after {
+  content: "";
+  position: absolute;
+  bottom: calc(var(--notch) / -2);
+  z-index: 1;
+  width: var(--notch);
+  height: var(--notch);
+  border-radius: 50%;
+  background: var(--page);
+}
+
+.ws[data-suite="marquee"] .ws-card > header::before {
+  left: calc(var(--notch) / -2);
+}
+
+.ws[data-suite="marquee"] .ws-card > header::after {
+  right: calc(var(--notch) / -2);
+}
+
+.ws[data-suite="marquee"] .ws-card > header .ws-crest {
+  color: var(--deep-thread);
+}
+
+.ws[data-suite="marquee"] .ws-card > header .ws-crest > span {
+  color: var(--deep-ink);
+}
+
+.ws[data-suite="marquee"] .ws-card-names {
+  margin-top: 26px;
+}
+
+.ws[data-suite="marquee"] .ws-card-names small {
+  color: var(--deep-thread);
+}
+
+.ws[data-suite="marquee"] .ws-card-facts {
+  color: var(--deep-ink);
+}
+
+.ws[data-suite="marquee"] .ws-card h1 {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+  font-family: var(--font-marcellus), Georgia, serif;
+}
+
+.ws[data-suite="marquee"] .ws-card h1::before {
+  margin: 20px auto 22px;
+}
+
+.ws[data-suite="marquee"] .ws-card > :not(header) {
+  margin: 0 22px;
+  padding-block: 32px 34px;
+  border-top: 2px dashed color-mix(in srgb, var(--accent-line) 62%, transparent);
+}
+
+.ws[data-suite="marquee"][data-suite] .ws-section > .ws-wrap > :is(.ws-form, .ws-done) {
+  outline: 0;
+  border-color: color-mix(in srgb, var(--accent-line) 55%, transparent);
+  border-radius: 6px;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="marquee"] {
+    --notch: 36px;
+  }
+
+  .ws[data-suite="marquee"] .ws-card > header {
+    padding: 64px 80px 52px;
+  }
+
+  .ws[data-suite="marquee"] .ws-card > :not(header) {
+    margin: 0 80px;
+    padding-block: 48px 60px;
+  }
+}
+
+/* --- The last screen -------------------------------------------------------------------------------- */
+
+.ws[data-suite="marquee"] .ws-reply::after {
+  display: none;
+}
+
+/* On paper there is no photograph behind the words, so they take their own ink. */
+@media print {
+  .ws-fest-scene {
+    display: none;
+  }
+
+  .ws[data-suite="marquee"][data-suite] .ws-fest-events article[data-image="true"][data-image],
+  .ws[data-suite="marquee"][data-suite] article[data-image="true"] :is(.ws-event-text, .ws-event-text > div:first-child) {
+    display: block;
+  }
+
+  .ws[data-suite="marquee"] article[data-image="true"] :is(h4, .ws-event-sub),
+  .ws[data-suite="marquee"] .ws-card > header,
+  .ws[data-suite="marquee"] .ws-card-facts,
+  .ws[data-suite="marquee"] .ws-fest-grand h3 small {
+    color: #1b1114;
+  }
+}

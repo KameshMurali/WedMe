@@ -67,6 +67,20 @@ export function Crest({ suite, className }: { suite: Suite; className?: string }
       </span>
     );
   }
+  if (kind === "marquee") {
+    // A lens seen from the front: its rim, the marks round it, and the streak
+    // of light that crosses a frame when a lamp shines into one (in CSS).
+    return (
+      <span className={className ? `ws-crest ${className}` : "ws-crest"} aria-hidden="true">
+        <svg viewBox="0 0 160 160" fill="none">
+          <circle className="ws-crest-rule" cx="80" cy="80" r="77" />
+          <circle className="ws-crest-marks" cx="80" cy="80" r="69" pathLength="120" />
+          <circle className="ws-crest-rule ws-crest-rule-inner" cx="80" cy="80" r="61" />
+        </svg>
+        <span>{initials}</span>
+      </span>
+    );
+  }
   return (
     <span className={className ? `ws-crest ${className}` : "ws-crest"} aria-hidden="true">
       <svg viewBox="0 0 160 160" fill="none">

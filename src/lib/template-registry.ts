@@ -69,7 +69,12 @@ type TemplateRegistryEntry = {
     //   monogram  a laurel round the initials, gold line, ivory mat
     //   garland   roses: a wreath round the initials, sprays in the corners
     //   hairline  fine gold rules that cross at the corners, and nothing else
-    suite?: "monogram" | "garland" | "hairline";
+    //   marquee   a lens ring round the initials with light across it, each
+    //             celebration a film poster, the wedding day on a lit set
+    suite?: "monogram" | "garland" | "hairline" | "marquee";
+    // A photograph behind the wedding day's name. The words stand on its middle,
+    // so the picture has to be dark there.
+    scene?: { photo: string; focus: string };
     // The one dark tone, kept near the main colour instead of taken nearly to
     // black. Still dark enough for ivory words (lib/wedding-theme.ts).
     deep?: "rich";
@@ -258,10 +263,14 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     hero: {
       layout: "night",
       ground: "page",
-      photo: "/templates/hero/cinematic-modern.webp",
-      focus: "62% 50%",
+      photo: "/templates/hero/cinematic-modern-palace.webp",
+      focus: "50% 52%",
     },
-    body: { festivities: "wide" },
+    body: {
+      festivities: "pair",
+      suite: "marquee",
+      scene: { photo: "/templates/hero/cinematic-modern-aisle.webp", focus: "50% 60%" },
+    },
     chromeStyle: "vignette",
     cardVariant: "glass",
     navigationVariant: "pill",
