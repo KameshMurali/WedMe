@@ -2588,8 +2588,12 @@
 
 /* --- Photographs, on silk ---------------------------------------------------------------------- */
 
-.ws[data-suite="toran"] :is(.ws-event-image, .ws-chapter-image) {
+.ws[data-suite="toran"][data-suite] :is(.ws-event-image, .ws-chapter-image) {
   border-color: var(--deep);
+}
+
+.ws[data-suite="toran"][data-suite] .ws-deep .ws-event-image {
+  border-color: var(--deep-raised);
 }
 
 .ws[data-suite="toran"] .ws-section[data-section="story"] .ws-chapter-image {
@@ -2606,7 +2610,7 @@
   pointer-events: none;
 }
 
-.ws[data-suite="toran"] .ws-wall li {
+.ws[data-suite="toran"][data-suite] .ws-wall li {
   border-width: 0;
 }
 
