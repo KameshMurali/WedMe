@@ -1051,10 +1051,21 @@
   }
 }
 
-/* The design's own garden comes up out of the page and goes back into it. */
-.ws[data-suite="garland"] .ws-invite-photo {
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 82%, transparent);
-  mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 82%, transparent);
+/* The design's own garden comes up out of the page and goes back into it. Paper
+   laid over its two edges, not a mask: the picture under it is moving, and a
+   phone would have to cut it out again for every frame. */
+.ws[data-suite="garland"] .ws-invite-photo::after {
+  content: "";
+  position: absolute;
+  inset: -1px 0;
+  z-index: 1;
+  background: linear-gradient(
+    to bottom,
+    var(--background),
+    color-mix(in srgb, var(--background) 0%, transparent) 22%,
+    color-mix(in srgb, var(--background) 0%, transparent) 82%,
+    var(--background)
+  );
 }
 
 .ws[data-suite="garland"] .ws-invite-words {
@@ -1182,6 +1193,17 @@
 
 .ws[data-suite="garland"] .ws-reply {
   padding-top: 168px;
+}
+
+/* This dark tone is a lighter one than the other designs have, so there is more
+   of it: ivory words have to be read over a white photograph too. */
+.ws[data-suite="garland"] .ws-reply[data-photo="true"]::before {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--deep) 62%, transparent),
+    color-mix(in srgb, var(--deep) 72%, transparent) 58%,
+    var(--deep)
+  );
 }
 
 @media (min-width: 900px) {
