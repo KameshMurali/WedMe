@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { Arrivals } from "@/components/public/arrivals";
 import { Crest } from "@/components/public/crest";
-import { Garland, HangingLamps, Toran } from "@/components/public/garland";
+import { Frieze, Garland, HangingLamps, Toran } from "@/components/public/garland";
 import { ShapeClip } from "@/components/public/hero-shapes";
 import { SiteActivityTracker } from "@/components/public/site-activity-tracker";
 import { SiteGround } from "@/components/public/site-ground";
@@ -103,6 +103,7 @@ export function SiteShell({
           {suite?.kind === "garland" && isInnerPage ? <Garland corners={["top-left", "top-right"]} /> : null}
           {suite?.kind === "toran" && isInnerPage ? <Toran /> : null}
           {suite?.kind === "lamps" && isInnerPage ? <HangingLamps /> : null}
+          {suite?.kind === "fresco" && isInnerPage ? <Frieze /> : null}
           {suite && isInnerPage ? (
             <div className="ws-wrap ws-crest-row">
               <Crest suite={suite} />

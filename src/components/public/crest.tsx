@@ -61,6 +61,15 @@ const FLAMES = Array.from({ length: 13 }, (_, index) => ({
 const FLAME = "M0 0C-7.4-4.6-7.2-12.4 1.4-21.6C1-15.6 7.8-11.6 6.2-4.8C5.4-1.6 2.8-.2 0 0Z";
 const ARCH_FOOT = "M40 118H57M103 118H120M34 124H126M27 131H133";
 
+// The haveli's own doorway, drawn: the cusps of the opening, the moulding that
+// follows them, the gilded bud at the point, and the step it stands on.
+const CUSPS =
+  "M38 136V90.5L42.44 88.45A9.5 9.5 0 0 1 41.87 71.49A7.66 7.66 0 0 1 47.11 58.85A7.86 7.86 0 0 1 57.58 49.52A7.74 7.74 0 0 1 70.33 44.17Q75.94 39.41 80 37Q84.06 39.41 89.67 44.17A7.74 7.74 0 0 1 102.42 49.52A7.86 7.86 0 0 1 112.89 58.85A7.66 7.66 0 0 1 118.13 71.49A9.5 9.5 0 0 1 117.56 88.45L122 90.5V136";
+const CUSPS_OUTER =
+  "M30.86 136V90.09L36.05 87.69A11.12 11.12 0 0 1 35.39 67.85A8.96 8.96 0 0 1 41.51 53.07A9.19 9.19 0 0 1 53.77 42.15A9.06 9.06 0 0 1 68.68 35.89Q75.25 30.32 80 27.5Q84.75 30.32 91.32 35.89A9.06 9.06 0 0 1 106.23 42.15A9.19 9.19 0 0 1 118.49 53.07A8.96 8.96 0 0 1 124.61 67.85A11.12 11.12 0 0 1 123.95 87.69L129.14 90.09V136";
+const CUSPS_BUD =
+  "M80 27.5V22M80 21C76.2 17.8 76.4 11.6 80 6C83.6 11.6 83.8 17.8 80 21ZM77.2 20.4C72 20.8 68.6 17.4 68.4 12.6C72.6 13 75.6 15 76.8 18M82.8 20.4C88 20.8 91.4 17.4 91.6 12.6C87.4 13 84.4 15 83.2 18M24 136H136M18 142H142";
+
 export function Crest({ suite, className }: { suite: Suite; className?: string }) {
   const { initials, kind } = suite;
   if (!initials) return null;
@@ -121,6 +130,18 @@ export function Crest({ suite, className }: { suite: Suite; className?: string }
           <path className="ws-crest-rule" d={ARCH_LINE(ARCH.r)} />
           <path className="ws-crest-rule ws-crest-rule-inner" d={ARCH_LINE(ARCH.r - 5)} />
           <path className="ws-crest-rule" d={ARCH_FOOT} />
+        </svg>
+        <span>{initials}</span>
+      </span>
+    );
+  }
+  if (kind === "fresco") {
+    return (
+      <span className={className ? `ws-crest ${className}` : "ws-crest"} aria-hidden="true">
+        <svg viewBox="0 0 160 160" fill="none">
+          <path className="ws-crest-rule" d={CUSPS_OUTER} />
+          <path className="ws-crest-rule ws-crest-rule-inner" d={CUSPS} />
+          <path className="ws-crest-rule" d={CUSPS_BUD} />
         </svg>
         <span>{initials}</span>
       </span>

@@ -47,3 +47,17 @@ export function StandingLamps() {
     </span>
   );
 }
+
+/**
+ * The painted wall of a haveli with a gilded doorway in it (`suite: "fresco"`).
+ * The doorway is cut out of the picture, so whatever is behind this is seen
+ * through it.
+ */
+export function PaintedArch() {
+  return <span className="ws-arch" aria-hidden="true" />;
+}
+
+/** The flowered border from the edge of the same wall, as long as it needs to be. */
+export function Frieze() {
+  return <span className="ws-frieze" aria-hidden="true" />;
+}

@@ -76,7 +76,10 @@ type TemplateRegistryEntry = {
     //   lamps     brass oil lamps: standing either side of the wedding day, hung
     //             with temple bells over the rest; an arch of flame round the
     //             initials
-    suite?: "monogram" | "garland" | "hairline" | "marquee" | "toran" | "lamps";
+    //   fresco    the painted wall of a haveli: the couple's photograph through its
+    //             doorway, an arcade by night for the wedding day, its flowered
+    //             border along the rest
+    suite?: "monogram" | "garland" | "hairline" | "marquee" | "toran" | "lamps" | "fresco";
     // A photograph behind the wedding day's name. The words stand on its middle,
     // so the picture has to be dark there.
     scene?: { photo: string; focus: string };
@@ -409,7 +412,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     key: "marigold-festive",
     tier: "premium",
     name: "Haveli Marigold",
-    description: "Your photograph seen through a cusped haveli arch, in deep rose and gold on cream.",
+    description: "Your photograph through the gilded arch of a hand-painted haveli wall, in deep rose and gold.",
     mood: "North Indian palace",
     previewGradient: "linear-gradient(135deg, #fdf5ec 0%, #e7bb62 38%, #a3234e 100%)",
     heroVariant: "celebration",
@@ -417,11 +420,10 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       layout: "threshold",
       ground: "page",
       shape: "cusped",
-      photo: "/templates/hero/marigold-festive-arch.webp",
-      focus: "50% 50%",
-      wide: { photo: "/templates/hero/marigold-festive.webp", focus: "62% 50%" },
+      photo: "/templates/hero/marigold-festive-courtyard.webp",
+      focus: "50% 58%",
     },
-    body: { festivities: "alternate" },
+    body: { festivities: "alternate", suite: "fresco" },
     chromeStyle: "radiant",
     cardVariant: "soft",
     navigationVariant: "pill",

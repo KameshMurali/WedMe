@@ -154,8 +154,16 @@ export const LIVING_SCENES: Record<string, LivingScene> = {
     water: { zone: [0, 0.52, 1, 1], amount: 0.006, under: [0.5, 0.56] },
     fire: 0.85,
   },
-  "/templates/hero/marigold-festive-arch.webp": { fire: 1 },
-  "/templates/hero/marigold-festive.webp": { fire: 1 },
+  // The pool of marigolds, and the strings of them along the balconies. No fire:
+  // in daylight it would take the flowers for flames.
+  "/templates/hero/marigold-festive-courtyard.webp": {
+    water: { zone: [0.34, 0.68, 0.66, 0.86], amount: 0.0014 },
+    sway: [
+      { zone: [0.26, 0.33, 0.36, 0.52], from: [0.31, 0.33], amount: 0.004, speed: 0.7 },
+      { zone: [0.65, 0.33, 0.76, 0.52], from: [0.7, 0.33], amount: 0.004, speed: 0.8 },
+    ],
+    cloud: 0.14,
+  },
   "/templates/hero/emerald-pearl-arch.webp": { water: { zone: [0, 0.53, 1, 1], amount: 0.009 }, fire: 0.75 },
   "/templates/hero/emerald-pearl-wide.webp": { water: { zone: [0, 0.53, 1, 1], amount: 0.005 }, fire: 0.6 },
   "/templates/hero/chapel-ivory.webp": { cloud: 0.16, rays: 0.34 },

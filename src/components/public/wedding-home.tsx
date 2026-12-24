@@ -2,7 +2,7 @@ import type { Route } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
-import { Garland, HangingLamps, Toran } from "@/components/public/garland";
+import { Frieze, Garland, HangingLamps, Toran } from "@/components/public/garland";
 import { hasOwnHeroMedia, HeroSection } from "@/components/public/hero";
 import {
   DressCodeSection,
@@ -91,6 +91,7 @@ export function WeddingHome({ snapshot, cover }: { snapshot: SiteSnapshot; cover
           {suite?.kind === "garland" ? <Garland corners={["top-left", "top-right"]} /> : null}
           {suite?.kind === "toran" ? <Toran /> : null}
           {suite?.kind === "lamps" ? <HangingLamps /> : null}
+          {suite?.kind === "fresco" ? <Frieze /> : null}
           <div className="ws-wrap">
             <h2>Will you join us?</h2>
             <Link href={`/${site.slug}/rsvp` as Route} className="ws-btn">

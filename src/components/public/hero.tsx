@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { Air } from "@/components/public/air";
 import { DaysToGo } from "@/components/public/days-to-go";
-import { Garland, Toran } from "@/components/public/garland";
+import { Garland, PaintedArch, Toran } from "@/components/public/garland";
 import { HeroMedia } from "@/components/public/hero-media";
 import { ShapeOutline } from "@/components/public/hero-shapes";
 import { InvitationCover } from "@/components/public/invitation-cover";
@@ -91,14 +91,21 @@ export function HeroSection({ snapshot, cover }: { snapshot: SiteSnapshot; cover
               alt={site.heroImageUrl ? site.coupleNames : ""}
               focus={site.heroImageUrl ? "50% 30%" : hero.focus}
               // The mandap fills an upright phone, so most of its width is out of sight.
-              sizes={suite?.kind === "toran" && !own ? "(min-width: 900px) 100vw, 250vw" : PHOTO_SIZES[hero.layout]}
+              sizes={
+                suite?.kind === "toran" && !own
+                  ? "(min-width: 900px) 100vw, 250vw"
+                  : suite?.kind === "fresco"
+                    ? // An upright doorway, and most photographs are not.
+                      "(min-width: 900px) 64vw, 140vw"
+                    : PHOTO_SIZES[hero.layout]
+              }
               videoUrl={site.heroVideoUrl}
               // Only the design's own picture. A couple's photograph has people in it.
               scene={own ? undefined : LIVING_SCENES[hero.photo]}
             />
             {airFalls(air) ? null : <Air kind={air} />}
           </div>
-          {hero.shape ? <ShapeOutline shape={hero.shape} /> : null}
+          {suite?.kind === "fresco" ? <PaintedArch /> : hero.shape ? <ShapeOutline shape={hero.shape} /> : null}
           {snapshot.ownerPreview && !own ? (
             <p className="ws-owner-hint">Only you see this: add your own photo in Settings.</p>
           ) : null}

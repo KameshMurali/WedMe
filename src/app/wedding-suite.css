@@ -3270,3 +3270,507 @@
     padding-top: 220px;
   }
 }
+
+/* THE FRESCO
+   ===========================================================================
+   `suite: "fresco"`. The merchants of Rajasthan had the walls of their havelis
+   painted before a wedding, vines and roses round every doorway. So the couple
+   are seen here through that doorway, the wedding day is the same wall by
+   lamplight, one arch after another, and the flowered border along its edge runs
+   over the other pages. The wall is a picture with the doorway cut out of it
+   (public/templates/haveli); every size below is worked out from its width. */
+
+.ws[data-suite="fresco"] {
+  --mat: 6px;
+  --gold: var(--accent-line);
+  --plaster: #e6d6b8;
+  --night: color-mix(in srgb, var(--deep) 70%, #0c0405);
+  /* The wall's width; how far down it the point of the arch is; the border. */
+  --arch: 118vw;
+  --point: calc(var(--arch) * 0.194);
+  --frieze: 28px;
+}
+
+.ws[data-suite="fresco"] :is(.ws-deep, .ws-card > header) {
+  --gold: var(--deep-thread);
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="fresco"] {
+    --mat: 10px;
+    --frieze: 44px;
+  }
+}
+
+.ws-arch {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 1;
+  width: var(--arch);
+  aspect-ratio: 1380 / 1853;
+  background: url("/templates/haveli/arch-920.webp") 50% 0 / 100% auto no-repeat;
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.ws-frieze,
+.ws[data-suite="fresco"] .ws-hero-photo::after,
+.ws[data-suite="fresco"] .ws-fest-grand::after,
+.ws[data-suite="fresco"] .ws-card > header::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  z-index: 2;
+  height: var(--frieze);
+  border: 0;
+  background: url("/templates/haveli/frieze.webp") 50% 0 / auto 100% repeat-x;
+  pointer-events: none;
+}
+
+.ws-frieze {
+  top: 0;
+  box-shadow: 0 5px 16px rgb(60 25 10 / 0.18);
+}
+
+@media (min-width: 900px) {
+  .ws-arch {
+    background-image: url("/templates/haveli/arch.webp");
+  }
+}
+
+/* --- The mark: the doorway, drawn ------------------------------------------------------- */
+
+.ws[data-suite="fresco"] .ws-crest {
+  width: 122px;
+  height: 122px;
+}
+
+.ws[data-suite="fresco"] .ws-crest .ws-crest-rule {
+  stroke-linejoin: round;
+}
+
+.ws[data-suite="fresco"] .ws-crest > span {
+  margin-top: 34px;
+  font-size: 1.1875rem;
+}
+
+.ws[data-suite="fresco"] .ws-crest-row .ws-crest {
+  width: 108px;
+  height: 108px;
+}
+
+.ws[data-suite="fresco"] .ws-crest-row .ws-crest > span {
+  margin-top: 30px;
+  font-size: 1.0625rem;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="fresco"] .ws-crest {
+    width: 172px;
+    height: 172px;
+  }
+
+  .ws[data-suite="fresco"] .ws-crest > span {
+    margin-top: 48px;
+    font-size: 1.625rem;
+  }
+
+  .ws[data-suite="fresco"] .ws-crest-row .ws-crest {
+    width: 148px;
+    height: 148px;
+  }
+
+  .ws[data-suite="fresco"] .ws-crest-row .ws-crest > span {
+    margin-top: 42px;
+    font-size: 1.375rem;
+  }
+}
+
+/* --- The first screen: through the doorway ------------------------------------------------ */
+
+.ws[data-suite="fresco"] .ws-hero[data-layout="threshold"] {
+  --lag: 0%;
+  --photo-h: clamp(222px, calc(100svh - 424px), 105vw);
+  /* On a short phone the top of the wall goes, and not the photograph. */
+  --lift: clamp(calc(var(--arch) * -0.15), calc(var(--photo-h) - var(--arch) * 0.88), 0px);
+}
+
+.ws[data-suite="fresco"] .ws-hero[data-layout="threshold"] .ws-hero-photo {
+  overflow: hidden;
+  width: 100%;
+  height: var(--photo-h);
+  margin: 0;
+  aspect-ratio: auto;
+  background: var(--plaster);
+}
+
+.ws[data-suite="fresco"] .ws-hero[data-layout="threshold"] .ws-hero-frame {
+  position: absolute;
+  top: calc(var(--arch) * 0.186 + var(--lift));
+  bottom: 0;
+  left: calc(50% - var(--arch) * 0.276);
+  width: calc(var(--arch) * 0.552);
+  height: auto;
+  clip-path: none;
+}
+
+/* The wall is thick, and the light inside it a little less. */
+.ws[data-suite="fresco"] .ws-hero-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  box-shadow: inset 0 0 calc(var(--arch) * 0.05) rgb(35 12 5 / 0.42);
+  pointer-events: none;
+}
+
+.ws[data-suite="fresco"] .ws-hero .ws-arch {
+  top: var(--lift);
+}
+
+.ws[data-suite="fresco"] .ws-hero-photo::after {
+  bottom: 0;
+  height: 22px;
+}
+
+.ws[data-suite="fresco"] .ws-hero[data-layout="threshold"] .ws-film-toggle {
+  right: 12%;
+  bottom: 34px;
+  z-index: 2;
+}
+
+.ws[data-suite="fresco"] .ws-names > small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+}
+
+.ws[data-suite="fresco"] .ws-names > small::before,
+.ws[data-suite="fresco"] .ws-names > small::after {
+  content: "";
+  width: clamp(28px, 12cqi, 72px);
+  height: 1px;
+  background: var(--hero-line);
+}
+
+/* Half the screen is the wall, from top to bottom. */
+@media (min-width: 900px) {
+  .ws[data-suite="fresco"] .ws-hero[data-layout="threshold"] {
+    --arch: max(50vw, calc(var(--stage) * 0.746));
+    --lift: 0px;
+    text-align: center;
+  }
+
+  .ws[data-suite="fresco"] > .ws-demo ~ main .ws-hero {
+    --stage: clamp(520px, calc(100svh - var(--header-h) - 38px), 860px);
+  }
+
+  .ws[data-suite="fresco"] .ws-hero[data-layout="threshold"] .ws-hero-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    max-width: none;
+    padding: 0;
+    gap: 0;
+  }
+
+  .ws[data-suite="fresco"] .ws-hero[data-layout="threshold"] .ws-hero-photo {
+    align-self: stretch;
+    height: auto;
+    min-height: var(--stage);
+  }
+
+  .ws[data-suite="fresco"] .ws-hero-photo::after {
+    display: none;
+  }
+
+  .ws[data-suite="fresco"] .ws-hero[data-layout="threshold"] .ws-hero-words.ws-hero-words {
+    padding: 40px clamp(32px, 4vw, 80px);
+  }
+
+  .ws[data-suite="fresco"] .ws-hero[data-layout="threshold"] .ws-hero-actions.ws-hero-actions {
+    justify-content: center;
+  }
+
+  .ws[data-suite="fresco"] .ws-hero[data-layout="threshold"] .ws-film-toggle {
+    right: 8%;
+    bottom: 32px;
+  }
+}
+
+/* A phone held sideways: the wall beside the names. */
+@media (max-width: 899.98px) and (max-height: 500px) and (orientation: landscape) {
+  .ws[data-suite="fresco"] .ws-hero[data-layout="threshold"] {
+    --arch: 50vw;
+    --photo-h: clamp(250px, calc(100svh - var(--header-h) - 37px), 420px);
+  }
+
+  .ws[data-suite="fresco"] .ws-hero[data-layout="threshold"] .ws-hero-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .ws[data-suite="fresco"] .ws-hero[data-layout="threshold"] .ws-hero-words {
+    padding: 14px var(--pad);
+  }
+
+  .ws[data-suite="fresco"] .ws-hero[data-layout="threshold"] .ws-names {
+    --names-max: 2.625rem;
+  }
+
+  .ws[data-suite="fresco"] .ws-hero[data-layout="threshold"] .ws-hero-facts {
+    margin-top: 8px;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+
+  .ws[data-suite="fresco"] .ws-hero[data-layout="threshold"] .ws-hero-actions {
+    margin-top: 10px;
+  }
+
+  .ws[data-suite="fresco"] .ws-btn-hero.ws-btn {
+    min-height: 44px;
+  }
+}
+
+/* --- An inner page: under the border ---------------------------------------------------------- */
+
+.ws[data-suite="fresco"] main {
+  position: relative;
+}
+
+.ws[data-suite="fresco"] .ws-crest-row {
+  padding-top: calc(var(--frieze) + 32px);
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="fresco"] .ws-crest-row {
+    padding-top: calc(var(--frieze) + 52px);
+  }
+}
+
+/* --- Photographs: each at a window of the house ------------------------------------------------- */
+
+.ws[data-suite="fresco"][data-suite][data-festivities] .ws-fest-events .ws-event-image {
+  aspect-ratio: 9 / 10;
+  margin-bottom: 26px;
+  border: 0;
+  outline: 0;
+  -webkit-mask: url("/templates/haveli/window.svg") 50% 50% / 100% 100% no-repeat;
+  mask: url("/templates/haveli/window.svg") 50% 50% / 100% 100% no-repeat;
+}
+
+.ws[data-suite="fresco"] .ws-event-image::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: url("/templates/haveli/keyline.svg") 50% 50% / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="fresco"][data-suite][data-festivities] .ws-fest-events .ws-event-image {
+    width: min(100%, 560px, 64svh);
+    margin: 0 auto;
+    aspect-ratio: 4 / 5;
+  }
+
+  .ws[data-suite="fresco"][data-festivities] .ws-fest-events article[data-image="true"][data-image] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    max-width: 1120px;
+    margin-inline: auto;
+  }
+}
+
+/* --- The wedding day: the same wall, by lamplight -------------------------------------------------- */
+
+.ws[data-suite="fresco"] .ws-fest-grand {
+  --hall: calc(var(--arch) * 0.94);
+  overflow: hidden;
+  padding-top: 0;
+  background: var(--night);
+}
+
+.ws[data-suite="fresco"] .ws-fest-grand > .ws-arch {
+  left: 0;
+  width: 100%;
+  height: var(--hall);
+  aspect-ratio: auto;
+  background: url("/templates/haveli/arch-night-920.webp") 50% 0 / var(--arch) auto repeat-x;
+  translate: none;
+}
+
+.ws[data-suite="fresco"] .ws-fest-grand::after {
+  inset: calc(var(--hall) - var(--frieze)) 0 auto;
+  filter: brightness(0.62) sepia(0.2);
+}
+
+.ws[data-suite="fresco"] .ws-fest-grand > .ws-wrap:first-of-type {
+  position: relative;
+  z-index: 2;
+  min-height: calc(var(--hall) + 44px);
+  padding-top: calc(var(--point) + 14px);
+}
+
+.ws[data-suite="fresco"] .ws-fest-grand h3 {
+  max-width: calc(var(--arch) * 0.47);
+  margin: 10px auto 0;
+  font-size: calc(var(--arch) * 0.098);
+}
+
+.ws[data-suite="fresco"] .ws-fest-grand h3 small {
+  font-size: 1.0625rem;
+  line-height: 1.35;
+  color: var(--deep-thread);
+  text-wrap: balance;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="fresco"] .ws-fest-grand {
+    --arch: clamp(560px, 46vw, 780px);
+    --hall: calc(var(--arch) * 0.98);
+    --point: calc(var(--arch) * 0.194);
+  }
+
+  /* Out through the doorways either side, the house across the court. */
+  .ws[data-suite="fresco"] .ws-fest-grand > .ws-arch {
+    background:
+      url("/templates/haveli/arch-night.webp") 50% 0 / var(--arch) auto repeat-x,
+      linear-gradient(
+        to right,
+        color-mix(in srgb, var(--night) 25%, transparent),
+        var(--night) calc(50% - var(--arch) * 0.3),
+        var(--night) calc(50% + var(--arch) * 0.3),
+        color-mix(in srgb, var(--night) 25%, transparent)
+      ),
+      url("/templates/hero/marigold-festive.webp") 50% 40% / cover;
+  }
+
+  .ws[data-suite="fresco"] .ws-fest-grand > .ws-wrap:first-of-type {
+    min-height: calc(var(--hall) + 88px);
+    padding-top: calc(var(--point) + 26px);
+  }
+
+  .ws[data-suite="fresco"] .ws-fest-grand h3 {
+    margin: 18px auto 0;
+  }
+
+  .ws[data-suite="fresco"] .ws-fest-grand h3 small {
+    font-size: 1.25rem;
+  }
+}
+
+/* --- The reply card: the invitation, in the doorway --------------------------------------------------- */
+
+.ws[data-suite="fresco"] .ws-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.ws[data-suite="fresco"] .ws-card > header {
+  --arch: 162%;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin: 0;
+  padding: 21% 12.5% 58px;
+  color: var(--deep-ink);
+  background: var(--deep);
+}
+
+.ws[data-suite="fresco"] .ws-card > header > .ws-arch {
+  margin-top: -17%;
+}
+
+.ws[data-suite="fresco"] .ws-card > header > :not(.ws-arch) {
+  position: relative;
+  z-index: 2;
+}
+
+.ws[data-suite="fresco"] .ws-card > header::after {
+  bottom: 0;
+  height: 24px;
+}
+
+.ws[data-suite="fresco"] .ws-card > header .ws-crest {
+  width: 100px;
+  height: 100px;
+  color: var(--deep-thread);
+}
+
+.ws[data-suite="fresco"] .ws-card > header .ws-crest > span {
+  margin-top: 28px;
+  font-size: 1rem;
+}
+
+.ws[data-suite="fresco"] .ws-card > header .ws-crest > span,
+.ws[data-suite="fresco"] .ws-card-facts {
+  color: var(--deep-ink);
+}
+
+.ws[data-suite="fresco"] .ws-card-names small {
+  color: var(--deep-thread);
+}
+
+.ws[data-suite="fresco"] .ws-card h1 {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top-color: color-mix(in srgb, var(--deep-thread) 60%, transparent);
+}
+
+.ws[data-suite="fresco"] .ws-card > :not(header) {
+  margin: 0 22px;
+  padding-block: 30px 36px;
+}
+
+@media (min-width: 900px) {
+  .ws[data-suite="fresco"] .ws-card > header {
+    --arch: 132%;
+    padding: 18% 18.5% 92px;
+  }
+
+  .ws[data-suite="fresco"] .ws-card > header > .ws-arch {
+    margin-top: -11%;
+  }
+
+  .ws[data-suite="fresco"] .ws-card > header::after {
+    height: 38px;
+  }
+
+  .ws[data-suite="fresco"] .ws-card > header .ws-crest {
+    width: 148px;
+    height: 148px;
+  }
+
+  .ws[data-suite="fresco"] .ws-card > header .ws-crest > span {
+    margin-top: 42px;
+    font-size: 1.375rem;
+  }
+
+  .ws[data-suite="fresco"] .ws-card > :not(header) {
+    margin: 0 80px;
+    padding-block: 44px 60px;
+  }
+}
+
+/* --- The last screen ------------------------------------------------------------------------------------- */
+
+.ws[data-suite="fresco"] .ws-reply::after {
+  display: none;
+}
+
+.ws[data-suite="fresco"] .ws-reply {
+  padding-top: calc(var(--frieze) + 100px);
+}
+
+.ws[data-suite="fresco"] .ws-reply[data-photo="true"]::before {
+  inset: -1px;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--night) 72%, transparent),
+    color-mix(in srgb, var(--night) 72%, transparent) 60%,
+    var(--deep)
+  );
+}
