@@ -1819,8 +1819,7 @@
   }
 
   .ws[data-suite="marquee"] .ws-hero[data-layout="night"] .ws-hero-frame {
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 46%);
-    mask-image: linear-gradient(to right, transparent, #000 46%);
+    --dusk: linear-gradient(to right, var(--hero-ground), var(--bare) 46%);
   }
 
   .ws[data-suite="marquee"] .ws-hero[data-layout="night"] .ws-hero-words {
@@ -2024,22 +2023,25 @@
   inset: 0 0 auto;
   height: 600px;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 58%, transparent);
-  mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 58%, transparent);
   pointer-events: none;
 }
 
-/* The middle, where the words stand, kept in the dark. */
+/* The middle, where the words stand, kept in the dark; and the two ends given back
+   to the page and to the dark under it. */
 .ws-fest-scene::after {
+  --bare: color-mix(in srgb, var(--deep) 0%, transparent);
   content: "";
   position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    ellipse 58% 40% at 50% 40%,
-    color-mix(in srgb, var(--deep) 74%, transparent),
-    color-mix(in srgb, var(--deep) 46%, transparent) 60%,
-    transparent
-  );
+  inset: -1px 0;
+  background:
+    linear-gradient(to bottom, var(--page), color-mix(in srgb, var(--page) 0%, transparent) 16%),
+    linear-gradient(to bottom, var(--bare) 58%, var(--deep)),
+    radial-gradient(
+      ellipse 58% 40% at 50% 40%,
+      color-mix(in srgb, var(--deep) 74%, transparent),
+      color-mix(in srgb, var(--deep) 46%, transparent) 60%,
+      transparent
+    );
 }
 
 /* No edge to it: the page goes dark, and comes up again after. */
@@ -2086,12 +2088,15 @@
   }
 
   .ws-fest-scene::after {
-    background: radial-gradient(
-      ellipse 34% 40% at 50% 40%,
-      color-mix(in srgb, var(--deep) 70%, transparent),
-      color-mix(in srgb, var(--deep) 36%, transparent) 60%,
-      transparent
-    );
+    background:
+      linear-gradient(to bottom, var(--page), color-mix(in srgb, var(--page) 0%, transparent) 16%),
+      linear-gradient(to bottom, var(--bare) 58%, var(--deep)),
+      radial-gradient(
+        ellipse 34% 40% at 50% 40%,
+        color-mix(in srgb, var(--deep) 70%, transparent),
+        color-mix(in srgb, var(--deep) 36%, transparent) 60%,
+        transparent
+      );
   }
 
   .ws[data-suite="marquee"] .ws-fest-grand {

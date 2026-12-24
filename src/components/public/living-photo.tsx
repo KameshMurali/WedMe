@@ -141,9 +141,9 @@ function glowOf(image: HTMLImageElement) {
         for (let dx = -4; dx <= 4; dx += 1) {
           const [px, py] = [x + dx, y + dy];
           if (px < 0 || py < 0 || px > 63 || py > 35) continue;
-          const seen = Math.exp(-(dx * dx + dy * dy) / 9);
-          sum += light[py * 64 + px] * seen;
-          weight += seen;
+          const near = Math.exp(-(dx * dx + dy * dy) / 9);
+          sum += light[py * 64 + px] * near;
+          weight += near;
         }
       }
       const at = (y * 64 + x) * 4;

@@ -763,9 +763,26 @@
   margin-bottom: -40px;
 }
 
+/* The ground laid over the edge of the picture, not a mask cut out of it: the
+   picture under it moves, and the browser would have to cut it out again for
+   every frame. Safari's engine could stop on that, and close the page. */
+.ws-hero[data-layout="night"] .ws-hero-frame,
+.ws-hero[data-layout="field"]:not([data-figure]) .ws-hero-frame {
+  --bare: color-mix(in srgb, var(--hero-ground) 0%, transparent);
+}
+
+.ws-hero[data-layout="night"] .ws-hero-frame::after,
+.ws-hero[data-layout="field"]:not([data-figure]) .ws-hero-frame::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: 1;
+  background: var(--dusk);
+  pointer-events: none;
+}
+
 .ws-hero[data-layout="night"] .ws-hero-frame {
-  -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent);
-  mask-image: linear-gradient(to bottom, #000 58%, transparent);
+  --dusk: linear-gradient(to bottom, var(--bare) 58%, var(--hero-ground));
 }
 
 .ws-hero[data-layout="night"] .ws-hero-words {
@@ -819,8 +836,7 @@
 }
 
 .ws-hero[data-layout="field"]:not([data-figure]) .ws-hero-frame {
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 26%);
-  mask-image: linear-gradient(to bottom, transparent, #000 26%);
+  --dusk: linear-gradient(to bottom, var(--hero-ground), var(--bare) 26%);
 }
 
 .ws-kolam {
@@ -1032,8 +1048,7 @@
   }
 
   .ws-hero[data-layout="night"] .ws-hero-frame {
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 46%);
-    mask-image: linear-gradient(to right, transparent, #000 46%);
+    --dusk: linear-gradient(to right, var(--hero-ground), var(--bare) 46%);
   }
 
   .ws-hero[data-layout="night"] .ws-hero-words {
@@ -1060,8 +1075,7 @@
   }
 
   .ws-hero[data-layout="night"][data-ground="page"] .ws-hero-frame {
-    -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent);
-    mask-image: linear-gradient(to bottom, #000 62%, transparent);
+    --dusk: linear-gradient(to bottom, var(--bare) 62%, var(--hero-ground));
   }
 
   .ws-hero[data-layout="night"][data-ground="page"] .ws-hero-words {
@@ -1128,8 +1142,7 @@
 
   .ws-hero[data-orient="portrait"]:is([data-layout="horizon"], [data-layout="canopy"], [data-layout="field"]:not([data-figure])) .ws-hero-frame,
   .ws-hero[data-orient="portrait"][data-layout="night"][data-ground="page"] .ws-hero-frame {
-    -webkit-mask-image: none;
-    mask-image: none;
+    --dusk: none;
   }
 
   .ws-hero[data-orient="portrait"]:is([data-layout="horizon"], [data-layout="canopy"], [data-layout="field"]:not([data-figure])) .ws-hero-words,
