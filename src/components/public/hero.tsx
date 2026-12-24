@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { Air } from "@/components/public/air";
 import { DaysToGo } from "@/components/public/days-to-go";
-import { Garland, PaintedArch, Pearls, RoseWindow, Toran } from "@/components/public/garland";
+import { Garland, MoonGate, PaintedArch, Pearls, RoseWindow, Toran } from "@/components/public/garland";
 import { HeroMedia } from "@/components/public/hero-media";
 import { ShapeOutline } from "@/components/public/hero-shapes";
 import { InvitationCover } from "@/components/public/invitation-cover";
@@ -107,7 +107,8 @@ export function HeroSection({ snapshot, cover }: { snapshot: SiteSnapshot; cover
             />
             {airFalls(air) ? null : <Air kind={air} />}
           </div>
-          {suite?.kind === "fresco" ? <PaintedArch /> : hero.shape ? <ShapeOutline shape={hero.shape} /> : null}
+          {suite?.kind === "moongate" ? <MoonGate /> : null}
+          {suite?.kind === "fresco" ? <PaintedArch /> : hero.shape && suite?.kind !== "moongate" ? <ShapeOutline shape={hero.shape} /> : null}
           {snapshot.ownerPreview && !own ? (
             <p className="ws-owner-hint">Only you see this: add your own photo in Settings.</p>
           ) : null}

@@ -64,6 +64,12 @@ const ARCH_FOOT = "M40 118H57M103 118H120M34 124H126M27 131H133";
 // One of the twelve lights of a rose window, its cusped head towards the rim.
 const LIGHT = "M73.6 40.4L70 20.6A6.4 6.4 0 0 1 74.6 13.4Q78 12.2 80 9.6Q82 12.2 85.4 13.4A6.4 6.4 0 0 1 90 20.6L86.4 40.4";
 
+// A plum blossom, which flowers in the snow: five petals, and a second line inside.
+const BLOSSOM = "M47.1 34.7A34.5 34.5 0 0 1 112.9 34.7A34.5 34.5 0 0 1 133.3 97.3A34.5 34.5 0 0 1 80.0 136.0A34.5 34.5 0 0 1 26.7 97.3A34.5 34.5 0 0 1 47.1 34.7Z";
+const BLOSSOM_INNER = "M50.3 39.1A31.3 31.3 0 0 1 109.7 39.1A31.3 31.3 0 0 1 128.0 95.6A31.3 31.3 0 0 1 80.0 130.5A31.3 31.3 0 0 1 32.0 95.6A31.3 31.3 0 0 1 50.3 39.1Z";
+// The stamens, two to a petal, between the petals and the letters.
+const STAMENS = Array.from({ length: 5 }, (_, index) => index * 72);
+
 // Two squares laid across each other: the eight-pointed star that every pattern
 // in Islamic tilework is built out from. A pearl on each point.
 const STAR_POINTS = Array.from({ length: 8 }, (_, index) => {
@@ -140,6 +146,25 @@ export function Crest({ suite, className }: { suite: Suite; className?: string }
           <path className="ws-crest-rule" d={ARCH_LINE(ARCH.r)} />
           <path className="ws-crest-rule ws-crest-rule-inner" d={ARCH_LINE(ARCH.r - 5)} />
           <path className="ws-crest-rule" d={ARCH_FOOT} />
+        </svg>
+        <span>{initials}</span>
+      </span>
+    );
+  }
+  if (kind === "moongate") {
+    return (
+      <span className={className ? `ws-crest ${className}` : "ws-crest"} aria-hidden="true">
+        <svg viewBox="0 0 160 160" fill="none">
+          <path className="ws-crest-rule" d={BLOSSOM} />
+          <path className="ws-crest-rule ws-crest-rule-inner" d={BLOSSOM_INNER} />
+          {STAMENS.map((turn) => (
+            <g key={turn} transform={`rotate(${turn} 80 80)`}>
+              <path className="ws-crest-rule" d="M80 38V26M74 39.5L71 30M86 39.5L89 30" />
+              <circle className="ws-crest-pearl" cx="80" cy="24" r="2" />
+              <circle className="ws-crest-pearl" cx="70.4" cy="28.2" r="1.7" />
+              <circle className="ws-crest-pearl" cx="89.6" cy="28.2" r="1.7" />
+            </g>
+          ))}
         </svg>
         <span>{initials}</span>
       </span>

@@ -71,3 +71,8 @@ export function Pearls() {
 export function RoseWindow() {
   return <span className="ws-rose" aria-hidden="true" />;
 }
+
+/** A garden's round gate, carved and gilded, with the moon in it (`suite: "moongate"`). */
+export function MoonGate() {
+  return <span className="ws-gate" aria-hidden="true" />;
+}

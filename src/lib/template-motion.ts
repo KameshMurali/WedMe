@@ -167,10 +167,8 @@ export const LIVING_SCENES: Record<string, LivingScene> = {
   // The pool, its candles, and the lanterns in the arch.
   "/templates/hero/emerald-pearl-pavilion.webp": { water: { zone: [0.3, 0.7, 0.72, 1], amount: 0.0022 }, fire: 0.8 },
   "/templates/hero/chapel-ivory-aisle.webp": { cloud: 0.2, rays: 0.3 },
-  "/templates/hero/crimson-gold.webp": {
-    sway: [{ zone: [0.5, 0.1, 0.77, 0.52], from: [0.63, 0.04], amount: 0.009, speed: 0.75 }],
-    fire: 0.55,
-  },
+  // The lanterns along the eaves, and the candles on the tea table.
+  "/templates/hero/crimson-gold-courtyard.webp": { fire: 0.7, cloud: 0.08 },
   "/templates/hero/desert-neutral.webp": { fire: 0.9 },
   "/templates/hero/kolam-blush-light.webp": {
     sway: [{ zone: [0.6, -0.1, 0.9, 0.42], from: [0.76, 0.6], amount: 0.008, speed: 0.8 }],

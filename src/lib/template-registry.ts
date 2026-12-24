@@ -83,7 +83,9 @@ type TemplateRegistryEntry = {
     //             stars in it; the same star round the initials. No figures anywhere
     //   tracery   the rose window of a church, and the light it throws: over the
     //             wedding day whole, over the other pages by half
-    suite?: "monogram" | "garland" | "hairline" | "marquee" | "toran" | "lamps" | "fresco" | "pearls" | "tracery";
+    //   moongate  the round gate of a Chinese garden, carved and gilded: the couple
+    //             through it, the wedding day's name on the moon inside it
+    suite?: "monogram" | "garland" | "hairline" | "marquee" | "toran" | "lamps" | "fresco" | "pearls" | "tracery" | "moongate";
     // A photograph behind the wedding day's name. The words stand on its middle,
     // so the picture has to be dark there.
     scene?: { photo: string; focus: string };
@@ -563,7 +565,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     key: "crimson-gold",
     tier: "premium",
     name: "Crimson & Gold",
-    description: "A round moon gate on lacquer crimson with a gold ring, for tea ceremonies and banquet evenings.",
+    description: "A carved and gilded moon gate on lacquer crimson, for tea ceremonies and banquet evenings.",
     mood: "Chinese moon gate",
     previewGradient: "linear-gradient(135deg, #fff7f4 0%, #f0c9a0 40%, #b3121e 100%)",
     heroVariant: "cinematic",
@@ -571,10 +573,10 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       layout: "threshold",
       ground: "lacquer",
       shape: "moon",
-      photo: "/templates/hero/crimson-gold.webp",
-      focus: "72% 50%",
+      photo: "/templates/hero/crimson-gold-courtyard.webp",
+      focus: "50% 72%",
     },
-    body: { festivities: "alternate" },
+    body: { festivities: "alternate", suite: "moongate", deep: "rich" },
     chromeStyle: "radiant",
     cardVariant: "shadow",
     navigationVariant: "pill",
