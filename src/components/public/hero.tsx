@@ -82,6 +82,7 @@ export function HeroSection({ snapshot, cover }: { snapshot: SiteSnapshot; cover
         </InvitationCover>
       ) : null}
       {suite?.kind === "garland" ? <Garland corners={["top-left", "top-right"]} /> : null}
+      {suite?.kind === "toran" ? <Toran /> : null}
       <div className="ws-hero-inner">
         <div className="ws-hero-photo">
           <div className="ws-hero-frame">
@@ -97,7 +98,6 @@ export function HeroSection({ snapshot, cover }: { snapshot: SiteSnapshot; cover
             />
             {airFalls(air) ? null : <Air kind={air} />}
           </div>
-          {suite?.kind === "toran" ? <Toran /> : null}
           {hero.shape ? <ShapeOutline shape={hero.shape} /> : null}
           {snapshot.ownerPreview && !own ? (
             <p className="ws-owner-hint">Only you see this: add your own photo in Settings.</p>
