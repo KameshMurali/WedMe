@@ -143,6 +143,7 @@ export const LIVING_SCENES: Record<string, LivingScene> = {
     fire: 0.8,
   },
   "/templates/hero/cinematic-modern-aisle.webp": { fire: 1 },
+  "/templates/hero/traditional-celebration-mandap.webp": { fire: 0.85 },
   "/templates/hero/traditional-celebration.webp": {
     sway: [
       { zone: [0.02, 0.2, 0.98, 0.98], from: [0.5, 0.02], amount: 0.006, speed: 0.7 },

@@ -6,7 +6,7 @@ import { ArrowUpRight, CalendarPlus, MapPin, Phone } from "lucide-react";
 
 import { Crest } from "@/components/public/crest";
 import { FilmFrame } from "@/components/public/film-frame";
-import { Garland } from "@/components/public/garland";
+import { Garland, Toran } from "@/components/public/garland";
 import { LivingPhoto } from "@/components/public/living-photo";
 import { PhotoWall } from "@/components/public/photo-wall";
 import { StaggerItem } from "@/components/public/motion-primitives";
@@ -72,6 +72,7 @@ export function ReplyPage({ snapshot, children }: { snapshot: SiteSnapshot; chil
         <div className="ws-card">
           {suite.kind === "garland" ? <Garland corners={["top-left", "bottom-right"]} /> : null}
           <header>
+            {suite.kind === "toran" ? <Toran /> : null}
             <Crest suite={suite} />
             <p className="ws-card-names">
               {names.first}
@@ -266,6 +267,7 @@ export function EventsSection({
         return (
           <section key={day.key} className={grand ? "ws-fest-day ws-fest-grand ws-deep" : "ws-fest-day"}>
             {grand && suite.kind === "garland" ? <Garland corners={["top-left", "bottom-right"]} /> : null}
+            {grand && suite.kind === "toran" ? <Toran /> : null}
             {grand && suite.scene ? (
               <div className="ws-fest-scene" aria-hidden="true">
                 <Image

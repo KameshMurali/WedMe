@@ -39,6 +39,12 @@ const STEM = `M${onRing(90 - TIP)}A${RING} ${RING} 0 1 1 ${onRing(90 + TIP)}`;
 // A frame whose lines run on past its corners, the way a page of print is ruled.
 const RULES = "M22 6V154M138 6V154M6 22H154M6 138H154";
 
+// A lotus opened flat, as it is cut into a temple floor: petals round a ring, and
+// the points of a second row showing between them.
+const PETALS = Array.from({ length: 12 }, (_, index) => index * 30);
+const PETAL = "M80 27C88.6 20.6 89.4 12.4 80 3.4C70.6 12.4 71.4 20.6 80 27Z";
+const PETAL_BEHIND = "M75.4 14.6C76.6 11.2 78 8.6 80 6.2C82 8.6 83.4 11.2 84.6 14.6";
+
 export function Crest({ suite, className }: { suite: Suite; className?: string }) {
   const { initials, kind } = suite;
   if (!initials) return null;
@@ -64,6 +70,23 @@ export function Crest({ suite, className }: { suite: Suite; className?: string }
             <b key={index}>{letter}</b>
           ))}
         </span>
+      </span>
+    );
+  }
+  if (kind === "toran") {
+    return (
+      <span className={className ? `ws-crest ${className}` : "ws-crest"} aria-hidden="true">
+        <svg viewBox="0 0 160 160" fill="none">
+          {PETALS.map((turn) => (
+            <g key={turn} transform={`rotate(${turn} 80 80)`}>
+              <path className="ws-crest-rule" d={PETAL} />
+              <path className="ws-crest-rule ws-crest-rule-inner" d={PETAL_BEHIND} transform="rotate(15 80 80)" />
+            </g>
+          ))}
+          <circle className="ws-crest-rule" cx="80" cy="80" r="51" />
+          <circle className="ws-crest-beads" cx="80" cy="80" r="46" pathLength="96" />
+        </svg>
+        <span>{initials}</span>
       </span>
     );
   }
