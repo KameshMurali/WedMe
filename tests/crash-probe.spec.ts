@@ -15,9 +15,9 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
-const HOW = ["as it is", "blended"];
-for (let turn = 0; turn < 600; turn += 1) {
-  const how = HOW[turn % 2];
+const HOW = ["as it is", "no air", "no streak", "no opening"];
+for (let turn = 0; turn < 1200; turn += 1) {
+  const how = HOW[turn % 4];
   test(`top ${turn}`, async ({ page }) => {
     test.setTimeout(50_000);
     const began = Date.now();
@@ -70,11 +70,11 @@ for (let turn = 0; turn < 600; turn += 1) {
       wrap(CanvasRenderingContext2D.prototype, ["getImageData", "putImageData", "drawImage", "clearRect"]);
       wrap(HTMLImageElement.prototype, ["decode"]);
     }, how);
-    if (how === "blended") await page.addInitScript(() => document.addEventListener("DOMContentLoaded", () => {
+    if (how === "no streak" || how === "no opening") await page.addInitScript((what) => document.addEventListener("DOMContentLoaded", () => {
       const css = document.createElement("style");
-      css.textContent = ".ws-streak{mix-blend-mode:screen!important}";
+      css.textContent = what === "no streak" ? ".ws-streak{display:none!important}" : ".ws-opening{display:none!important}";
       document.head.append(css);
-    }));
+    }), how);
     if (how === "plain air") await page.addInitScript(() => {
       Object.defineProperty(CanvasRenderingContext2D.prototype, "globalCompositeOperation", { get: () => "source-over", set: () => {} });
     });
