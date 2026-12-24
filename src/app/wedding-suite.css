@@ -1782,6 +1782,54 @@
   }
 }
 
+/* --- The opening on a phone held sideways ------------------------------------------ */
+
+/* Lit from one side, as the wide screens do it: under the picture, the names would
+   start below the bottom of the glass. */
+@media (max-width: 899.98px) and (max-height: 500px) and (orientation: landscape) {
+  .ws[data-suite="marquee"] .ws-hero[data-layout="night"] .ws-hero-inner {
+    position: relative;
+    display: grid;
+    align-items: center;
+    min-height: clamp(260px, calc(100svh - var(--header-h) - 37px), 420px);
+  }
+
+  .ws[data-suite="marquee"] .ws-hero[data-layout="night"] .ws-hero-photo {
+    position: absolute;
+    inset: 0 0 0 36%;
+    height: auto;
+    margin: 0;
+  }
+
+  .ws[data-suite="marquee"] .ws-hero[data-layout="night"] .ws-hero-frame {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 46%);
+    mask-image: linear-gradient(to right, transparent, #000 46%);
+  }
+
+  .ws[data-suite="marquee"] .ws-hero[data-layout="night"] .ws-hero-words {
+    width: 56%;
+    padding-block: 14px;
+  }
+
+  .ws[data-suite="marquee"] .ws-hero[data-layout="night"] .ws-names {
+    --names-max: 2.75rem;
+  }
+
+  .ws[data-suite="marquee"] .ws-hero[data-layout="night"] .ws-hero-facts {
+    margin-top: 8px;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+
+  .ws[data-suite="marquee"] .ws-hero[data-layout="night"] .ws-hero-actions {
+    margin-top: 10px;
+  }
+
+  .ws[data-suite="marquee"] .ws-btn-hero.ws-btn {
+    min-height: 44px;
+  }
+}
+
 /* --- Headings: the same streak, small ------------------------------------------- */
 
 .ws[data-suite="marquee"][data-suite] :is(.ws-section h2, .ws-page-title h1)::after,
@@ -1878,6 +1926,12 @@
   z-index: 1;
   padding-inline: 22px;
   color: var(--deep-ink);
+}
+
+/* Every piece names its column: one left to find its own would step aside from the
+   photograph, into a second. */
+.ws[data-suite="marquee"][data-suite] article[data-image="true"] :is(h4, .ws-event-sub, .ws-event-about, .ws-event-details) {
+  grid-column: 1;
 }
 
 .ws[data-suite="marquee"][data-suite] .ws-event h4 {
@@ -2077,9 +2131,9 @@
   background:
     linear-gradient(
       to bottom,
-      color-mix(in srgb, var(--deep) 52%, transparent),
-      color-mix(in srgb, var(--deep) 66%, transparent) 46%,
-      color-mix(in srgb, var(--deep) 90%, transparent)
+      color-mix(in srgb, var(--deep) 40%, transparent),
+      color-mix(in srgb, var(--deep) 58%, transparent) 46%,
+      color-mix(in srgb, var(--deep) 88%, transparent)
     ),
     var(--deep) url("/templates/hero/cinematic-modern-card.webp") 50% 0 / cover no-repeat;
 }
