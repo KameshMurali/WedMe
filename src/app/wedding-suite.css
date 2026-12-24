@@ -3554,7 +3554,8 @@
 
 .ws[data-suite="fresco"][data-suite][data-festivities] .ws-fest-events .ws-event-image {
   aspect-ratio: 9 / 10;
-  margin-bottom: 26px;
+  max-width: 480px;
+  margin: 0 auto 26px;
   border: 0;
   outline: 0;
   -webkit-mask: url("/templates/haveli/window.svg") 50% 50% / 100% 100% no-repeat;
@@ -3573,6 +3574,7 @@
 @media (min-width: 900px) {
   .ws[data-suite="fresco"][data-suite][data-festivities] .ws-fest-events .ws-event-image {
     width: min(100%, 560px, 64svh);
+    max-width: none;
     margin: 0 auto;
     aspect-ratio: 4 / 5;
   }
@@ -3587,6 +3589,9 @@
 /* --- The wedding day: the same wall, by lamplight -------------------------------------------------- */
 
 .ws[data-suite="fresco"] .ws-fest-grand {
+  /* On a phone held sideways, and a tablet, more doorways and not a bigger one. */
+  --arch: min(118vw, 660px);
+  --point: calc(var(--arch) * 0.194);
   --hall: calc(var(--arch) * 0.94);
   overflow: hidden;
   padding-top: 0;
