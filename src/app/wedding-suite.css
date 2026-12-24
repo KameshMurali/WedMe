@@ -3995,6 +3995,22 @@
   }
 }
 
+/* A short phone: the reply button stays on the first screen. */
+@media (max-width: 899.98px) and (max-height: 700px) and (orientation: portrait) {
+  .ws[data-suite="pearls"] .ws-hero[data-layout="threshold"] {
+    --string: 104px;
+    --photo-h: clamp(148px, calc(100svh - 490px), 220px);
+  }
+
+  .ws[data-suite="pearls"] .ws-hero[data-layout="threshold"] .ws-hero-photo {
+    margin-top: 48px;
+  }
+
+  .ws[data-suite="pearls"] .ws-hero[data-layout="threshold"] .ws-hero-words {
+    padding-top: 18px;
+  }
+}
+
 /* --- An inner page: a length of the silk across the top of it --------------------------------------- */
 
 .ws[data-suite="pearls"] main {
