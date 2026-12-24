@@ -22,3 +22,28 @@ export function Garland({ corners }: { corners: Corner[] }) {
 export function Toran() {
   return <span className="ws-toran" aria-hidden="true" />;
 }
+
+/**
+ * Brass from a temple (`suite: "lamps"`): oil lamps and bells on their chains,
+ * two on either side so the middle is left to the words.
+ */
+export function HangingLamps() {
+  return (
+    <span className="ws-hang" aria-hidden="true">
+      <span data-brass="lamp" />
+      <span data-brass="bell" />
+      <span data-brass="bell" />
+      <span data-brass="lamp" />
+    </span>
+  );
+}
+
+/** The pair of tall lamps lit before a wedding begins, one each side of its name. */
+export function StandingLamps() {
+  return (
+    <span className="ws-stands" aria-hidden="true">
+      <span />
+      <span />
+    </span>
+  );
+}

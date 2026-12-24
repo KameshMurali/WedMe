@@ -45,6 +45,22 @@ const PETALS = Array.from({ length: 12 }, (_, index) => index * 30);
 const PETAL = "M80 27C88.6 20.6 89.4 12.4 80 3.4C70.6 12.4 71.4 20.6 80 27Z";
 const PETAL_BEHIND = "M74.6 26.2C73.6 19 75.6 13.6 80 8.6C84.4 13.6 86.4 19 85.4 26.2";
 
+// The arch of flame that stands behind the deity in a South Indian temple, open at the
+// foot and resting on two steps. Thirteen flames, the one at the top the tallest.
+const ARCH = { x: 80, y: 78, r: 50 };
+const archAt = (degrees: number, r = ARCH.r) => {
+  const radians = (degrees * Math.PI) / 180;
+  return `${(ARCH.x + r * Math.cos(radians)).toFixed(2)} ${(ARCH.y + r * Math.sin(radians)).toFixed(2)}`;
+};
+const ARCH_LINE = (r: number) => `M${archAt(130, r)}A${r} ${r} 0 1 1 ${archAt(50, r)}`;
+const FLAMES = Array.from({ length: 13 }, (_, index) => ({
+  turn: (index - 6) * 21.5,
+  size: 1 - Math.abs(index - 6) * 0.045,
+}));
+// Standing on the ring at twelve o'clock, its tip leaning over.
+const FLAME = "M0 0C-7.4-4.6-7.2-12.4 1.4-21.6C1-15.6 7.8-11.6 6.2-4.8C5.4-1.6 2.8-.2 0 0Z";
+const ARCH_FOOT = "M40 118H57M103 118H120M34 124H126M27 131H133";
+
 export function Crest({ suite, className }: { suite: Suite; className?: string }) {
   const { initials, kind } = suite;
   if (!initials) return null;
@@ -85,6 +101,26 @@ export function Crest({ suite, className }: { suite: Suite; className?: string }
           ))}
           <circle className="ws-crest-rule" cx="80" cy="80" r="51" />
           <circle className="ws-crest-beads" cx="80" cy="80" r="46" pathLength="96" />
+        </svg>
+        <span>{initials}</span>
+      </span>
+    );
+  }
+  if (kind === "lamps") {
+    return (
+      <span className={className ? `ws-crest ${className}` : "ws-crest"} aria-hidden="true">
+        <svg viewBox="0 0 160 160" fill="none">
+          {FLAMES.map(({ turn, size }) => (
+            <path
+              key={turn}
+              className="ws-crest-rule"
+              d={FLAME}
+              transform={`rotate(${turn} ${ARCH.x} ${ARCH.y}) translate(${ARCH.x} ${ARCH.y - ARCH.r - 4}) scale(${turn < 0 ? -size : size} ${size})`}
+            />
+          ))}
+          <path className="ws-crest-rule" d={ARCH_LINE(ARCH.r)} />
+          <path className="ws-crest-rule ws-crest-rule-inner" d={ARCH_LINE(ARCH.r - 5)} />
+          <path className="ws-crest-rule" d={ARCH_FOOT} />
         </svg>
         <span>{initials}</span>
       </span>

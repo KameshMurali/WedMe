@@ -73,7 +73,10 @@ type TemplateRegistryEntry = {
     //             celebration a film poster, the wedding day on a lit set
     //   toran     marigolds strung over every doorway: the opening, the wedding
     //             day, the reply card; a lotus ring round the initials
-    suite?: "monogram" | "garland" | "hairline" | "marquee" | "toran";
+    //   lamps     brass oil lamps: standing either side of the wedding day, hung
+    //             with temple bells over the rest; an arch of flame round the
+    //             initials
+    suite?: "monogram" | "garland" | "hairline" | "marquee" | "toran" | "lamps";
     // A photograph behind the wedding day's name. The words stand on its middle,
     // so the picture has to be dark there.
     scene?: { photo: string; focus: string };
@@ -358,7 +361,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
     key: "temple-gold",
     tier: "premium",
     name: "Temple Gopuram",
-    description: "A lamp-lit gopuram and its reflection, fading into night above your names.",
+    description: "A lamp-lit gopuram above your names, and brass temple lamps burning beside the wedding day.",
     mood: "South Indian temple",
     previewGradient: "linear-gradient(135deg, #fdf6ec 0%, #e8b98a 40%, #2f6f6b 100%)",
     heroVariant: "celebration",
@@ -368,7 +371,7 @@ export const templateRegistry: TemplateRegistryEntry[] = [
       photo: "/templates/hero/temple-gold.webp",
       focus: "77% 50%",
     },
-    body: { festivities: "wide" },
+    body: { festivities: "wide", suite: "lamps" },
     chromeStyle: "radiant",
     cardVariant: "shadow",
     navigationVariant: "underline",
