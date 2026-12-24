@@ -4643,7 +4643,7 @@
 /* Wider than a phone, so that the couple are not small inside it. */
 .ws[data-suite="moongate"] .ws-hero[data-layout="threshold"] {
   --lag: 0%;
-  --gate: clamp(236px, calc(100svh - 402px), 112vw);
+  --gate: clamp(224px, calc(100svh - 432px), 112vw);
   isolation: isolate;
   overflow: hidden;
 }
@@ -4866,7 +4866,7 @@
   display: none;
 }
 
-.ws[data-suite="moongate"] .ws-fest-grand h3 {
+.ws[data-suite="moongate"][data-suite][data-festivities] .ws-fest-grand h3 {
   display: grid;
   align-content: center;
   justify-items: center;
@@ -4900,7 +4900,7 @@
       url("/templates/moongate/court.webp");
   }
 
-  .ws[data-suite="moongate"] .ws-fest-grand h3 {
+  .ws[data-suite="moongate"][data-suite][data-festivities] .ws-fest-grand h3 {
     margin-bottom: calc(var(--gate) * 0.18 + 72px);
   }
 }
@@ -4917,7 +4917,7 @@
   position: relative;
   isolation: isolate;
   margin: 0;
-  padding: 0 20px 40px;
+  padding: calc(var(--gate) * 0.06) 20px 40px;
   color: var(--deep-ink);
   background: radial-gradient(
     ellipse 90% 62% at 50% 0,
@@ -4936,7 +4936,7 @@
 .ws[data-suite="moongate"] .ws-card > header .ws-crest {
   width: calc(var(--gate) * 0.33);
   height: calc(var(--gate) * 0.33);
-  margin: calc(var(--gate) * 0.06) auto calc(var(--gate) * 0.25 + 22px);
+  margin: 0 auto calc(var(--gate) * 0.25 + 22px);
   color: var(--deep);
 }
 
@@ -4957,7 +4957,7 @@
 @media (min-width: 900px) {
   .ws[data-suite="moongate"] .ws-card > header {
     --gate: 440px;
-    padding: 0 80px 60px;
+    padding: calc(var(--gate) * 0.06) 80px 60px;
   }
 
   .ws[data-suite="moongate"] .ws-card > header .ws-crest {
