@@ -5998,7 +5998,8 @@
 .ws-bower::after {
   content: "";
   position: absolute;
-  top: 0;
+  /* A little of it is always above the edge, so that no gap opens as it moves. */
+  top: -8px;
   bottom: 0;
   width: 54%;
   background-image: var(--hung);
@@ -6006,20 +6007,18 @@
   background-repeat: no-repeat;
 }
 
-/* Where the two halves meet, one is laid over the other. */
+/* Where the two halves meet, the right one is laid over the left. */
 .ws-bower::before {
   left: 0;
   background-position: 0 calc(var(--lift) * -1);
-  -webkit-mask: linear-gradient(to right, #000 88%, transparent);
-  mask: linear-gradient(to right, #000 88%, transparent);
   transform-origin: 0 -60px;
 }
 
 .ws-bower::after {
   right: 0;
   background-position: 100% calc(var(--lift) * -1);
-  -webkit-mask: linear-gradient(to left, #000 88%, transparent);
-  mask: linear-gradient(to left, #000 88%, transparent);
+  -webkit-mask: linear-gradient(to left, #000 86%, transparent);
+  mask: linear-gradient(to left, #000 86%, transparent);
   transform-origin: 100% -60px;
 }
 
@@ -6094,10 +6093,10 @@
 
   @keyframes ws-breeze {
     from {
-      transform: rotate(-0.55deg);
+      transform: rotate(-0.3deg);
     }
     to {
-      transform: rotate(0.5deg);
+      transform: rotate(0.3deg);
     }
   }
 
@@ -6288,14 +6287,13 @@
   }
 
   .ws:is([data-suite="pergola"], [data-suite="grove"], [data-suite="canopy"], [data-suite="drape"]) .ws-hero[data-orient="portrait"] > .ws-bower {
-    --bower: 62vw;
+    --bower: 54vw;
     --lift: 0px;
-    left: 38vw;
+    left: 46%;
   }
 
   .ws[data-suite="drape"] .ws-hero[data-orient="portrait"] > .ws-bower {
     --swag: 18vw;
-    left: 46vw;
   }
 
   .ws:is([data-suite="pergola"], [data-suite="grove"], [data-suite="canopy"], [data-suite="drape"]) .ws-hero[data-orient="portrait"][data-layout="horizon"] .ws-hero-words {
@@ -6345,18 +6343,15 @@
 @media (max-width: 899.98px) and (max-height: 500px) and (orientation: landscape) {
   /* Over the photograph's half, and clear of the names. */
   .ws:is([data-suite="pergola"], [data-suite="grove"], [data-suite="canopy"], [data-suite="drape"]) .ws-hero > .ws-bower {
-    --bower: 53vw;
-    --lift: 12px;
-    left: 47vw;
+    --bower: 50vw;
+    --lift: 8px;
+    left: 50%;
   }
 
   .ws[data-suite="drape"] {
     --swag: 25vw;
   }
 
-  .ws[data-suite="drape"] .ws-hero > .ws-bower {
-    left: 50vw;
-  }
 
   .ws:is([data-suite="pergola"], [data-suite="grove"], [data-suite="canopy"], [data-suite="drape"]) .ws-hero[data-layout="horizon"] .ws-hero-inner {
     display: grid;
