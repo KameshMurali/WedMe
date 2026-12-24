@@ -4868,7 +4868,7 @@
 
 .ws[data-suite="moongate"][data-suite][data-festivities] .ws-fest-grand h3 {
   display: grid;
-  align-content: center;
+  place-content: center;
   justify-items: center;
   gap: 6px;
   width: calc(var(--gate) * 0.56);
