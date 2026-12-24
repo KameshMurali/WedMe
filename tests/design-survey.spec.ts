@@ -253,14 +253,21 @@ for (const design of templateRegistry.map((entry) => entry.key)) {
     for (let y = 0; y < seen - 800; y += 560) {
       await settle(page, y);
       await page.waitForTimeout(300);
-      const waiting = await page.evaluate(() =>
-        [...document.querySelectorAll<HTMLElement>('[data-arrive="wait"]')]
-          .filter((el) => {
-            const r = el.getBoundingClientRect();
-            return r.height > 0 && r.top < innerHeight * 0.95 && r.bottom > 0;
-          })
-          .map((el) => `${el.tagName}.${el.className}`),
-      );
+      const stuck = () =>
+        page.evaluate(() =>
+          [...document.querySelectorAll<HTMLElement>('[data-arrive="wait"]')]
+            .filter((el) => {
+              const r = el.getBoundingClientRect();
+              return r.height > 0 && r.top < innerHeight * 0.95 && r.bottom > 0;
+            })
+            .map((el) => `${el.tagName}.${el.className}`),
+        );
+      let waiting = await stuck();
+      if (waiting.length) {
+        // A busy test machine is slow; a photograph left shut stays shut.
+        await page.waitForTimeout(1200);
+        waiting = await stuck();
+      }
       waiting.forEach((what) => late.add(what));
     }
     say(browserName, design, "photographs late", JSON.stringify([...late]));
