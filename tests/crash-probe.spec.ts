@@ -15,9 +15,9 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
-const HOW = ["no air", "no moves", "plain air"];
-for (let turn = 0; turn < 900; turn += 1) {
-  const how = HOW[turn % 3];
+const HOW = ["as it is", "blended"];
+for (let turn = 0; turn < 600; turn += 1) {
+  const how = HOW[turn % 2];
   test(`top ${turn}`, async ({ page }) => {
     test.setTimeout(50_000);
     const began = Date.now();
@@ -70,9 +70,9 @@ for (let turn = 0; turn < 900; turn += 1) {
       wrap(CanvasRenderingContext2D.prototype, ["getImageData", "putImageData", "drawImage", "clearRect"]);
       wrap(HTMLImageElement.prototype, ["decode"]);
     }, how);
-    if (how === "no moves") await page.addInitScript(() => document.addEventListener("DOMContentLoaded", () => {
+    if (how === "blended") await page.addInitScript(() => document.addEventListener("DOMContentLoaded", () => {
       const css = document.createElement("style");
-      css.textContent = "*,*::before,*::after{animation:none!important;transition:none!important}";
+      css.textContent = ".ws-streak{mix-blend-mode:screen!important}";
       document.head.append(css);
     }));
     if (how === "plain air") await page.addInitScript(() => {
