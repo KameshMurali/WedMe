@@ -57,7 +57,7 @@ jobs:
         run: |
           npx next start -p 4100 &
           for attempt in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:4100/ && break; sleep 1; done
-          npx playwright test crash-probe --shard=${{ matrix.shard }}/20 --project=${{ matrix.browser }} --retries=0 --workers=1 --timeout=120000
+          DEBUG=pw:browser npx playwright test crash-probe --shard=${{ matrix.shard }}/20 --project=${{ matrix.browser }} --retries=0 --workers=1 --timeout=120000 2>&1 | grep -avE "pw:browser.*(<launch|<ws|<gracefully|starting temp|finished temp|<process did exit: exitCode=0)"
 
       - name: Upload report on failure
         if: failure()
