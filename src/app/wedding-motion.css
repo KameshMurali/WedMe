@@ -556,7 +556,6 @@
     background:
       linear-gradient(90deg, transparent, #ffe9c6 50%, transparent) 50% 50% / 100% 2px no-repeat,
       radial-gradient(50% 50% at 50% 50%, rgb(255 190 110 / 0.5), transparent);
-    mix-blend-mode: screen;
     opacity: 0;
     animation: ws-flare 1.7s 0.3s ease-in-out both;
   }
