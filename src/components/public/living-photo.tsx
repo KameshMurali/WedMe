@@ -236,19 +236,36 @@ export function LivingPhoto({ scene }: { scene: LivingScene }) {
       };
     };
 
+    // A photograph still being uncovered (arrivals.tsx) is left to open first. On a
+    // slow phone, building this in that same second is what makes it open in jerks.
+    const veil = canvas.parentElement;
+    const opened = (event: AnimationEvent) => {
+      if (event.target !== veil) return;
+      veil?.removeEventListener("animationend", opened);
+      begin();
+    };
+    const start = () => {
+      const opening =
+        veil?.dataset.arrive === "wait" ||
+        (veil?.dataset.arrive === "go" && veil.getAnimations().some((one) => one.playState === "running"));
+      if (opening) veil?.addEventListener("animationend", opened);
+      else begin();
+    };
+
     // After the photograph has come to rest, so the two are never seen apart.
     const cover = canvas.closest(".ws-hero")?.querySelector<HTMLElement>(".ws-opening:not([hidden])");
     const wait = window.setTimeout(
       () => {
-        if (image.complete) begin();
-        else image.addEventListener("load", begin, { once: true });
+        if (image.complete) start();
+        else image.addEventListener("load", start, { once: true });
       },
       cover ? 4200 : 2000,
     );
     return () => {
       gone = true;
       window.clearTimeout(wait);
-      image.removeEventListener("load", begin);
+      image.removeEventListener("load", start);
+      veil?.removeEventListener("animationend", opened);
       stop();
     };
   }, [scene]);
