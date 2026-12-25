@@ -6294,6 +6294,8 @@
 
   .ws[data-suite="drape"] .ws-hero[data-orient="portrait"] > .ws-bower {
     --swag: 18vw;
+    /* Its shadow stays on the photograph. */
+    clip-path: inset(0 0 -40px);
   }
 
   .ws:is([data-suite="pergola"], [data-suite="grove"], [data-suite="canopy"], [data-suite="drape"]) .ws-hero[data-orient="portrait"][data-layout="horizon"] .ws-hero-words {
