@@ -1,7 +1,9 @@
 import "server-only";
 
 import { cache } from "react";
+import type { Route } from "next";
 import { cookies } from "next/headers";
+import { notFound, redirect } from "next/navigation";
 import { SignJWT, jwtVerify } from "jose";
 
 import { env } from "@/lib/env";
@@ -163,3 +165,24 @@ export const getSiteAccess = cache(async (slug: string): Promise<SiteAccess | nu
     reason: visibility === "INVITE_ONLY" ? "invite" : "password",
   };
 });
+
+/** True only when this visitor has been refused. An unknown slug is not "locked". */
+export async function isSiteLocked(slug: string) {
+  const access = await getSiteAccess(slug);
+  return access !== null && !access.ok;
+}
+
+/**
+ * What a public page does when it was given nothing to show: the unlock page
+ * for a locked wedding, a 404 for anything else.
+ *
+ * [slug]/layout.tsx sends a first visit to the unlock page by itself. This is
+ * for the visits that never run the layout, such as a tap on a menu link after
+ * the guest's unlock has run out.
+ */
+export async function leaveMissingSite(slug: string): Promise<never> {
+  if (await isSiteLocked(slug)) redirect(`/unlock/${slug}` as Route);
+  notFound();
+}
+
+export const lockedSiteMessage = "This wedding is private. Open it with the couple's password first.";

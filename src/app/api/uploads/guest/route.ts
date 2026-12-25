@@ -4,6 +4,7 @@ import { guestUploadSchema } from "@/lib/validations/guest";
 import { getGuestUploadType, guestSignedUploadSchema, validateGuestMedia } from "@/lib/validations/upload";
 import { prisma } from "@/server/prisma";
 import { consumeRateLimit } from "@/server/security/rate-limit";
+import { isSiteLocked, lockedSiteMessage } from "@/server/services/site-access";
 import { storage } from "@/server/storage";
 
 export async function POST(request: Request) {
@@ -59,6 +60,11 @@ export async function POST(request: Request) {
       !site.publishSettings?.isUploadsOpen
     ) {
       return NextResponse.json({ error: "Guest uploads are currently closed." }, { status: 400 });
+    }
+
+    // A locked wedding takes nothing from someone who has not unlocked it.
+    if (await isSiteLocked(site.slug)) {
+      return NextResponse.json({ error: lockedSiteMessage }, { status: 403 });
     }
 
     // Only keep an eventId that still belongs to this site; otherwise null it out

@@ -251,7 +251,7 @@ export async function updatePublishSettingsAction(
       getEffectivePlanForUser(user, site.id),
       prisma.publishSettings.findUnique({
         where: { weddingSiteId: site.id },
-        select: { visibility: true },
+        select: { visibility: true, sitePasswordHash: true },
       }),
     ]);
     const changingVisibility = currentSettings?.visibility !== parsed.data.visibility;
@@ -260,6 +260,14 @@ export async function updatePublishSettingsAction(
         error:
           "Password protection and invite-only access are part of the Together plan. Upgrade to protect your site.",
       };
+    }
+    // Without a password nobody can be let in, the couple's guests included.
+    if (
+      parsed.data.visibility === "PASSWORD_PROTECTED" &&
+      !parsed.data.sitePassword &&
+      !currentSettings?.sitePasswordHash
+    ) {
+      return { error: "Choose a site password first, so your guests can open the page." };
     }
   }
 

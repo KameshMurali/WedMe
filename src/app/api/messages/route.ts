@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { guestMessageSchema } from "@/lib/validations/guest";
 import { prisma } from "@/server/prisma";
 import { consumeRateLimit } from "@/server/security/rate-limit";
+import { isSiteLocked, lockedSiteMessage } from "@/server/services/site-access";
 
 export async function POST(request: Request) {
   try {
@@ -50,6 +51,11 @@ export async function POST(request: Request) {
       !site.publishSettings?.isMessagesOpen
     ) {
       return NextResponse.json({ error: "Messages are currently closed." }, { status: 400 });
+    }
+
+    // A locked wedding takes nothing from someone who has not unlocked it.
+    if (await isSiteLocked(site.slug)) {
+      return NextResponse.json({ error: lockedSiteMessage }, { status: 403 });
     }
 
     await prisma.$transaction([

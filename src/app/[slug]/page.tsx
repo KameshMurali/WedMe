@@ -1,8 +1,7 @@
-import { notFound } from "next/navigation";
-
 import { ComingSoonPage } from "@/components/public/coming-soon";
 import { SiteShell } from "@/components/public/site-shell";
 import { WeddingHome } from "@/components/public/wedding-home";
+import { leaveMissingSite } from "@/server/services/site-access";
 import { getPublicSiteStatus, getPublishedSiteSnapshot } from "@/server/services/site-snapshot";
 
 export default async function WeddingHomePage({
@@ -29,7 +28,7 @@ export default async function WeddingHomePage({
         />
       );
     }
-    notFound();
+    return leaveMissingSite(slug);
   }
 
   return (

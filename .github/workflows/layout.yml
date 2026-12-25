@@ -162,3 +162,60 @@ jobs:
           name: playwright-report-motion-${{ matrix.browser }}
           path: playwright-report/
           retention-days: 7
+
+  # A locked wedding must send nothing to someone without the password. The jobs
+  # above have no database, so they can only see where a visitor lands; this one
+  # has a throwaway Postgres with made-up weddings and reads what was sent.
+  locked:
+    name: Locked weddings
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: throwaway
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:throwaway@127.0.0.1:5432/postgres
+      DIRECT_URL: postgresql://postgres:throwaway@127.0.0.1:5432/postgres
+      AUTH_SECRET: ci-layout-test-secret-not-a-real-one
+      PLAYWRIGHT_EXTERNAL_SERVER: "1"
+      PLAYWRIGHT_PORT: "4100"
+      APP_URL: http://127.0.0.1:4100
+      LOCKED_SITE_DB: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Build
+        run: npx prisma migrate deploy && npx prisma generate && npx next build
+
+      - name: Add the made-up weddings
+        run: npx tsx scripts/seed-lock-test.ts
+
+      - name: Run locked wedding tests
+        run: |
+          npx next start -p 4100 &
+          for attempt in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:4100/templates && break; sleep 1; done
+          npx playwright test locked-site --project=chromium
+
+      - name: Upload report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-locked
+          path: playwright-report/
+          retention-days: 7
